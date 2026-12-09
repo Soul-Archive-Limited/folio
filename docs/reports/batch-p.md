@@ -62,9 +62,9 @@ Security: no new network calls, keys or third-party code. Feedback is a mailto t
 Deviations from SPEC: none — §6.23 added for the designs; the web app keeps one design.
 
 Manual steps needed from the owner:
-1. Done: signed in again in Xcode; 1.0.0 (155) is uploaded (154 is the same minus the
-   Atlas day-number choice — use 155).
-2. In App Store Connect → TestFlight, add build 155 to the Friends group (after the
+1. Done: 1.0.0 (157) is uploaded, with the redesigned Design page (155 and 154 are older —
+   use 157).
+2. In App Store Connect → TestFlight, add build 157 to the Friends group (after the
    earlier build's review, if it is still waiting).
 3. Tell testers: Profile → Design switches between Classic, Daylight and Atlas any time, and
    "Tell us which you prefer" sends you their choice by email.
