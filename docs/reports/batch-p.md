@@ -116,7 +116,7 @@ Checked by hand in the Simulator (with the previews' own photos): every Daylight
   tab, the Add sheet → composer, Profile sheet → Design → switching to Classic and back.
 
 Manual steps needed from the owner:
-1. Install the new TestFlight build (number in HANDOFF) and look through both designs.
+1. Done: 1.0.0 (159) is uploaded. Install it from TestFlight and look through both designs.
 2. In App Store Connect, add it to Friends when you want testers on it.
 
 Known issues:
