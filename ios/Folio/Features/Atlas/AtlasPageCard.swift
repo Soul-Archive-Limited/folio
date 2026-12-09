@@ -62,7 +62,7 @@ struct AtlasPageCard: View {
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.xs)
             .padding(.vertical, 5)
-            .glassEffect(.regular, in: .capsule)
+            .glassEffect(.regular.tint(.black.opacity(0.3)), in: .capsule)
             .padding(Spacing.s)
         }
     }

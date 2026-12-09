@@ -17,11 +17,11 @@ struct DaylightPhotoSky: View {
                 ZStack {
                     FullPhotoImage(photoID: photoID, rendition: .display, maxPixel: 1200)
                         .grayscale(1)
-                        .brightness(colorScheme == .dark ? -0.05 : 0.12)
+                        .brightness(colorScheme == .dark ? -0.1 : 0.22)
                     Color.daylightLilac.blendMode(.multiply)
                 }
                 .compositingGroup()
-                .opacity(colorScheme == .dark ? 0.7 : 0.9)
+                .opacity(colorScheme == .dark ? 0.5 : 0.6)
                 .transition(.opacity)
                 .id(photoID)
             }
@@ -30,7 +30,7 @@ struct DaylightPhotoSky: View {
         .frame(maxWidth: .infinity)
         .clipped()
         .mask {
-            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.45),
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.35),
                                    .init(color: .clear, location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }

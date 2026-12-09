@@ -8,6 +8,7 @@ struct TonightBackdrop: View {
     let photoID: UUID?
 
     @Environment(\.appDesign) private var design
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
@@ -27,10 +28,10 @@ struct TonightBackdrop: View {
                 } else {
                     FullPhotoImage(photoID: photoID, rendition: .display, maxPixel: 1400)
                         .overlay {
-                            LinearGradient(stops: [.init(color: .daylightBase.opacity(0.75), location: 0),
+                            LinearGradient(stops: [.init(color: .daylightBase.opacity(colorScheme == .dark ? 0.92 : 0.75), location: 0),
                                                    .init(color: .daylightBase.opacity(0), location: 0.3),
                                                    .init(color: .daylightBase.opacity(0), location: 0.7),
-                                                   .init(color: .daylightBase.opacity(0.5), location: 1)],
+                                                   .init(color: .daylightBase.opacity(colorScheme == .dark ? 0.8 : 0.5), location: 1)],
                                            startPoint: .top, endPoint: .bottom)
                         }
                 }

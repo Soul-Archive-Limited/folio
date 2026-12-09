@@ -119,7 +119,10 @@ Manual steps needed from the owner:
 1. Done: 1.0.0 (159) is uploaded. Install it from TestFlight and look through both designs.
 2. In App Store Connect, add it to Friends when you want testers on it.
 
+Second pass (DECISIONS 334): all Daylight and Atlas screens re-checked against the 22
+  references and in dark mode — dark past days, Tonight in dark, header contrast over the
+  photo sky, chips on bright photos and On this day's repeated line fixed.
+
 Known issues:
-1. Daylight's new colours have dark variants, but dark mode was only spot-checked.
-2. The new colours live in the asset catalog, not yet in `shared/design-tokens.json`
+1. The new colours live in the asset catalog, not yet in `shared/design-tokens.json`
    (the web app keeps one design, so nothing there uses them).

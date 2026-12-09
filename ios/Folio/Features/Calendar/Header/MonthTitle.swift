@@ -36,7 +36,7 @@ struct MonthTitle: View {
             Text(month.year, format: .number.grouping(.never))
                 .folioFont(design == .daylight && !compact ? .title1 : .title2)
                 .fontWeight(design == .daylight ? .medium : nil)
-                .foregroundStyle(design == .daylight ? AnyShapeStyle(.daylightMuted) : AnyShapeStyle(.inkSecondary))
+                .foregroundStyle(design == .daylight ? AnyShapeStyle(.daylightInk.opacity(0.45)) : AnyShapeStyle(.inkSecondary))
                 .contentTransition(.numericText(value: Double(month.year)))
             if design != .daylight {
                 Image(systemName: "chevron.down")

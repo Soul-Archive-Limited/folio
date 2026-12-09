@@ -12,6 +12,7 @@ struct TonightCheckInCard: View {
 
     @Environment(\.appDesign) private var design
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: design == .atlas ? .center : .leading, spacing: Spacing.m) {
@@ -61,7 +62,7 @@ struct TonightCheckInCard: View {
     }
 
     private var fieldFill: AnyShapeStyle {
-        design == .atlas ? AnyShapeStyle(.white.opacity(0.08)) : AnyShapeStyle(.white.opacity(0.55))
+        design == .atlas ? AnyShapeStyle(.white.opacity(0.08)) : AnyShapeStyle(.daylightSheet.opacity(0.6))
     }
 
     @ViewBuilder private var card: some View {
@@ -70,8 +71,8 @@ struct TonightCheckInCard: View {
             Color.clear.glassEffect(.regular, in: shape)
         } else {
             shape.fill(.ultraThinMaterial)
-                .overlay { shape.fill(.white.opacity(0.3)) }
-                .overlay { shape.strokeBorder(.white.opacity(0.75), lineWidth: 1) }
+                .overlay { shape.fill(.daylightSheet.opacity(colorScheme == .dark ? 0.55 : 0.3)) }
+                .overlay { shape.strokeBorder(.white.opacity(colorScheme == .dark ? 0.12 : 0.75), lineWidth: 1) }
                 .shadow(color: .daylightLilac.opacity(0.4), radius: 30, y: 16)
         }
     }

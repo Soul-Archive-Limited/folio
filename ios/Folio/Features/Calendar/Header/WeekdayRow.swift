@@ -46,7 +46,7 @@ private struct WeekdayStyle: ViewModifier {
 
     func body(content: Content) -> some View {
         if isDaylight {
-            content.font(.caption.weight(.semibold)).foregroundStyle(.daylightMuted)
+            content.font(.caption.weight(.semibold)).foregroundStyle(.daylightInk.opacity(0.55))
         } else {
             content.folioFont(.caption).foregroundStyle(.inkSecondary)
         }

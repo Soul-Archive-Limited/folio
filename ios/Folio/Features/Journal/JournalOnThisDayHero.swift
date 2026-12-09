@@ -33,19 +33,20 @@ struct JournalOnThisDayHero: View {
                 LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
             }
             .overlay(alignment: .topLeading) {
-                Text("On this day · \(String(year))")
+                Text(yearsAgo == 1 ? "On this day · a year ago" : "On this day · \(yearsAgo) years ago")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
                     .frame(height: 26)
-                    .glassEffect(.regular, in: .capsule)
+                    .glassEffect(.regular.tint(.black.opacity(0.3)), in: .capsule)
                     .padding(Spacing.s)
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.displayTitle).font(.title3.weight(.bold)).lineLimit(1)
-                    Text(yearsAgo == 1 ? "A year ago today" : "\(yearsAgo) years ago today")
+                    Text(Self.subtitle(entry: entry, year: year))
                         .font(.footnote)
+                        .lineLimit(1)
                         .opacity(0.85)
                 }
                 .foregroundStyle(.white)
@@ -55,5 +56,12 @@ struct JournalOnThisDayHero: View {
             .contentShape(.rect(cornerRadius: 24))
             .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
             .accessibilityElement(children: .combine)
+    }
+
+    /// The page's first words, or the year when it has none.
+    private static func subtitle(entry: Entry, year: Int) -> String {
+        let words = MarkdownCodec.document(from: entry.bodyMarkdown).plainText
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return words.isEmpty ? String(year) : "\(year) · \(words)"
     }
 }

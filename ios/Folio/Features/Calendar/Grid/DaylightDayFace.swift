@@ -29,7 +29,7 @@ struct DaylightDayFace: View {
             } else if state.isSelected {
                 Circle().fill(.accentStrong)
             } else {
-                Circle().fill(isFuture ? AnyShapeStyle(.clear) : AnyShapeStyle(.white.opacity(0.8)))
+                Circle().fill(isFuture ? AnyShapeStyle(.clear) : AnyShapeStyle(.daylightSheet.opacity(0.85)))
                 Circle().strokeBorder(.daylightRing, lineWidth: 1)
             }
             Text(state.day.day, format: .number)
