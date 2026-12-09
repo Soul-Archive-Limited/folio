@@ -6,6 +6,7 @@ struct ProfileAppearanceSection: View {
     @AppStorage(SeasonEffectSetting.key) private var seasonEffect: SeasonEffectSetting = .auto
     @AppStorage(Celebration.settingKey) private var celebrations = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppDesign.key) private var design: AppDesign = .classic
 
     var body: some View {
         let settings = store.settings()
@@ -53,7 +54,11 @@ struct ProfileAppearanceSection: View {
         } header: {
             Text("Appearance")
         } footer: {
-            Text(seasonFooter)
+            if design.forcesDark {
+                Text("Atlas is always dark; Theme applies to Classic and Daylight. \(seasonFooter)")
+            } else {
+                Text(seasonFooter)
+            }
         }
         .listRowBackground(ProfileRowBackground())
     }

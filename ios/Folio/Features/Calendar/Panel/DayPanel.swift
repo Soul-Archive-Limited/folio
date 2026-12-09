@@ -11,8 +11,18 @@ struct DayPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(CalendarEvents.self) private var calendarEvents: CalendarEvents?
     @Environment(\.newItemRequest) private var request
+    @Environment(\.appDesign) private var design
 
     var body: some View {
+        // Daylight groups the same things as Journal / To-do / Calendar (Batch P).
+        if design == .daylight {
+            DaylightDayPanel(model: model, zoomNamespace: zoomNamespace, onTitleTap: onTitleTap)
+        } else {
+            classicBody
+        }
+    }
+
+    @ViewBuilder private var classicBody: some View {
         let day = model.selectedDay
         let entries = store.entries(on: day)
         let tasks = store.tasks(on: day)

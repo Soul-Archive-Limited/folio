@@ -7,10 +7,13 @@ import SwiftUI
 struct PhotoTileOverlay: View {
     let state: DayCellState
     let size: Double
+    var cornerRadius: Double = Radius.dayCell
+    /// Daylight's round days (Batch P): the number sits in the middle, where the circle is.
+    var isRound = false
 
     var body: some View {
         ZStack {
-            PhotoTileScrim()
+            PhotoTileScrim(cornerRadius: cornerRadius, isRound: isRound)
             Text(state.day.day, format: .number)
                 .folioFont(.micro)
                 .monospacedDigit()
@@ -19,7 +22,7 @@ struct PhotoTileOverlay: View {
                 .padding(.horizontal, state.isToday ? 3 : 0)
                 .background { if state.isToday { Capsule().fill(.accentStrong) } }
                 .padding(state.isToday ? 2.5 : 4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isRound ? .center : .topLeading)
             if let extra = state.marker?.extraEntryCount, extra > 0 {
                 Text("+\(extra)")
                     .folioFont(.micro)
@@ -27,7 +30,7 @@ struct PhotoTileOverlay: View {
                     .padding(.horizontal, 3)
                     .background(.black.opacity(0.45), in: .capsule)
                     .padding(3)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isRound ? .bottom : .bottomTrailing)
             }
         }
         .frame(width: size, height: size)
@@ -40,16 +43,21 @@ struct PhotoTileOverlay: View {
 struct PhotoTileScrim: View {
     static let dim = 0.15
     static let cornerDim = 0.4
+    var cornerRadius: Double = Radius.dayCell
+    /// Round days dim evenly (the number is in the middle), a little more than the corner fade.
+    var isRound = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: Radius.dayCell)
-            .fill(.black.opacity(Self.dim))
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(.black.opacity(isRound ? 0.28 : Self.dim))
             .overlay {
-                LinearGradient(stops: [.init(color: .black.opacity(Self.cornerDim), location: 0),
-                                       .init(color: .clear, location: 0.55)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                if !isRound {
+                    LinearGradient(stops: [.init(color: .black.opacity(Self.cornerDim), location: 0),
+                                           .init(color: .clear, location: 0.55)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
             }
-            .clipShape(.rect(cornerRadius: Radius.dayCell))
+            .clipShape(.rect(cornerRadius: cornerRadius))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

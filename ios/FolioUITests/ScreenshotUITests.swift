@@ -150,7 +150,7 @@ final class ScreenshotUITests: XCTestCase {
         shot("08-after-reopen-no-prompt")
 
         // 3. Onboarding: Return continues, and the keyboard doesn't follow.
-        app = launch(["-hasOnboarded", "NO", "-FolioOnboardingPage", "3"] + base)
+        app = launch(["-hasOnboarded", "NO", "-FolioOnboardingPage", "4"] + base)
         let name = app.textFields["Your name"]
         XCTAssertTrue(name.waitForExistence(timeout: 15))
         name.tap()

@@ -30,6 +30,23 @@ nonisolated enum QuickAddParser {
                      monthFirst: locale.region == .unitedStates)
     }
 
+    /// Whether the line names a day of its own ("today", "Friday", "12 Dec") — as opposed to
+    /// only a time, or nothing. Daylight's add-under-a-day uses it (Batch P).
+    static func namesDay(_ text: String, today: DayKey, monthFirst: Bool) -> Bool {
+        var rest = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var day: DayKey?
+        var time: TimeMatch?
+        for _ in 0..<3 {
+            guard let match = peel(rest, today: today, monthFirst: monthFirst, wantsDay: day == nil, wantsTime: time == nil) else { break }
+            let remaining = match.remaining.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",")))
+            guard !remaining.isEmpty else { break }
+            rest = remaining
+            if let found = match.day { day = found }
+            if let found = match.time { time = found }
+        }
+        return day != nil
+    }
+
     static func parse(_ text: String, today: DayKey, minutesNow: Int, monthFirst: Bool) -> Result {
         var rest = text.trimmingCharacters(in: .whitespacesAndNewlines)
         var day: DayKey?

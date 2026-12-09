@@ -9,6 +9,7 @@ struct DayCell: View {
     let onTap: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
     @Environment(DiaryStore.self) private var store: DiaryStore?
     /// How many times each celebration has played on this day (Batch N); a change plays it.
     @State private var bloomPlays = 0
@@ -25,16 +26,20 @@ struct DayCell: View {
     var body: some View {
         Button(action: onTap) {
             ZStack {
+                // Atlas (Batch P): empty days are faint tiles on the dark, like an unprinted frame.
+                if design == .atlas, state.isInMonth, state.thumbnailPhotoID == nil {
+                    RoundedRectangle(cornerRadius: radius).fill(.white.opacity(0.06))
+                }
                 selectionFill
                 if let photoID = state.thumbnailPhotoID {
-                    PhotoTile(photoID: photoID, cornerRadius: Radius.dayCell)
+                    PhotoTile(photoID: photoID, cornerRadius: radius)
                         .opacity(markerOpacity)
-                    PhotoTileOverlay(state: state, size: size)
+                    PhotoTileOverlay(state: state, size: size, cornerRadius: radius, isRound: isRound)
                 } else {
                     DayNumberStack(state: state, categoryColor: categoryColor, markerOpacity: markerOpacity)
                 }
                 todayOutline
-                TaskCornerMark(marker: state.marker, isPhoto: state.thumbnailPhotoID != nil, isSelected: state.isSelected)
+                TaskCornerMark(marker: state.marker, isPhoto: state.thumbnailPhotoID != nil, isSelected: state.isSelected, isRound: isRound)
                     .opacity(markerOpacity)
                 if state.hasEvents { eventMark }
                 selectionStroke
@@ -42,7 +47,7 @@ struct DayCell: View {
             }
             .modifier(PageSettle(trigger: settlePlays))
             .frame(width: size, height: size)
-            .contentShape(.rect(cornerRadius: Radius.dayCell))
+            .contentShape(.rect(cornerRadius: radius))
         }
         .buttonStyle(.pressable)
         .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: state.matchesFilter)
@@ -60,7 +65,7 @@ struct DayCell: View {
 
     /// Selected day without a photo: an accent square that springs from 0.6 to 1 (SPEC §3.6).
     private var selectionFill: some View {
-        RoundedRectangle(cornerRadius: Radius.dayCell)
+        RoundedRectangle(cornerRadius: radius)
             .fill(.accentStrong)
             .scaleEffect(state.isSelected || reduceMotion ? 1 : 0.6)
             .opacity(state.isSelected && state.thumbnailPhotoID == nil ? 1 : 0)
@@ -71,7 +76,7 @@ struct DayCell: View {
     /// photo tile today is an accent pill behind the number, `PhotoTileOverlay`.)
     @ViewBuilder private var todayOutline: some View {
         if state.isToday, !state.isSelected, state.thumbnailPhotoID == nil {
-            RoundedRectangle(cornerRadius: Radius.dayCell)
+            RoundedRectangle(cornerRadius: radius)
                 .strokeBorder(.accent.opacity(0.85), lineWidth: 1.5)
                 .allowsHitTesting(false)
         }
@@ -79,7 +84,7 @@ struct DayCell: View {
 
     /// Selected photo day: an accent frame drawn above the photo and task ring.
     private var selectionStroke: some View {
-        RoundedRectangle(cornerRadius: Radius.dayCell)
+        RoundedRectangle(cornerRadius: radius)
             .strokeBorder(.accent, lineWidth: 3)
             .scaleEffect(state.isSelected || reduceMotion ? 1 : 0.6)
             .opacity(state.isSelected && state.thumbnailPhotoID != nil ? 1 : 0)
@@ -92,12 +97,17 @@ struct DayCell: View {
         Capsule()
             .fill(state.thumbnailPhotoID != nil || state.isSelected ? AnyShapeStyle(.white.opacity(0.9)) : AnyShapeStyle(.inkSecondary))
             .frame(width: max(size * 0.18, 6), height: 2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .padding(.leading, size * 0.14)
-            .padding(.bottom, size * 0.1)
+            // Daylight's round days put it at the bottom centre, inside the circle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isRound ? .bottom : .bottomLeading)
+            .padding(.leading, isRound ? 0 : size * 0.14)
+            .padding(.bottom, size * (isRound ? 0.12 : 0.1))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
+
+    /// Daylight draws every day as a circle (Batch P); the others keep rounded squares.
+    private var isRound: Bool { design == .daylight }
+    private var radius: Double { isRound ? size / 2 : Radius.dayCell }
 
     /// Non-matching days fade their markers to 15 % while a filter is on (SPEC §6.2).
     private var markerOpacity: Double { state.matchesFilter ? 1 : 0.15 }

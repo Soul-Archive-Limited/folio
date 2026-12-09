@@ -1,0 +1,78 @@
+# Batch P report — three designs: Classic, Daylight and Atlas
+
+_8 December 2026. One TestFlight build where testers choose between the original design and two new ones. App Store Connect stayed signed out, as before._
+
+```
+PHASE P REPORT
+Built:
+- A design switch with three options (SPEC §6.23; DECISIONS 322–323):
+  · Classic — Folio 1.0 exactly as it was (four tabs, aura, month grid, day panel).
+  · Daylight — calendar first: lilac sky with drifting clouds, round day cells (photo days are
+    photo circles), and under the month the selected day's Journal, To-do and Calendar
+    sections. "Add a to-do for this day" right under the day (understands "6pm",
+    "tomorrow", "Friday"; a plain line goes on the day you're looking at — DECISIONS 326).
+  · Atlas — memories first, always dark: the month's latest photo as a cover with the whole
+    month name, a contact sheet of days, Today and On this day; a day opens full screen with
+    page cards, "Add a page", to-dos, events and "One more line about this day…".
+    Journal → Months shows every month as a photo album cover.
+  · Tonight tab (Daylight and Atlas): how the day felt (the five mood rings), one optional
+    line, "Keep today as Good" saves an ordinary page; today's open to-dos with move to
+    tomorrow; this month's days so far. No streaks or scores (DECISIONS 325).
+- Choosing a design (DECISIONS 324):
+  · Onboarding step 4 "Pick your look": three questions (planning? memories? mostly
+    writing?), one card per design with a drawing, what it's for, who will like it and its
+    highlights. "What will you keep here?" suggests one (tasks → Daylight, memories/travel →
+    Atlas, old diaries/gratitude → Classic) and says why; it's applied live.
+  · Profile → Design (its own row on the Profile root, and in settings search).
+  · People already using Folio see a one-time "Folio has two new looks" sheet.
+- Beta feedback: "Which look do you prefer?" — in Profile → Design, and asked once three days
+  after the new looks appear. Sent by email (Mail shows it first); it carries days used per
+  design and the version, nothing from the diary. No analytics (DECISIONS 328).
+- No data risk: designs are display-only and device-only. Every design writes through the
+  same store calls, so pages, to-dos, moods and photos are the same records everywhere,
+  sync and encrypt as before, and show on the web and older builds (DECISIONS 323).
+- Fixes found while testing by hand: Daylight's add field sat behind the keyboard (now scrolls
+  above it); a plain line went to the To-do inbox (now the selected day); "today" typed under
+  another day went on that day (now today); Atlas's line bar let text show through (now an
+  iOS 26 safeAreaBar with a hard edge — DECISIONS 327); sentence notes no longer in capitals.
+
+Files changed: ~50 — new: Features/Design (9), Features/Daylight (6), Features/Atlas (12),
+  Features/Tonight (5), DesignSystem/Background/DaylightSky + AtlasBackdrop, 6 colour sets,
+  Onboarding/OnboardingDesignStep; edited: AppRootView, MainTabView, AppTab, TabRouter,
+  AuraBackground, DayCell (+ overlays), DayPanel, CalendarScreen, CalendarModel, Journal
+  (model, controls, screen), Profile (page list, rows, Appearance), TourOverlay,
+  QuickAddParser (namesDay), onboarding model/view/look step, docs.
+
+Screenshots / recordings: docs/screenshots/batch-p/ — classic-/daylight-calendar,
+  daylight-tonight, design-picker, onboarding-design (light + dark); atlas-calendar,
+  atlas-journal-months, atlas-tonight (Atlas is always dark).
+
+Tests: unit 285/285 passed (new DesignTests: 10). UI 15/15 passed after one fix
+  (6 skipped by their own gates; live sync and recordings not run): new
+  DesignSwitchUITests (Classic → Daylight → Atlas → Classic, everything written in one
+  design found in the others); OnboardingUITests covers the design step and its
+  suggestion. EntryActionsUITests.testDayCellMenuStillOpens failed only because it had no
+  fixed date (it looked for 15 October in December) — pinned to 27 Oct 2026, passes.
+  Build: 0 errors, 0 warnings.
+
+Security: no new network calls, keys or third-party code. Feedback is a mailto the person
+  sends themselves. gitleaks pre-commit hook ran on the commit.
+
+Deviations from SPEC: none — §6.23 added for the designs; the web app keeps one design.
+
+Manual steps needed from the owner:
+1. In App Store Connect → TestFlight, add the new 1.0.0 build to the Friends group (after
+   the earlier build's review, if it is still waiting).
+2. Tell testers: Profile → Design switches between Classic, Daylight and Atlas any time, and
+   "Tell us which you prefer" sends you their choice by email.
+
+Open questions for the Architect:
+1. Once testers have chosen, keep all three designs or retire one?
+2. Should the web app get the winning design?
+
+Known issues:
+1. The design is per device: an iPad and an iPhone can show different designs (by design).
+2. The real-iPhone Instruments pass is still open from Batch O.
+
+Next phase ready: yes
+```

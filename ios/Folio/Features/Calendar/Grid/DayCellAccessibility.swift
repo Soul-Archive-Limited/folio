@@ -12,6 +12,12 @@ enum DayCellAccessibility {
     private static var cache: [Key: String] = [:]
     private static let dateStyle = Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)
 
+    /// A small day tile that only says whether something was written (Tonight, Atlas strips).
+    static func shortLabel(day: DayKey, written: Bool) -> String {
+        let date = day.utcDate.formatted(dateStyle)
+        return written ? String(localized: "\(date), written") : date
+    }
+
     static func label(for state: DayCellState) -> String {
         let marker = state.marker
         let key = Key(day: state.day, isToday: state.isToday, entries: marker?.entryCount ?? 0,

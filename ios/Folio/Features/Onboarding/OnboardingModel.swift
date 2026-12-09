@@ -3,7 +3,7 @@ import SwiftUI
 /// The first-launch steps (SPEC §6.1, redesigned in Batch I — docs/ONBOARDING.md). They're
 /// pushed on a `NavigationStack`, so going back is the system's interactive back swipe.
 enum OnboardingStep: Int, CaseIterable, Hashable, Identifiable {
-    case welcome, firstLine, uses, you, look, sync
+    case welcome, firstLine, uses, design, you, look, sync
 
     var id: Int { rawValue }
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }

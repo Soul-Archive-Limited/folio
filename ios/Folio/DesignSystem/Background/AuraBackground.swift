@@ -17,8 +17,31 @@ struct AuraBackground: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SeasonEffectSetting.key) private var seasonSetting: SeasonEffectSetting = .auto
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    /// Daylight and Atlas draw their own backgrounds here, so every screen and sheet that sits
+    /// on the aura follows the chosen design (Batch P). Read directly, not from the
+    /// environment: the lock and privacy-cover windows have no design environment.
+    @AppStorage(AppDesign.key) private var design: AppDesign = .classic
 
     var body: some View {
+        Group {
+            switch design {
+            case .classic: aura
+            case .daylight: DaylightSky(isPaused: isPaused)
+            case .atlas: AtlasBackdrop()
+            }
+        }
+        .overlay {
+            if let season, design != .atlas { SeasonalLayer(season: season) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private var aura: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: isPaused)) { context in
             let time = isPaused ? 0 : context.date.timeIntervalSinceReferenceDate
             Canvas { canvas, size in
@@ -29,16 +52,7 @@ struct AuraBackground: View {
         }
         .opacity(colorScheme == .dark ? 0.14 : 0.22)
         .hueRotation(.degrees(AuraBlob.seasonalHueShift(month: month)))
-        .overlay {
-            if let season { SeasonalLayer(season: season) }
-        }
         .background(.bg)
-        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
-            lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
     }
 
     /// The seasonal layer, unless it's off, Reduce Motion or Low Power Mode is on, or the

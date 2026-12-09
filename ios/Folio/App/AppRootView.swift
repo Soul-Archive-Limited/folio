@@ -12,6 +12,8 @@ struct AppRootView: View {
     @Environment(CalendarEvents.self) private var calendarEvents
     @Environment(\.requestAgeRange) private var requestAgeRange
     @AppStorage(PreferenceKeys.hasOnboarded) private var hasOnboarded = false
+    /// Classic, Daylight or Atlas (Batch P): device-only; every design shows the same diary.
+    @AppStorage(AppDesign.key) private var design: AppDesign = .classic
     @State private var greeting: GreetingIntroModel?
     @State private var tour = TourModel()
     @State private var startsTourAfterGreeting = false
@@ -32,10 +34,13 @@ struct AppRootView: View {
             }
         }
         .environment(tour)
-        .onChange(of: store.settings().appearance, initial: true) { _, raw in
-            WindowAppearance.apply(AppearancePreference(rawValue: raw) ?? .system)
+        .environment(\.appDesign, design)
+        .onChange(of: store.settings().appearance, initial: true) { _, _ in
+            applyAppearance()
             SystemSettingsBridge().reconcile(with: store)
         }
+        // Atlas is drawn for the dark; switching away hands Theme back (Batch P).
+        .onChange(of: design) { applyAppearance() }
         .onChange(of: store.settings().writingFont) { SystemSettingsBridge().reconcile(with: store) }
         .onChange(of: store.settings().firstWeekday) { SystemSettingsBridge().reconcile(with: store) }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
@@ -66,7 +71,7 @@ struct AppRootView: View {
                 lock.didBecomeActive()
                 // Theme, writing font or first weekday may have changed in the Settings app.
                 SystemSettingsBridge().reconcile(with: store)
-                WindowAppearance.apply(AppearancePreference(rawValue: store.settings().appearance) ?? .system)
+                applyAppearance()
                 TrashMaintenance.purgeIfPossible(store)
                 ReminderScheduler.shared.reschedule()
                 WidgetSnapshotWriter.shared.applyPendingTicks()
@@ -112,8 +117,16 @@ struct AppRootView: View {
         #endif
     }
 
+    /// Theme on every window; Atlas always dark (Batch P).
+    private func applyAppearance() {
+        let preference = AppearancePreference(rawValue: store.settings().appearance) ?? .system
+        WindowAppearance.apply(design.forcesDark ? .dark : preference)
+    }
+
     /// SPEC §6.1 step 8: onboarding → greeting → tour.
     private func finishOnboarding() {
+        // The design was chosen during onboarding, so the "new looks" sheet isn't needed (Batch P).
+        DesignUsage().markIntroSeen(now: AppClock.now)
         withAnimation(FolioMotion.standard()) { hasOnboarded = true }
         startsTourAfterGreeting = true
         greeting = GreetingFactory(defaults: .standard)

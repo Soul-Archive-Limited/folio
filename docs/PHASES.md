@@ -256,3 +256,10 @@ Phases 3–7 follow the owner's playbook order (confirmed 2026-10-26). Phases 1�
 - Owner's test of build 139: all good. Real-iPhone Instruments pass: skipped at the owner's request (still open).
 - Version 1.0.0 (iPhone + web Profile); App Store screenshots retaken at Apple's required sizes (iPhone 1206 × 2622, iPad 2752 × 2064) with `scripts/appstore-shots.sh`; website Features (Places, celebrations), changelog 1.0 and app screenshots refreshed.
 - Listing, privacy label (+ Precise Location), age rating (Age Assurance), review notes (guest mode, review account, 18+ invite-only, Declared Age Range, unlisted) in `docs/APPSTORE.md`.
+
+### Batch P — three designs: Classic, Daylight, Atlas (2026-12-08)
+- Owner: one TestFlight build with a switch between the old design and two new ones, all features in each, no data lost, onboarding explains which design is for what (SPEC §6.23, DECISIONS 322–328).
+- Daylight: lilac sky, round days, Journal / To-do / Calendar sections under the day, add a to-do under a day, Tonight.
+- Atlas: always dark, month cover with the whole month name, contact-sheet grid, full-screen day with page cards and "one more line", Journal → Months, Tonight ("Day N").
+- Onboarding step "Pick your look" with a suggestion from "What will you keep here?"; Profile → Design; one-time "two new looks" sheet; "which do you prefer?" feedback by email.
+- Tests: `DesignTests` (10), `DesignSwitchUITests` (switch Classic → Daylight → Atlas → Classic, data in every design), onboarding UI test covers the new step.

@@ -75,6 +75,8 @@ struct JournalScreen: View {
                     YearInPixelsView(model: model)
                 } else if model.mode == .places {
                     JournalPlacesView(model: model)
+                } else if model.mode == .months {
+                    AtlasMonthAlbums()
                 } else {
                     JournalPhotoGrid(photos: model.photos(store: store), zoom: zoom)
                         .padding(.horizontal, Spacing.sideMargin)

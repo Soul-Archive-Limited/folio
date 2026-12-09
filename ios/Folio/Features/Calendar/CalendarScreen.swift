@@ -70,6 +70,7 @@ struct CalendarScreen: View {
             CalendarHeader(model: model, onTitleTap: titleTapped)
             WeekdayRow(firstWeekday: firstWeekday, layout: layout)
                 .padding(.horizontal, Spacing.sideMargin)
+            ScrollViewReader { proxy in
             ZStack(alignment: .top) {
                 ScrollView {
                     DayPanel(model: model, zoomNamespace: entryZoom, onTitleTap: expand)
@@ -118,6 +119,10 @@ struct CalendarScreen: View {
                 PullToSearchHint(progress: pullDistance / Self.searchPull)
                     .padding(.top, layout.fullGridHeight + Spacing.xs)
                 CalendarGridArea(model: model, layout: layout, firstWeekday: firstWeekday)
+            }
+            .environment(\.revealInScroll, ScrollReveal { id in
+                withAnimation(FolioMotion.standard(reduceMotion: reduceMotion)) { proxy.scrollTo(id, anchor: .bottom) }
+            })
             }
         }
         .folioHaptic(.selection, trigger: searchArmCount)

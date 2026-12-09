@@ -6,7 +6,14 @@ import Foundation
 final class JournalModel {
     enum Mode: String, CaseIterable, Identifiable {
         case timeline, photos, year, places
+        /// Atlas only (Batch P): every month as a photo album cover.
+        case months
         var id: Self { self }
+
+        /// The modes the toggle offers in a design: months only in Atlas, first.
+        static func available(in design: AppDesign) -> [Mode] {
+            design == .atlas ? [.months, .timeline, .photos, .year, .places] : [.timeline, .photos, .year, .places]
+        }
     }
 
     var mode: Mode = .timeline

@@ -9,6 +9,8 @@ final class TabRouter {
         case entries, photos, daysWrittenOn, tasksDone
         /// A restored item's day on the calendar, or the To-do list (Recently Deleted "Show").
         case day(DayKey), todo
+        /// Atlas's Journal months (Batch P): a month on the calendar, nothing opened.
+        case month(MonthKey)
     }
 
     var pending: Destination?

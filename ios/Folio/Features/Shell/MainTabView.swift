@@ -6,6 +6,7 @@ struct MainTabView: View {
     @Environment(TourModel.self) private var tour: TourModel?
     @Environment(SyncEngine.self) private var sync
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.appDesign) private var design
     @State private var selection: AppTab = .calendar
     @State private var calendar: CalendarModel?
     @State private var journal = JournalModel()
@@ -17,13 +18,16 @@ struct MainTabView: View {
     @State private var launchDraft: ComposerDraft?
     /// A `folio://` link that arrived before the calendar was ready (cold launch from a widget).
     @State private var pendingRoute: FolioRoute?
+    /// Batch P: the one-time "two new looks" sheet, and later the "which do you prefer?" one.
+    @State private var showsDesignIntro = false
+    @State private var showsDesignFeedback = false
 
     var body: some View {
         TabView(selection: $selection) {
             Tab("Calendar", image: "folio.calendar", value: .calendar) {
                 if let calendar {
-                    let isRoot = calendar.path.isEmpty
-                    CalendarScreen(model: calendar)
+                    let isRoot = calendar.path.isEmpty && calendar.openDay == nil
+                    calendarHome(calendar)
                         .overlay(alignment: .bottom) {
                             if let launchDraft, isRoot, requester.pending == nil {
                                 DraftResumePill(draft: launchDraft,
@@ -52,6 +56,13 @@ struct MainTabView: View {
             Tab("To-do", image: "folio.todo", value: .todo) {
                 TodoScreen()
             }
+            // Daylight and Atlas: the evening check-in (Batch P).
+            if design.hasTonightTab {
+                Tab("Tonight", systemImage: "moon.stars", value: .tonight) {
+                    TonightScreen()
+                        .toastHost(toasts)
+                }
+            }
             Tab("Profile", image: "folio.profile", value: .profile) {
                 ProfileView()
                     .toastHost(toasts)
@@ -64,6 +75,7 @@ struct MainTabView: View {
         // A light tap with every celebration (Batch N), wherever it happens.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: store.celebration?.id)
         .tourHost(.main, tour)
+        .onChange(of: design, initial: true) { _, design in adapt(to: design) }
         .onAppear {
             connectTour()
             // Sync's own notices ("Signed out…") use the app's toasts.
@@ -78,9 +90,17 @@ struct MainTabView: View {
             if let destination { route(to: destination) }
         }
         .environment(toasts)
+        .sheet(isPresented: $showsDesignIntro) { DesignIntroSheet() }
+        .sheet(isPresented: $showsDesignFeedback) { DesignFeedbackSheet().environment(toasts) }
+        .task { await offerDesignIntro() }
+        .onChange(of: design) { DesignUsage().record(design, on: store.today) }
         // Shared to Folio from other apps while it was away (Batch J).
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
+            DesignUsage().record(design, on: store.today)
+            if DesignUsage().shouldAskForFeedback(now: AppClock.now), requester.pending == nil, tour?.isRunning != true {
+                showsDesignFeedback = true
+            }
             Task {
                 let added = await ShareInboxImporter.importPending(into: store)
                 if added > 0 { toasts.show(ToastMessage(text: "Added \(added) shared to Folio", systemImage: "square.and.arrow.down")) }
@@ -113,6 +133,41 @@ struct MainTabView: View {
                 await PerfDriver.run(calendar: model, requester: requester) { selection = $0 }
             }
             #endif
+        }
+    }
+
+    /// Batch P: people who used Folio before the new looks see them once, after the greeting,
+    /// never during the tour. (DEBUG shows it only with `-FolioDesignIntro YES`, so UI tests
+    /// aren't interrupted.)
+    private func offerDesignIntro() async {
+        guard !DesignUsage().introSeen else { return }
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "FolioDesignIntro") else { return }
+        #endif
+        try? await Task.sleep(for: .seconds(2.2))
+        guard tour?.isRunning != true, requester.pending == nil, !DesignUsage().introSeen else { return }
+        showsDesignIntro = true
+    }
+
+    /// Classic and Daylight share the month-and-panel calendar (Daylight restyles it through
+    /// the environment); Atlas has its own photo-first home (Batch P).
+    @ViewBuilder private func calendarHome(_ calendar: CalendarModel) -> some View {
+        if design == .atlas {
+            AtlasCalendarScreen(model: calendar)
+        } else {
+            CalendarScreen(model: calendar)
+        }
+    }
+
+    /// A design switch keeps the tab you're on when it still exists; Atlas opens Journal on
+    /// its month albums, the others on the timeline.
+    private func adapt(to design: AppDesign) {
+        if !design.tabs.contains(selection) { selection = .calendar }
+        if design == .atlas {
+            if journal.mode == .timeline { journal.mode = .months }
+        } else {
+            if journal.mode == .months { journal.mode = .timeline }
+            calendar?.openDay = nil
         }
     }
 
@@ -151,9 +206,16 @@ struct MainTabView: View {
         case .day(let day):
             calendar?.path = []
             calendar?.jump(to: day.monthKey, selecting: day)
+            // Atlas opens the day itself, full screen (Batch P).
+            if design == .atlas { calendar?.openDay = day }
             selection = .calendar
         case .todo:
             selection = .todo
+        case .month(let month):
+            calendar?.path = []
+            calendar?.openDay = nil
+            calendar?.jump(to: month)
+            selection = .calendar
         }
     }
 
@@ -195,6 +257,7 @@ struct MainTabView: View {
             selection = .calendar
             calendar?.page(by: command == .nextMonth ? 1 : -1, reduceMotion: UIAccessibility.isReduceMotionEnabled)
         case .tab(let tab):
+            guard design.tabs.contains(tab) else { return }
             requester.pending = nil
             selection = tab
         }
@@ -218,6 +281,7 @@ struct MainTabView: View {
             selectedTab: { selection },
             select: { tab in
                 calendar?.path = []
+                calendar?.openDay = nil
                 selection = tab
             },
             isComposerOpen: { requester.pending != nil },

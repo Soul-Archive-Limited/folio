@@ -26,6 +26,8 @@ final class CalendarModel {
     var showsSearch = false
     /// The Calendar tab's navigation stack (entry detail).
     var path: [UUID] = []
+    /// Atlas (Batch P): the day open full screen over its month, if any.
+    var openDay: DayKey?
     /// One selection haptic per gesture (SPEC §3.7). A tap on another month's day pages the
     /// month too, but that page change must not add a second haptic.
     private(set) var selectionHapticCount = 0

@@ -8,7 +8,8 @@ final class EntryActionsUITests: XCTestCase {
     @MainActor
     private func launch(tab: String = "calendar") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-FolioTab", tab, "-FolioToastSeconds", "60", "-hasOnboarded", "YES", "-FolioNoTour", "YES",
+        // A fixed "now": the day-menu test looks for Thursday 15 October in the shown month.
+        app.launchArguments = ["-FolioNow", "2026-10-27T09:30", "-FolioTab", tab, "-FolioToastSeconds", "60", "-hasOnboarded", "YES", "-FolioNoTour", "YES",
                                "-FolioResetData", "YES", "-FolioSkipGreeting", "YES", "-FolioSeedEntry", title,
                                "-AppleLocale", "en_GB", "-AppleLanguages", "(en-GB)"]
         app.launch()

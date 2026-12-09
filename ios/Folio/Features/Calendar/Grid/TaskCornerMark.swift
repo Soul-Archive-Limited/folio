@@ -8,6 +8,9 @@ struct TaskCornerMark: View {
     let marker: DayMarker?
     let isPhoto: Bool
     let isSelected: Bool
+    /// Daylight's round days (Batch P): the corner sits half off the circle, so the mark gets
+    /// a small page-coloured halo, like a badge, and reads on the photo and on the page alike.
+    var isRound = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,6 +38,7 @@ struct TaskCornerMark: View {
                 }
             }
             .animation(FolioMotion.confirm(reduceMotion: reduceMotion), value: marker.allTasksDone)
+            .background { if isRound { Circle().fill(.daylightBase).padding(-1.5) } }
             .padding(Self.inset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .accessibilityHidden(true)
@@ -42,6 +46,7 @@ struct TaskCornerMark: View {
     }
 
     private var ringStyle: AnyShapeStyle {
+        if isRound { return AnyShapeStyle(.accent) }
         if isPhoto || isSelected { return AnyShapeStyle(.white) }
         return AnyShapeStyle(.inkSecondary)
     }

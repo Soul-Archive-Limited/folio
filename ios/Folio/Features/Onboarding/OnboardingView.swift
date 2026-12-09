@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// First launch (SPEC §6.1, redesigned in Batch I — docs/ONBOARDING.md): welcome → your first
-/// line on today → what you'll keep → name and picture → look → sync, then the greeting and the
+/// line on today → what you'll keep → design (Batch P) → name and picture → look → sync, then the greeting and the
 /// tour. A `NavigationStack`, not a pager: going back is the system's interactive back swipe,
 /// which can't come to rest between two steps (the old pager resized under the keyboard
 /// mid-swipe and stuck half-way). No permission prompts here.
@@ -49,7 +49,8 @@ struct OnboardingView: View {
         switch step {
         case .welcome: EmptyView()
         case .firstLine: OnboardingFirstLineStep { model.go(to: .uses) }
-        case .uses: OnboardingUsesStep { model.go(to: .you) }
+        case .uses: OnboardingUsesStep { model.go(to: .design) }
+        case .design: OnboardingDesignStep { model.go(to: .you) }
         case .you: OnboardingYouStep { model.go(to: .look) }
         case .look: OnboardingLookStep { model.go(to: .sync) }
         case .sync: OnboardingSyncStep(onGuest: finish)

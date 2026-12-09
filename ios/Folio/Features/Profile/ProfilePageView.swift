@@ -11,6 +11,7 @@ struct ProfilePageView: View {
             switch page {
             case .account: ProfileAccountPage()
             case .categories: CategoriesManagerView()
+            case .design: DesignSettingsView()
             case .appearance: ProfileList { ProfileAppearanceSection() }
             case .writing: ProfileList { ProfileWritingSection(); ProfileIntelligenceSection() }
             case .notifications: ProfileList { ProfileMemoriesSection(); ProfileTaskRemindersSection(); ProfileCalendarSection() }

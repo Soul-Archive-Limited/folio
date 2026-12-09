@@ -84,7 +84,7 @@ struct ProfileTests {
 struct OnboardingTests {
     @Test("Steps run welcome → first line → uses → you → look → sync")
     func order() {
-        #expect(OnboardingStep.allCases == [.welcome, .firstLine, .uses, .you, .look, .sync])
+        #expect(OnboardingStep.allCases == [.welcome, .firstLine, .uses, .design, .you, .look, .sync])
         #expect(OnboardingStep.look.next == .sync)
         #expect(OnboardingStep.sync.next == nil)
     }

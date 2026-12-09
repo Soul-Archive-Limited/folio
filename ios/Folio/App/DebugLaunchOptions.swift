@@ -24,13 +24,15 @@ import Foundation
 /// - `-FolioSkipGreeting YES` skips the launch greeting (UI tests).
 /// - `-FolioSeedTask "Title"` adds one task for today (UI tests).
 /// - `-FolioSeedEntry "Title"` adds one entry for today (UI tests).
-/// - `-FolioTab calendar|journal|todo|profile` opens a tab.
+/// - `-FolioTab calendar|journal|todo|tonight|profile` opens a tab (Tonight: Daylight and Atlas).
+/// - `-appDesign classic|daylight|atlas` picks the design (Batch P); `-FolioDesignIntro YES`
+///   lets the one-time "two new looks" sheet show (it never shows in DEBUG otherwise).
 /// - `-FolioJournalMode photos` opens the Journal's Photos view.
 /// - `-FolioTodoFilter Family` filters the To-do list by a category name.
 /// - `-FolioOpen composer|composerLarge|taskComposer|entry|categories|categoryEdit` opens a screen
 ///   (composerLarge and entry use the selected day's first entry; categoryEdit edits the first category).
 /// - `-FolioTourStep N` starts the tour at step N (1–6); `-FolioNoTour YES` keeps it away.
-/// - `-FolioOnboardingPage N` opens onboarding at step N (0 welcome … 5 sync) when it shows.
+/// - `-FolioOnboardingPage N` opens onboarding at step N (0 welcome … 6 sync; 3 is the design step) when it shows.
 /// - `-FolioDemo dictation|intelligence` scripted dictation / canned ✦ results (screenshots).
 /// - `-FolioOpenTool mic|titles|polish|tasks` opens that tool in the composer.
 /// - `-FolioFakeIntelligenceUnavailable YES` pretends Apple's model is unavailable.
@@ -78,7 +80,14 @@ enum DebugLaunchOptions {
             Keychain.deleteEverything()
             for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("sync.") { defaults.removeObject(forKey: key) }
         }
-        if defaults.bool(forKey: "FolioResetData") { store.eraseAll(); LocalDiaryOrigin.accountID = nil }
+        if defaults.bool(forKey: "FolioResetData") {
+            store.eraseAll()
+            LocalDiaryOrigin.accountID = nil
+            // Batch P: back to Classic with no design history, unless `-appDesign` says otherwise.
+            for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, "atlasTipDismissed"] {
+                defaults.removeObject(forKey: key)
+            }
+        }
         if defaults.bool(forKey: "FolioSampleData") { PreviewData.loadIfEmpty(into: store) }
         // Batch O: pretend the pages on this iPhone came from another account (UI test).
         if defaults.bool(forKey: "FolioForeignDiary") { LocalDiaryOrigin.accountID = UUID() }
@@ -143,6 +152,7 @@ enum DebugLaunchOptions {
         case "journal": .journal
         case "todo": .todo
         case "profile": .profile
+        case "tonight": .tonight
         default: nil
         }
     }

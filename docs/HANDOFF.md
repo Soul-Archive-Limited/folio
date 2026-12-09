@@ -2,7 +2,15 @@
 
 The next session starts here. Read this, then `CLAUDE.md`, `docs/SPEC.md`, `docs/PHASES.md` and the last entries of `docs/DECISIONS.md`. Updated at the end of every batch.
 
-_Last updated: 2026-11-14, Batch O (version 1.0 on TestFlight; privacy check; App Store submission still to do)._
+_Last updated: 2026-12-08, Batch P (three designs — Classic, Daylight, Atlas — in one TestFlight build; App Store submission still to do)._
+
+## Batch P status (resume here)
+Owner asked for one TestFlight build where testers pick between the old design and two new ones (SPEC §6.23, DECISIONS 322–328, report `docs/reports/batch-p.md`).
+- **Designs:** Classic (1.0 unchanged) · Daylight (calendar first, round days, sections under the day, add a to-do under a day, Tonight) · Atlas (always dark, month covers, full-screen day, Journal → Months, Tonight). Device-only, display-only: no schema/sync/server change, so data is the same in every design and on the web.
+- **Chosen in** onboarding step 4 "Pick your look" (suggested from "What will you keep here?"), **Profile → Design**, and a one-time "Folio has two new looks" sheet for existing users. Feedback: "Which look do you prefer?" → email to support@devilsense.com (no analytics).
+- **TestFlight:** see the report for the build number. Version stays 1.0.0. Adding the build to **Friends** is the owner's App Store Connect step (sign-in with 2FA).
+- DEBUG flags: `-appDesign classic|daylight|atlas`, `-FolioTab tonight`, `-FolioDesignIntro YES` (show the new-looks sheet), `-FolioOnboardingPage 3` (design step). `-FolioResetData YES` also resets the design and its history.
+- Web app: unchanged (one design).
 
 ## Batch O status (resume here)
 Version **1.0.0**. Done and pushed: App Store screenshots retaken at Apple's required sizes (`scripts/appstore-shots.sh`), 1.0 listing/privacy/age-rating/review notes in `docs/APPSTORE.md`, website changelog 1.0 + Features (Places, celebrations) + fresh app shots, and the owner-requested **full hands-on audit** (`docs/reports/full-audit.md`: findings, design review, costs and limits; DECISIONS 313–316).

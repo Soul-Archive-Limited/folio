@@ -170,6 +170,7 @@ struct ProfileRowGroup: View {
     let onOpen: (ProfilePage) -> Void
 
     @Environment(DiaryStore.self) private var store
+    @AppStorage(AppDesign.key) private var design: AppDesign = .classic
 
     var body: some View {
         VStack(spacing: 0) {
@@ -212,6 +213,7 @@ struct ProfileRowGroup: View {
     private func detail(_ page: ProfilePage) -> String? {
         switch page {
         case .categories: "\(store.categories().count)"
+        case .design: design.name
         case .data: store.trashCount > 0 ? String(localized: "\(store.trashCount) deleted") : nil
         default: nil
         }

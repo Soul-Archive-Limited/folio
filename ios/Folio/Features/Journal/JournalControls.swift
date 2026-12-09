@@ -7,6 +7,7 @@ struct JournalControls: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appDesign) private var design
     @Namespace private var toggle
 
     var body: some View {
@@ -21,7 +22,7 @@ struct JournalControls: View {
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 GlassEffectContainer(spacing: Spacing.xs) {
                     HStack(spacing: 4) {
-                        ForEach(JournalModel.Mode.allCases) { mode in
+                        ForEach(JournalModel.Mode.available(in: design)) { mode in
                             Button {
                                 withAnimation(FolioMotion.standard(reduceMotion: reduceMotion)) { model.mode = mode }
                             } label: {
@@ -47,7 +48,7 @@ struct JournalControls: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .padding(.horizontal, Spacing.sideMargin)
-            if model.mode != .year { CategoryFilterBar(selection: $model.filter) }
+            if model.mode != .year && model.mode != .months { CategoryFilterBar(selection: $model.filter) }
         }
     }
 }
@@ -59,6 +60,7 @@ extension JournalModel.Mode {
         case .photos: "Photos"
         case .year: "Year in Pixels"
         case .places: "Places"
+        case .months: "Months"
         }
     }
 
@@ -68,6 +70,7 @@ extension JournalModel.Mode {
         case .photos: "square.grid.3x3"
         case .year: "square.grid.4x3.fill"
         case .places: "map"
+        case .months: "photo.stack"
         }
     }
 

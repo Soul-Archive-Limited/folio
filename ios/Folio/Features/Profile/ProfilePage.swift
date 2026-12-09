@@ -3,7 +3,7 @@ import SwiftUI
 /// The pages Profile opens, iPhone-Settings style (Batch N): the root is a profile card, one
 /// row of stats and these rows; each opens its own page.
 enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
-    case account, categories, appearance, writing, notifications, widgets, privacy, data, help
+    case account, categories, design, appearance, writing, notifications, widgets, privacy, data, help
 
     var id: Self { self }
 
@@ -11,6 +11,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .account: "Account & Sync"
         case .categories: "Categories"
+        case .design: "Design"
         case .appearance: "Appearance"
         case .writing: "Writing & Dictation"
         case .notifications: "Reminders & Notifications"
@@ -26,6 +27,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .account: String(localized: "Account & Sync")
         case .categories: String(localized: "Categories")
+        case .design: String(localized: "Design")
         case .appearance: String(localized: "Appearance")
         case .writing: String(localized: "Writing & Dictation")
         case .notifications: String(localized: "Reminders & Notifications")
@@ -40,6 +42,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         switch self {
         case .account: Image(.folioSync)
         case .categories: Image(.folioCategory)
+        case .design: Image(systemName: "square.stack.3d.up")
         case .appearance: Image(.folioAppearance)
         case .writing: Image(.folioDictate)
         case .notifications: Image(.folioMemories)
@@ -53,7 +56,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
     /// Root groups, in order.
     static let groups: [[ProfilePage]] = [
         [.account, .categories],
-        [.appearance, .writing, .notifications, .widgets],
+        [.design, .appearance, .writing, .notifications, .widgets],
         [.privacy, .data, .help],
     ]
 }
@@ -87,6 +90,7 @@ nonisolated struct ProfileSetting: Identifiable, Hashable, Sendable {
         make(String(localized: "Sign out"), "account", "sign out log out"),
         make(String(localized: "Delete account"), "account", "delete account remove close"),
         make(String(localized: "Categories"), "categories", "categories colours tags labels"),
+        make(String(localized: "Design"), "design", "design look layout daylight atlas classic style new"),
         make(String(localized: "Theme"), "appearance", "theme dark light mode system appearance"),
         make(String(localized: "Writing font"), "appearance", "font serif sans new york typeface"),
         make(String(localized: "First day of week"), "appearance", "week monday sunday calendar start"),

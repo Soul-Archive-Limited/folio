@@ -29,6 +29,7 @@ private struct TourOverlay: View {
     let tour: TourModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
     @State private var cardHeight: Double = 190
     /// The tab bar's glass platter in window coordinates, read from the bar itself.
     @State private var tabPlatter: CGRect?
@@ -69,8 +70,9 @@ private struct TourOverlay: View {
 
     private func anchor(for step: TourStep, in proxy: GeometryProxy) -> CGRect {
         switch step {
-        case .todo: return tabItem(2, in: proxy)
-        case .profile: return tabItem(3, in: proxy)
+        // The tab bar has four tabs in Classic and five with Tonight (Batch P).
+        case .todo: return tabItem(design.tabs.firstIndex(of: .todo) ?? 2, in: proxy)
+        case .profile: return tabItem(design.tabs.firstIndex(of: .profile) ?? 3, in: proxy)
         default:
             let origin = proxy.frame(in: host.coordinateSpace).origin
             let frame = tour.anchors[step] ?? .zero
@@ -85,7 +87,7 @@ private struct TourOverlay: View {
         let platter = (tabPlatter ?? CGRect(x: 21, y: proxy.size.height - 62, width: proxy.size.width - 42, height: 62))
             .offsetBy(dx: -origin.x, dy: -origin.y)
         let pad = 4.0
-        let slot = (platter.width - pad * 2) / Double(AppTab.allCases.count)
+        let slot = (platter.width - pad * 2) / Double(design.tabs.count)
         return CGRect(x: platter.minX + pad + slot * Double(index), y: platter.minY + pad,
                       width: slot, height: platter.height - pad * 2)
     }

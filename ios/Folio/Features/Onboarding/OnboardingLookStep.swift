@@ -7,6 +7,7 @@ struct OnboardingLookStep: View {
     @Environment(DiaryStore.self) private var store
     @AppStorage(SeasonEffectSetting.key) private var seasonEffect: SeasonEffectSetting = .auto
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         let current = AppearancePreference(rawValue: store.settings().appearance) ?? .system
@@ -32,6 +33,13 @@ struct OnboardingLookStep: View {
             }
             .padding(.horizontal, Spacing.sideMargin)
             .sensoryFeedback(.selection, trigger: current)
+            if design.forcesDark {
+                Text("Atlas is always dark, so your photos stand out. This choice applies to Classic and Daylight.")
+                    .folioFont(.callout)
+                    .foregroundStyle(.inkSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xl)
+            }
             Toggle(isOn: Binding(get: { seasonEffect != .off }, set: { seasonEffect = $0 ? .auto : .off })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Season effect").folioFont(.headline).foregroundStyle(.ink)

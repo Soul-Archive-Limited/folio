@@ -38,7 +38,18 @@ final class OnboardingUITests: XCTestCase {
         Thread.sleep(forTimeInterval: pace)
         app.buttons["Continue"].press(forDuration: 0.15)
 
-        // 4 · Name and picture
+        // 4 · Design (Batch P): memories and travel suggest Atlas; each card explains itself.
+        XCTAssertTrue(app.staticTexts["Pick your look"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Suggested for you"].exists)
+        XCTAssertTrue(app.staticTexts["Suggested because you'll keep memories and travel here."].exists)
+        XCTAssertTrue(app.buttons["design.atlas"].isSelected, "the suggestion starts selected")
+        app.buttons["design.daylight"].press(forDuration: 0.15)
+        Thread.sleep(forTimeInterval: pace)
+        app.buttons["design.classic"].firstMatch.press(forDuration: 0.15)
+        Thread.sleep(forTimeInterval: pace)
+        app.buttons["Continue with Classic"].press(forDuration: 0.15)
+
+        // 5 · Name and picture
         let name = app.textFields["Your name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
         name.tap()
