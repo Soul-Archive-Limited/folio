@@ -112,6 +112,14 @@ final class DiaryStore {
         return fetch(descriptor).first?.id
     }
 
+    /// The newest photos, for the design picker's small phones (Batch P).
+    func recentPhotoIDs(limit: Int) -> [UUID] {
+        _ = revision
+        var descriptor = FetchDescriptor<EntryPhoto>(predicate: #Predicate { !$0.isTombstone }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        descriptor.fetchLimit = limit
+        return fetch(descriptor).map(\.id)
+    }
+
     func categories() -> [Category] {
         _ = revision
         let descriptor = FetchDescriptor<Category>(predicate: #Predicate { !$0.isTombstone && $0.trashedAt == nil }, sortBy: [SortDescriptor(\.sortIndex)])

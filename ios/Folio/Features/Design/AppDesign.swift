@@ -46,12 +46,26 @@ enum AppDesign: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Short points shown under the description.
-    var highlights: [LocalizedStringKey] {
+    /// Short points shown under the description, each with its symbol.
+    var features: [DesignFeature] {
         switch self {
-        case .classic: ["Month grid with photo tiles", "Light, dark or match iPhone", "The original Folio, everything where it was"]
-        case .daylight: ["Round photo days", "Journal, To-do and Calendar for each day", "Add a to-do right under the day", "Tonight: mood and one line"]
-        case .atlas: ["A photo cover for every month", "Days open full screen", "Months as photo albums", "Tonight: mood and one line"]
+        case .classic: [
+            .init(symbol: "square.grid.3x3.fill", text: "Month grid with photo tiles"),
+            .init(symbol: "circle.lefthalf.filled", text: "Light, dark or match iPhone"),
+            .init(symbol: "pin.fill", text: "The original Folio, everything where it was"),
+        ]
+        case .daylight: [
+            .init(symbol: "circle.grid.3x3.fill", text: "Round photo days"),
+            .init(symbol: "rectangle.stack.fill", text: "Journal, To-do and Calendar for each day"),
+            .init(symbol: "checklist", text: "Add a to-do right under the day"),
+            .init(symbol: "moon.stars.fill", text: "Tonight: mood and one line"),
+        ]
+        case .atlas: [
+            .init(symbol: "photo.fill", text: "A photo cover for every month"),
+            .init(symbol: "arrow.up.left.and.arrow.down.right", text: "Days open full screen"),
+            .init(symbol: "photo.stack.fill", text: "Months as photo albums"),
+            .init(symbol: "moon.stars.fill", text: "Tonight: mood and one line"),
+        ]
         }
     }
 

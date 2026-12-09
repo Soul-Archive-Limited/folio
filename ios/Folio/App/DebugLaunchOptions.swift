@@ -25,7 +25,9 @@ import Foundation
 /// - `-FolioSeedTask "Title"` adds one task for today (UI tests).
 /// - `-FolioSeedEntry "Title"` adds one entry for today (UI tests).
 /// - `-FolioTab calendar|journal|todo|tonight|profile` opens a tab (Tonight: Daylight and Atlas).
-/// - `-appDesign classic|daylight|atlas` picks the design (Batch P); `-FolioDesignIntro YES`
+/// - `-FolioDesign classic|daylight|atlas` starts in that design and stays switchable (Batch P).
+///   Don't pass `-appDesign`: a launch argument outranks what the app saves, so the picker
+///   could never change it. `-FolioDesignIntro YES`
 ///   lets the one-time "two new looks" sheet show (it never shows in DEBUG otherwise).
 /// - `-FolioJournalMode photos` opens the Journal's Photos view.
 /// - `-FolioTodoFilter Family` filters the To-do list by a category name.
@@ -83,10 +85,15 @@ enum DebugLaunchOptions {
         if defaults.bool(forKey: "FolioResetData") {
             store.eraseAll()
             LocalDiaryOrigin.accountID = nil
-            // Batch P: back to Classic with no design history, unless `-appDesign` says otherwise.
+            // Batch P: back to Classic with no design history, unless `-FolioDesign` says otherwise.
             for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, TonightDayCount.key, "atlasTipDismissed"] {
                 defaults.removeObject(forKey: key)
             }
+        }
+        // Written to the app's own defaults (not read from the argument), so tapping another
+        // design in the picker still works.
+        if let raw = defaults.string(forKey: "FolioDesign"), AppDesign(rawValue: raw) != nil {
+            defaults.set(raw, forKey: AppDesign.key)
         }
         if defaults.bool(forKey: "FolioSampleData") { PreviewData.loadIfEmpty(into: store) }
         // Batch O: pretend the pages on this iPhone came from another account (UI test).

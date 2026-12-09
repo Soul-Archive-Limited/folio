@@ -121,6 +121,8 @@ enum PreviewData {
         let today = store.today
         let categoryIDs = categories.compactMap { try? store.createCategory(name: $0.name, color: $0.color, symbol: $0.symbol).id }
         let processor = PhotoProcessor()
+        let realPhotos = SamplePhotoFolder.jpegs()
+        var nextPhoto = 0
         for (index, seed) in entries.enumerated() {
             let (daysAgo, title, body, categoryIndex, minutes, photoCount) = seed
             guard let entry = try? store.createEntry(
@@ -131,7 +133,9 @@ enum PreviewData {
             if index % 6 != 5 { store.setMood(entry, Mood(rawValue: (index * 7 + 3) % 5 + 1)) }
             if let place = places[title] { store.setPlace(entry, place) }
             for photoIndex in 0..<photoCount {
-                if let jpeg = SampleImageRenderer.jpeg(seed: index * 3 + photoIndex),
+                let real = realPhotos.isEmpty ? nil : realPhotos[nextPhoto % realPhotos.count]
+                nextPhoto += 1
+                if let jpeg = real ?? SampleImageRenderer.jpeg(seed: index * 3 + photoIndex),
                    let processed = try? processor.processSynchronously(jpeg) {
                     _ = try? store.addPhoto(processed, to: entry)
                 }

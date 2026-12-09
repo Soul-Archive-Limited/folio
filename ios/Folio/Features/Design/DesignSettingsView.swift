@@ -1,29 +1,46 @@
 import SwiftUI
 
-/// Profile → Appearance → Design (Batch P): the three looks with what each is for, and a way
-/// to tell us which one you prefer. Device-only: the web and other devices keep their own.
+/// Profile → Design (Batch P): the three looks side by side as small iPhones showing your own
+/// photos, what the chosen one is for, Atlas's day number, and a way to tell us which you
+/// prefer. Tapping a phone applies it at once. Device-only: the web and other devices keep their own.
 struct DesignSettingsView: View {
     @AppStorage(AppDesign.key) private var design: AppDesign = .classic
-    @AppStorage(TonightDayCount.key) private var dayCount: TonightDayCount = .year
     @State private var showsFeedback = false
+    @Environment(DiaryStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Left to right as they are introduced: the original first, then the new looks.
+    private let order: [AppDesign] = [.classic, .daylight, .atlas]
 
     var body: some View {
+        let photoIDs = store.recentPhotoIDs(limit: 12)
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Text("Three ways to see the same diary. Your pages, photos, tasks and sync don't change when you switch — only how they're shown.")
+                Text("Three ways to see the same diary. Tap one to switch.")
                     .folioFont(.callout)
                     .foregroundStyle(.inkSecondary)
-                DesignPickerList(selection: $design)
-                if design == .atlas { dayCountChoice }
+                HStack(alignment: .top, spacing: Spacing.s) {
+                    ForEach(order) { option in
+                        DesignChoiceButton(design: option, photoIDs: photoIDs, isSelected: design == option) {
+                            choose(option)
+                        }
+                    }
+                }
+                .sensoryFeedback(.selection, trigger: design)
+                DesignDetailCard(design: design)
+                    .id(design)
+                    .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
+                if design == .atlas {
+                    DesignDayCountCard()
+                        .transition(.opacity)
+                }
+                sameDiary
                 Button { showsFeedback = true } label: {
                     Label("Tell us which you prefer", systemImage: "envelope")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: Spacing.minHitTarget)
                 }
                 .buttonStyle(.glass)
                 .accessibilityIdentifier("design.feedback")
-                Text("This choice is for this iPhone. The web app and your other devices keep their own.")
-                    .font(.footnote)
-                    .foregroundStyle(.inkSecondary)
             }
             .padding(Spacing.sideMargin)
             .readableWidth(760)
@@ -34,20 +51,26 @@ struct DesignSettingsView: View {
         .sheet(isPresented: $showsFeedback) { DesignFeedbackSheet() }
     }
 
-    /// Atlas's Tonight shows "Day N": of the year, or with Folio (owner, Batch P).
-    private var dayCountChoice: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("Day number on Tonight").folioFont(.headline).foregroundStyle(.ink)
-            Picker("Day number on Tonight", selection: $dayCount) {
-                ForEach(TonightDayCount.allCases) { option in
-                    Text(option.title).tag(option)
-                }
+    /// The promise that matters most when switching: nothing in the diary moves.
+    private var sameDiary: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Same diary in every design").font(.subheadline.weight(.semibold)).foregroundStyle(.ink)
+                Text("Your pages, photos, tasks and sync don't change when you switch. This choice is for this iPhone; the web app and your other devices keep their own.")
+                    .font(.footnote)
+                    .foregroundStyle(.inkSecondary)
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("design.dayCount")
-            Text(dayCount.detail).font(.footnote).foregroundStyle(.inkSecondary)
+        } icon: {
+            Image(systemName: "lock.shield.fill").font(.title3).foregroundStyle(.accent)
         }
         .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .folioGlass(in: .rect(cornerRadius: Radius.card))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func choose(_ option: AppDesign) {
+        guard option != design else { return }
+        withAnimation(FolioMotion.standard(reduceMotion: reduceMotion)) { design = option }
     }
 }

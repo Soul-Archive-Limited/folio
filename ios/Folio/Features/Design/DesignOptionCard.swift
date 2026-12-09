@@ -31,8 +31,8 @@ struct DesignOptionCard: View {
                 Text(design.tagline).folioFont(.headline).foregroundStyle(.ink)
                 Text(design.goodFor).folioFont(.callout).foregroundStyle(.inkSecondary)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    ForEach(Array(design.highlights.enumerated()), id: \.offset) { _, line in
-                        Label { Text(line) } icon: { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.accent) }
+                    ForEach(Array(design.features.enumerated()), id: \.offset) { _, feature in
+                        Label { Text(feature.text) } icon: { Image(systemName: feature.symbol).font(.caption.weight(.bold)).foregroundStyle(.accent) }
                             .folioFont(.callout)
                             .foregroundStyle(.ink)
                     }
