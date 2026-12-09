@@ -35,6 +35,7 @@ struct CalendarGridArea: View {
         .contentShape(.rect(cornerRadius: Radius.card))
         .modifier(GridPanelGlass(isPlain: design == .daylight))
         .tourAnchor(.month, tour)
+        .designGuideAnchor(.month)
         .onChange(of: model.jumpCount) { playJump() }
         .onChange(of: model.visibleMonthID) { _, id in
             if let id { model.monthDidChange(to: MonthKey(year: 0, month: id + 1)) }

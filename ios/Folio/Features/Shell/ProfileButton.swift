@@ -18,6 +18,7 @@ struct ProfileButton: View {
                 .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityIdentifier("calendar.profile")
                 .tourAnchor(.profile, tour)
+                .designGuideAnchor(.profile)
         }
     }
 }

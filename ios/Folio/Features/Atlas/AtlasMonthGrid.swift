@@ -55,6 +55,7 @@ struct AtlasMonthGrid: View {
         .transition(.opacity)
         .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: month)
         .tourAnchor(.month, tour)
+        .designGuideAnchor(.month)
     }
 
     private func open(_ day: DayKey) {

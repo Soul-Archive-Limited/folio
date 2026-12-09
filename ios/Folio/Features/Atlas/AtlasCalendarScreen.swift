@@ -48,6 +48,7 @@ struct AtlasCalendarScreen: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 AtlasMonthHero(model: model, firstWeekday: firstWeekday)
+                    .designGuideAnchor(.cover)
                 AtlasCoachTip()
                 VStack(spacing: Spacing.xs) {
                     AtlasWeekdayLetters(firstWeekday: firstWeekday)

@@ -123,6 +123,14 @@ Second pass (DECISIONS 334): all Daylight and Atlas screens re-checked against t
   references and in dark mode — dark past days, Tonight in dark, header contrast over the
   photo sky, chips on bright photos and On this day's repeated line fixed.
 
+Design guide (DECISIONS 335, owner: "a tutorial only once when he switches for the first
+  time"): five steps per design over the real screen — Daylight: month, the day, +, Tonight,
+  Profile; Atlas: cover, contact sheet, +, Tonight, Profile. Shows after the Profile sheet
+  closes, Skip any time, never again for that design, never on top of the onboarding tour.
+  Checked in the Simulator: first launch in Daylight, switching to Atlas from Profile, and
+  relaunching both (it stays away). DesignGuideTests (4) added; 290 unit tests pass, design
+  switch and onboarding UI tests pass.
+
 Known issues:
 1. The new colours live in the asset catalog, not yet in `shared/design-tokens.json`
    (the web app keeps one design, so nothing there uses them).

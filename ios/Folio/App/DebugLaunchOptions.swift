@@ -33,6 +33,7 @@ import Foundation
 /// - `-FolioTodoFilter Family` filters the To-do list by a category name.
 /// - `-FolioOpen composer|composerLarge|taskComposer|entry|categories|categoryEdit` opens a screen
 ///   (composerLarge and entry use the selected day's first entry; categoryEdit edits the first category).
+/// - `-FolioDesignGuide YES` lets the once-per-design guide show even with `-FolioNoTour YES`.
 /// - `-FolioTourStep N` starts the tour at step N (1–6); `-FolioNoTour YES` keeps it away.
 /// - `-FolioOnboardingPage N` opens onboarding at step N (0 welcome … 6 sync; 3 is the design step) when it shows.
 /// - `-FolioDemo dictation|intelligence` scripted dictation / canned ✦ results (screenshots).
@@ -86,7 +87,7 @@ enum DebugLaunchOptions {
             store.eraseAll()
             LocalDiaryOrigin.accountID = nil
             // Batch P: back to Classic with no design history, unless `-FolioDesign` says otherwise.
-            for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, TonightDayCount.key, "atlasTipDismissed"] {
+            for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, TonightDayCount.key, "atlasTipDismissed", DesignGuideModel.seenKey] {
                 defaults.removeObject(forKey: key)
             }
         }

@@ -27,6 +27,10 @@ struct MainTabView: View {
     /// Daylight and Atlas: Profile as a sheet, opened from the calendar.
     @State private var showsProfile = false
     @State private var profileStartPage: ProfilePage?
+    /// The once-per-design guide, and the design waiting for it (Batch P polish).
+    @State private var designGuide = DesignGuideModel()
+    @State private var guidePending: AppDesign?
+    @Environment(\.designGuideHold) private var guideHold
 
     var body: some View {
         TabView(selection: tabSelection) {
@@ -90,6 +94,9 @@ struct MainTabView: View {
         // A light tap with every celebration (Batch N), wherever it happens.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: store.celebration?.id)
         .tourHost(.main, tour)
+        .environment(\.designGuide, designGuide)
+        .overlay { DesignGuideOverlay(guide: designGuide) }
+        .task(id: guideMoment) { await startDesignGuide() }
         .onChange(of: design, initial: true) { _, design in adapt(to: design) }
         .onAppear {
             connectTour()
@@ -193,12 +200,39 @@ struct MainTabView: View {
             showsProfile = true
         }
         if !design.tabs.contains(selection) { selection = .calendar }
+        if designGuide.design != design { designGuide.finish() }
+        guidePending = DesignGuideModel.allowed && !DesignGuideModel.hasSeen(design)
+            && !DesignGuideStep.steps(for: design).isEmpty ? design : nil
         if design == .atlas {
             if journal.mode == .timeline { journal.mode = .months }
         } else {
             if journal.mode == .months { journal.mode = .timeline }
             calendar?.openDay = nil
         }
+    }
+
+    /// What decides whether the design guide may start: nothing else in front of it.
+    private var guideMoment: String {
+        let busy = [showsProfile, showsAddChooser, showsDesignIntro, showsDesignFeedback, requester.pending != nil,
+                    tour?.isRunning == true, guideHold, scenePhase != .active]
+        return (guidePending?.rawValue ?? "-") + busy.map { $0 ? "1" : "0" }.joined()
+    }
+
+    /// Starts the guide once a switch has settled — Profile closed, no page, sheet or tour — on
+    /// the calendar, where its controls are.
+    private func startDesignGuide() async {
+        guard let pending = guidePending, pending == design, !guideMoment.dropFirst(pending.rawValue.count).contains("1")
+        else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+        selection = .calendar
+        calendar?.openDay = nil
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled, guidePending == pending else { return }
+        guidePending = nil
+        // Atlas's one-time "each square is a day" tip says what the guide says.
+        if pending == .atlas { UserDefaults.standard.set(true, forKey: "atlasTipDismissed") }
+        designGuide.start(pending)
     }
 
     #if DEBUG

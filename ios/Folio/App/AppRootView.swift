@@ -35,6 +35,7 @@ struct AppRootView: View {
         }
         .environment(tour)
         .environment(\.appDesign, design)
+        .environment(\.designGuideHold, greeting != nil)
         .onChange(of: store.settings().appearance, initial: true) { _, _ in
             applyAppearance()
             SystemSettingsBridge().reconcile(with: store)
@@ -127,6 +128,9 @@ struct AppRootView: View {
     private func finishOnboarding() {
         // The design was chosen during onboarding, so the "new looks" sheet isn't needed (Batch P).
         DesignUsage().markIntroSeen(now: AppClock.now)
+        // …and the tour teaches the design they picked, so its own guide never shows on top.
+        let picked = UserDefaults.standard.string(forKey: AppDesign.key).flatMap(AppDesign.init(rawValue:)) ?? .classic
+        DesignGuideModel.markSeen(picked)
         withAnimation(FolioMotion.standard()) { hasOnboarded = true }
         startsTourAfterGreeting = true
         greeting = GreetingFactory(defaults: .standard)

@@ -89,6 +89,7 @@ struct CalendarScreen: View {
                         // furthest offset is contentHeight − viewport (viewport excludes the margin).
                         .frame(maxWidth: .infinity, minHeight: viewportHeight + layout.collapseDistance, alignment: .topLeading)
                         .modifier(DaylightSheetSurface(isOn: design == .daylight))
+                        .designGuideAnchor(.day)
                 }
                 .contentMargins(.top, layout.fullGridHeight, for: .scrollContent)
                 .contentMargins(.top, layout.fullGridHeight, for: .scrollIndicators)
