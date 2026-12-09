@@ -6,6 +6,10 @@ import SwiftUI
 /// size. On iPad (regular width) the rows are a sidebar and the page shows beside them.
 struct ProfileView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// A page to open on arrival (Daylight and Atlas open their Profile sheet on Design after a
+    /// switch made from the Profile tab, so the switch doesn't lose your place).
+    var initialPage: ProfilePage?
+
     @State private var model = ProfileNavigation()
 
     var body: some View {
@@ -31,6 +35,7 @@ struct ProfileView: View {
         }
         .environment(model)
         .sheet(isPresented: $model.editsProfile) { EditProfileSheet() }
+        .onAppear { if let initialPage { model.open(initialPage, regular: sizeClass == .regular) } }
         #if DEBUG
         .onAppear { model.applyDebugOptions(regular: sizeClass == .regular) }
         #endif
@@ -100,12 +105,23 @@ struct ProfileRoot: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(AccountModel.self) private var account
+    @Environment(\.closeProfile) private var closeProfile
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.s) {
-                CompactTitleText(title: "Profile")
-                    .padding(.horizontal, Spacing.xxs)
+                HStack {
+                    CompactTitleText(title: "Profile")
+                    Spacer(minLength: 0)
+                    // Daylight and Atlas show Profile as a sheet (Batch P polish).
+                    if let closeProfile {
+                        Button("Done") { closeProfile() }
+                            .font(.body.weight(.semibold))
+                            .buttonStyle(.glass)
+                            .accessibilityIdentifier("profile.done")
+                    }
+                }
+                .padding(.horizontal, Spacing.xxs)
                 ProfileSearchField(text: $model.query)
                 if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
                     ProfileHeaderCard { model.editsProfile = true }

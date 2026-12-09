@@ -79,3 +79,47 @@ Known issues:
 
 Next phase ready: yes
 ```
+
+---
+
+## Batch P polish — Daylight and Atlas match their previews (2026-12-09)
+
+Owner: "the design preview seems more premium and polished… properly design the whole app…
+polish everything properly in both of this new design."
+
+What changed (Classic untouched; DECISIONS 331–333, SPEC §6.23):
+- **Calendar.** Each design draws its own day: Daylight round days (dimmed photo circles with
+  white numbers, white past days, ringed days ahead, accent-ringed today, solid selected day,
+  up to three dots for page · to-dos · events); Atlas contact-sheet frames (photo or tile,
+  date top-left, one dot, lilac ring on today, dimmed future). Daylight's month sits on the
+  sky under the month's cover photo (grey and lilac, fading out) and the day on a white
+  sheet with a grabber; Atlas lost the navy glow.
+- **Day panel (Daylight).** Date and summary, JOURNAL page cards (photo, time, place, mood
+  chip, "+ Write"), TO-DO rows with time pills and a soft field with a dark "+", CALENDAR
+  event cards, On this day.
+- **Tab bar.** Four tabs plus a separate "+" glass circle that opens "Add to <day>" (page,
+  to-do, speak, scan). Profile moved to a round button on the calendar and opens as a sheet
+  with Done (iOS showed "More" with five tabs plus "+"). The tour points at both.
+- **Pages, Journal, To-do, Tonight.** Full-bleed 420 pt photo at the top of a page with a
+  32 pt title; Journal "N pages this December", an On this day photo card and (Daylight)
+  white cards; To-do summary and flat rows; Tonight over a photo of the day with a frosted
+  (Daylight) or glass (Atlas) check-in and a big mood word.
+- **Design page.** The small iPhones show the "+" circle for Daylight and Atlas.
+- Moods stay ring glyphs (the previews' faces were not copied); colours are asset colour
+  sets, not hex in code.
+
+Tests: unit 286 tests in 62 suites pass (the tab test now expects four tabs and the "+"
+  circle); DesignSwitchUITests (opens Profile from the calendar button in Daylight and Atlas)
+  and OnboardingUITests pass. Build: 0 errors.
+
+Checked by hand in the Simulator (with the previews' own photos): every Daylight and Atlas
+  tab, the Add sheet → composer, Profile sheet → Design → switching to Classic and back.
+
+Manual steps needed from the owner:
+1. Install the new TestFlight build (number in HANDOFF) and look through both designs.
+2. In App Store Connect, add it to Friends when you want testers on it.
+
+Known issues:
+1. Daylight's new colours have dark variants, but dark mode was only spot-checked.
+2. The new colours live in the asset catalog, not yet in `shared/design-tokens.json`
+   (the web app keeps one design, so nothing there uses them).

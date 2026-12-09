@@ -39,10 +39,11 @@ struct TonightOpenTasks: View {
                     .frame(minHeight: Spacing.minHitTarget)
                 }
             }
-            .padding(.horizontal, Spacing.s)
-            .padding(.vertical, Spacing.xxs)
-            .folioGlass(in: .rect(cornerRadius: Radius.card))
         }
+        // The title sits inside the card, so it reads over Tonight's photo (Batch P polish).
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .folioGlass(in: .rect(cornerRadius: Radius.card))
     }
 
     private func move(_ items: [TaskItem]) {

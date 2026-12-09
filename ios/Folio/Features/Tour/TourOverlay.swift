@@ -33,6 +33,8 @@ private struct TourOverlay: View {
     @State private var cardHeight: Double = 190
     /// The tab bar's glass platter in window coordinates, read from the bar itself.
     @State private var tabPlatter: CGRect?
+    /// Daylight and Atlas: the "+" circle beside the platter, in window coordinates.
+    @State private var addCircle: CGRect?
 
     /// Even space between a target and its ring; the ring's corners stay concentric.
     private static let ringInset: Double = 6
@@ -62,7 +64,13 @@ private struct TourOverlay: View {
         }
         .background {
             if host == .main {
-                TabBarPlatterReader { tabPlatter = $0 }.allowsHitTesting(false).accessibilityHidden(true)
+                TabBarPlatterReader { platter, circle in
+                    tabPlatter = platter
+                    addCircle = circle
+                    // The "+" step waits for an anchor; in Daylight and Atlas it's this circle.
+                    if design.hasAddTab, let circle { tour.anchors[.add] = circle }
+                }
+                .allowsHitTesting(false).accessibilityHidden(true)
             }
         }
         .animation(reduceMotion ? FolioMotion.reduced : .smooth(duration: 0.3), value: tour.visible)
@@ -72,7 +80,11 @@ private struct TourOverlay: View {
         switch step {
         // The tab bar has four tabs in Classic and five with Tonight (Batch P).
         case .todo: return tabItem(design.tabs.firstIndex(of: .todo) ?? 2, in: proxy)
-        case .profile: return tabItem(design.tabs.firstIndex(of: .profile) ?? 3, in: proxy)
+        case .profile where design.tabs.contains(.profile):
+            return tabItem(design.tabs.firstIndex(of: .profile) ?? 3, in: proxy)
+        case .add where design.hasAddTab && addCircle != nil:
+            let origin = proxy.frame(in: .global).origin
+            return (addCircle ?? .zero).offsetBy(dx: -origin.x, dy: -origin.y)
         default:
             let origin = proxy.frame(in: host.coordinateSpace).origin
             let frame = tour.anchors[step] ?? .zero
@@ -119,7 +131,8 @@ nonisolated extension TourStep.Host {
 
 /// Finds the window's tab bar and reports its visible glass platter (window coordinates).
 private struct TabBarPlatterReader: UIViewRepresentable {
-    var onChange: (CGRect?) -> Void
+    /// The platter, and the separate "+" circle when there is one.
+    var onChange: (CGRect?, CGRect?) -> Void
 
     func makeUIView(context: Context) -> ReaderView { ReaderView() }
 
@@ -129,8 +142,8 @@ private struct TabBarPlatterReader: UIViewRepresentable {
     }
 
     final class ReaderView: UIView {
-        var onChange: ((CGRect?) -> Void)?
-        private var last: CGRect?
+        var onChange: ((CGRect?, CGRect?) -> Void)?
+        private var last: [CGRect?] = []
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -145,13 +158,17 @@ private struct TabBarPlatterReader: UIViewRepresentable {
 
         private func report() {
             guard let window, let bar = Self.tabBar(in: window) else { return }
-            let platter = bar.subviews
+            let visible = bar.subviews
                 .filter { !$0.isHidden && $0.alpha > 0.01 && $0.bounds.width >= 40 && $0.frame.height <= bar.bounds.height }
-                .max { $0.bounds.width < $1.bounds.width }
-            let frame = platter.map { bar.convert($0.frame, to: nil) }
-            guard frame != last else { return }
-            last = frame
-            onChange?(frame)
+            let platter = visible.max { $0.bounds.width < $1.bounds.width }
+            // The search-role tab ("+") is a roughly round platter of its own to the right.
+            let circle = visible
+                .filter { $0 !== platter && $0.bounds.width <= $0.bounds.height * 1.3 && $0.frame.minX > (platter?.frame.maxX ?? 0) }
+                .max { $0.frame.maxX < $1.frame.maxX }
+            let frames = [platter, circle].map { $0.map { bar.convert($0.frame, to: nil) } }
+            guard frames != last else { return }
+            last = frames
+            onChange?(frames[0], frames[1])
         }
 
         private static func tabBar(in view: UIView) -> UITabBar? {

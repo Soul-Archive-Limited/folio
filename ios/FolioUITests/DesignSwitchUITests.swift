@@ -19,6 +19,7 @@ final class DesignSwitchUITests: XCTestCase {
         // Classic → Daylight from Profile → Design.
         choose("daylight", in: app)
         XCTAssertTrue(tabs.buttons["Tonight"].waitForExistence(timeout: 5), "Daylight adds Tonight")
+        XCTAssertFalse(tabs.buttons["Profile"].exists, "Daylight opens Profile from the calendar")
 
         // Daylight: a plain line under today goes on today, not the inbox.
         tabs.buttons["Calendar"].tap()
@@ -64,7 +65,16 @@ final class DesignSwitchUITests: XCTestCase {
 
     @MainActor
     private func choose(_ design: String, in app: XCUIApplication) {
-        app.tabBars.firstMatch.buttons["Profile"].tap()
+        // Classic has a Profile tab; Daylight and Atlas open Profile from the calendar's header.
+        let tabs = app.tabBars.firstMatch
+        if tabs.buttons["Profile"].exists {
+            tabs.buttons["Profile"].tap()
+        } else {
+            tabs.buttons["Calendar"].tap()
+            let profile = app.buttons["calendar.profile"]
+            XCTAssertTrue(profile.waitForExistence(timeout: 10))
+            profile.tap()
+        }
         let row = app.buttons["profile.page.design"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
@@ -75,5 +85,7 @@ final class DesignSwitchUITests: XCTestCase {
         XCTAssertTrue(card.isSelected, "\(design) is picked")
         let back = app.navigationBars.buttons.firstMatch
         if back.exists { back.tap() }
+        let done = app.buttons["profile.done"]
+        if done.waitForExistence(timeout: 2) { done.tap() }
     }
 }

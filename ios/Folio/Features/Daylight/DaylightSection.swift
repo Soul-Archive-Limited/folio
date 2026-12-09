@@ -1,25 +1,34 @@
 import SwiftUI
 
-/// A titled block in Daylight's day panel: icon, name, an optional count, then its content.
-struct DaylightSection<Content: View>: View {
+/// A titled block in Daylight's day sheet: a small-caps label ("JOURNAL"), an optional
+/// trailing control, then its content (Batch P polish, from the approved preview).
+struct DaylightSection<Trailing: View, Content: View>: View {
     let title: LocalizedStringKey
-    let icon: Image
-    var count: String?
+    @ViewBuilder var trailing: Trailing
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.xs) {
-                Label { Text(title) } icon: { icon.foregroundStyle(.accent) }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.ink)
+            HStack {
+                Text(title)
+                    .textCase(.uppercase)
+                    .font(.caption.weight(.bold))
+                    .tracking(1)
+                    .foregroundStyle(.daylightLabel)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                if let count {
-                    Text(count).folioFont(.caption).foregroundStyle(.inkSecondary)
-                }
+                trailing
             }
+            .frame(minHeight: 28)
             content
         }
+    }
+}
+
+extension DaylightSection where Trailing == EmptyView {
+    init(title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.trailing = EmptyView()
+        self.content = content()
     }
 }

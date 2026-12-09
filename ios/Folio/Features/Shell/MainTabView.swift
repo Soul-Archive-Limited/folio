@@ -21,9 +21,15 @@ struct MainTabView: View {
     /// Batch P: the one-time "two new looks" sheet, and later the "which do you prefer?" one.
     @State private var showsDesignIntro = false
     @State private var showsDesignFeedback = false
+    /// Daylight and Atlas: the Add sheet from the "+" circle, and what was picked in it.
+    @State private var showsAddChooser = false
+    @State private var chosenAdd: NewItemRequest?
+    /// Daylight and Atlas: Profile as a sheet, opened from the calendar.
+    @State private var showsProfile = false
+    @State private var profileStartPage: ProfilePage?
 
     var body: some View {
-        TabView(selection: $selection) {
+        TabView(selection: tabSelection) {
             Tab("Calendar", image: "folio.calendar", value: .calendar) {
                 if let calendar {
                     let isRoot = calendar.path.isEmpty && calendar.openDay == nil
@@ -41,14 +47,14 @@ struct MainTabView: View {
                             }
                         }
                         .animation(FolioMotion.standard(), value: launchDraft == nil)
-                        .floatingAddButton(day: calendar.selectedDay, isVisible: isRoot, namespace: composerNamespace, onRequest: present)
+                        .floatingAddButton(day: calendar.selectedDay, isVisible: isRoot && !design.hasAddTab, namespace: composerNamespace, onRequest: present)
                         .toastHost(toasts, trailingClearance: isRoot ? FloatingButtonMetrics.toastTrailingClearance : 0)
                 }
             }
             Tab("Journal", image: "folio.journal", value: .journal) {
                 let isRoot = journal.isAtRoot
                 JournalScreen(model: journal)
-                    .floatingAddButton(day: store.today, isVisible: isRoot, namespace: composerNamespace, onRequest: present)
+                    .floatingAddButton(day: store.today, isVisible: isRoot && !design.hasAddTab, namespace: composerNamespace, onRequest: present)
                     .toastHost(toasts, trailingClearance: isRoot ? FloatingButtonMetrics.toastTrailingClearance : 0)
             }
             // No "+" on To-do: the full-width quick-add bar has its own expand button, and the
@@ -63,9 +69,18 @@ struct MainTabView: View {
                         .toastHost(toasts)
                 }
             }
-            Tab("Profile", image: "folio.profile", value: .profile) {
-                ProfileView()
-                    .toastHost(toasts)
+            if !design.hasAddTab {
+                Tab("Profile", image: "folio.profile", value: .profile) {
+                    ProfileView()
+                        .toastHost(toasts)
+                }
+            }
+            // Daylight and Atlas: "+" as its own circle beside the bar, like their previews.
+            // The search role is what gives it that place; it never becomes the selected tab.
+            if design.hasAddTab {
+                Tab("Add", systemImage: "plus", value: .add, role: .search) {
+                    Color.clear
+                }
             }
         }
         // iPad: the tabs become a sidebar (SPEC §6.16); iPhone keeps the tab bar.
@@ -85,11 +100,21 @@ struct MainTabView: View {
             if new != nil { tour?.didOpenComposer() } else if old != nil { tour?.didCloseComposer() }
         }
         .environment(\.newItemRequest, requester)
+        .environment(\.openProfile, design.hasAddTab ? ProfileAction { showsProfile = true } : nil)
+        .sheet(isPresented: $showsProfile) {
+            ProfileView(initialPage: profileStartPage)
+                .environment(\.closeProfile, ProfileAction { showsProfile = false; profileStartPage = nil })
+                .toastHost(toasts)
+                .environment(toasts)
+        }
         .environment(\.tabRouter, router)
         .onChange(of: router.pending) { _, destination in
             if let destination { route(to: destination) }
         }
         .environment(toasts)
+        .sheet(isPresented: $showsAddChooser, onDismiss: presentChosenAdd) {
+            AddChooserSheet(day: addDay) { chosenAdd = $0 }
+        }
         .sheet(isPresented: $showsDesignIntro) { DesignIntroSheet() }
         .sheet(isPresented: $showsDesignFeedback) { DesignFeedbackSheet().environment(toasts) }
         .task { await offerDesignIntro() }
@@ -162,6 +187,11 @@ struct MainTabView: View {
     /// A design switch keeps the tab you're on when it still exists; Atlas opens Journal on
     /// its month albums, the others on the timeline.
     private func adapt(to design: AppDesign) {
+        // Switched from Classic's Profile tab: carry on in the Profile sheet, on Design.
+        if selection == .profile, !design.tabs.contains(.profile) {
+            profileStartPage = .design
+            showsProfile = true
+        }
         if !design.tabs.contains(selection) { selection = .calendar }
         if design == .atlas {
             if journal.mode == .timeline { journal.mode = .months }
@@ -182,6 +212,7 @@ struct MainTabView: View {
         case "taskComposer": requester.send(.task(calendar.selectedDay))
         case "scan": requester.send(.scan)
         case "entry": if let firstEntry { calendar.path = [firstEntry.id] }
+        case "day": calendar.openDay = calendar.selectedDay
         default: break
         }
     }
@@ -257,10 +288,37 @@ struct MainTabView: View {
             selection = .calendar
             calendar?.page(by: command == .nextMonth ? 1 : -1, reduceMotion: UIAccessibility.isReduceMotionEnabled)
         case .tab(let tab):
+            if tab == .profile, design.hasAddTab { showsProfile = true; return }
             guard design.tabs.contains(tab) else { return }
             requester.pending = nil
             selection = tab
         }
+    }
+
+    /// The tab bar's selection: choosing "+" opens the Add sheet instead of a tab. (During the
+    /// tour "+" goes straight to a new page, as the tour's card says.)
+    private var tabSelection: Binding<AppTab> {
+        Binding {
+            selection
+        } set: { tab in
+            guard tab == .add else { selection = tab; return }
+            if tour?.isRunning == true {
+                present(.entry(addDay))
+            } else {
+                showsAddChooser = true
+            }
+        }
+    }
+
+    /// The day "+" adds to: the selected day on the calendar, today elsewhere.
+    private var addDay: DayKey {
+        selection == .calendar ? calendar?.selectedDay ?? store.today : store.today
+    }
+
+    private func presentChosenAdd() {
+        guard let chosenAdd else { return }
+        self.chosenAdd = nil
+        present(chosenAdd)
     }
 
     private func present(_ request: NewItemRequest) {
@@ -282,7 +340,7 @@ struct MainTabView: View {
             select: { tab in
                 calendar?.path = []
                 calendar?.openDay = nil
-                selection = tab
+                selection = design.tabs.contains(tab) ? tab : .calendar
             },
             isComposerOpen: { requester.pending != nil },
             openComposer: {

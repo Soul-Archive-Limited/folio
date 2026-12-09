@@ -8,6 +8,7 @@ struct JournalControls: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.appDesign) private var design
+    @Environment(DiaryStore.self) private var store
     @Namespace private var toggle
 
     var body: some View {
@@ -48,8 +49,26 @@ struct JournalControls: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .padding(.horizontal, Spacing.sideMargin)
+            // Daylight and Atlas: how much this month holds, under the title (Batch P polish).
+            if design != .classic {
+                Text(monthLine)
+                    .font(.subheadline)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.horizontal, Spacing.sideMargin)
+                    .padding(.top, -Spacing.xs)
+            }
             if model.mode != .year && model.mode != .months { CategoryFilterBar(selection: $model.filter) }
         }
+    }
+}
+
+private extension JournalControls {
+    /// "6 pages this December".
+    var monthLine: String {
+        let month = store.today.monthKey
+        let count = AtlasCover.counts(for: month, store: store, firstWeekday: store.calendar.firstWeekday).pages
+        let name = month.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide))
+        return String(AttributedString(localized: "^[\(count) page](inflect: true) this \(name)").characters)
     }
 }
 

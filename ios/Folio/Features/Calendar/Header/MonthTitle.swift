@@ -7,6 +7,7 @@ struct MonthTitle: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         // Batch O: "September" with the Today pill showing didn't fit a 402-pt iPhone even at
@@ -31,14 +32,18 @@ struct MonthTitle: View {
                 .foregroundStyle(.ink)
                 .id(month.id)
                 .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
+            // Daylight: the year at the month's size, lighter, and no chevron (approved preview).
             Text(month.year, format: .number.grouping(.never))
-                .folioFont(.title2)
-                .foregroundStyle(.inkSecondary)
+                .folioFont(design == .daylight && !compact ? .title1 : .title2)
+                .fontWeight(design == .daylight ? .medium : nil)
+                .foregroundStyle(design == .daylight ? AnyShapeStyle(.daylightMuted) : AnyShapeStyle(.inkSecondary))
                 .contentTransition(.numericText(value: Double(month.year)))
-            Image(systemName: "chevron.down")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(.inkSecondary)
-                .accessibilityHidden(true)
+            if design != .daylight {
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.inkSecondary)
+                    .accessibilityHidden(true)
+            }
         }
         .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: month)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)

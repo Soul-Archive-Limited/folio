@@ -39,9 +39,14 @@ struct TonightScreen: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .readableWidth(760)
-            .background { AuraBackground() }
+            .background { TonightBackdrop(photoID: backdropPhoto(today)) }
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
+    }
+
+    /// Today's first photo, else the latest one.
+    private func backdropPhoto(_ today: DayKey) -> UUID? {
+        store.entries(on: today).lazy.compactMap { $0.orderedPhotos.first?.id }.first ?? store.recentPhotoIDs(limit: 1).first
     }
 
     private func header(_ today: DayKey) -> some View {
@@ -89,36 +94,7 @@ struct TonightScreen: View {
     }
 
     private func checkIn(_ today: DayKey) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("How was today?")
-                .folioFont(.title2)
-                .foregroundStyle(.ink)
-            TonightMoodPicker(mood: $mood)
-            TextField("One line about today (optional)", text: $line, axis: .vertical)
-                .lineLimit(1...4)
-                .focused($lineFocused)
-                .submitLabel(.done)
-                .folioFont(.body)
-                .padding(.horizontal, Spacing.m)
-                .padding(.vertical, Spacing.s)
-                .frame(minHeight: 52)
-                .folioGlass(in: .rect(cornerRadius: 18))
-                .accessibilityIdentifier("tonight.line")
-            Button { keep(today) } label: {
-                Text(mood.map { String(localized: "Keep today as \($0.title)") } ?? String(localized: "Pick how it felt"))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.accentStrong)
-            .disabled(mood == nil)
-            .accessibilityIdentifier("tonight.keep")
-            Text("It's saved as a page on today, like any other.")
-                .font(.footnote)
-                .foregroundStyle(.inkSecondary)
-                .frame(maxWidth: .infinity)
-        }
-        .padding(Spacing.m)
-        .folioGlass(in: .rect(cornerRadius: Radius.card))
+        TonightCheckInCard(mood: $mood, line: $line, lineFocused: $lineFocused) { keep(today) }
     }
 
     private func keptCard(_ entry: Entry) -> some View {

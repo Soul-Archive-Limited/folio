@@ -46,6 +46,8 @@ struct CalendarHeader: View {
                         .accessibilityIdentifier("calendar.search")
                     CalendarFilterMenu(model: model)
                         .glassEffectID("filter", in: glass)
+                    ProfileButton()
+                        .glassEffectID("profile", in: glass)
                 }
             }
             .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: showsToday)

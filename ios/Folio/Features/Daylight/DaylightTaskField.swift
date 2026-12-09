@@ -18,16 +18,19 @@ struct DaylightTaskField: View {
     var body: some View {
         let preview = parsed
         VStack(alignment: .leading, spacing: Spacing.xxs) {
+            // A soft field and a dark square "+" (Batch P polish, from the approved preview).
+            // With nothing typed, "+" opens the full task sheet (notes, reminder, repeat).
             HStack(spacing: Spacing.xs) {
-                Image(systemName: "plus.circle")
-                    .font(.title3)
-                    .foregroundStyle(.accent)
-                    .accessibilityHidden(true)
-                TextField("Add a to-do for this day", text: $text)
+                TextField("Add a to-do… try “Call Leo 6pm”", text: $text)
                     .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(add)
-                    .folioFont(.body)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.daylightInk)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: Spacing.minHitTarget)
+                    .background(.daylightField, in: .rect(cornerRadius: 14, style: .continuous))
+                    .accessibilityLabel("Add a to-do for this day")
                     .accessibilityIdentifier("daylight.addTask")
                     .onChange(of: focused) { _, isFocused in
                         guard isFocused, let reveal else { return }
@@ -37,28 +40,24 @@ struct DaylightTaskField: View {
                             reveal(Self.revealID)
                         }
                     }
-                if !text.isEmpty {
-                    Button("Add", action: add)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.accentText)
-                        .frame(minHeight: Spacing.minHitTarget)
-                } else {
-                    Button { request?.send(.task(day)) } label: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(width: Spacing.minHitTarget, height: Spacing.minHitTarget)
-                            .contentShape(.rect)
-                    }
-                    .foregroundStyle(.inkSecondary)
-                    .accessibilityLabel("New task with details")
+                Button {
+                    if text.trimmingCharacters(in: .whitespaces).isEmpty { request?.send(.task(day)) } else { add() }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(.daylightPage)
+                        .frame(width: Spacing.minHitTarget, height: Spacing.minHitTarget)
+                        .background(.daylightInk, in: .rect(cornerRadius: 14, style: .continuous))
                 }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(text.isEmpty ? "New task with details" : "Add")
             }
             .frame(minHeight: Spacing.minHitTarget)
             if let preview, !text.trimmingCharacters(in: .whitespaces).isEmpty, preview.day != day || preview.minutesFromMidnight != nil {
                 Text(chip(preview))
                     .font(.footnote)
                     .foregroundStyle(.accentText)
-                    .padding(.leading, 30)
+                    .padding(.leading, 14)
                     .transition(.opacity)
             }
         }

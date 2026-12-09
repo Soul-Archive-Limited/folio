@@ -263,3 +263,4 @@ Phases 3–7 follow the owner's playbook order (confirmed 2026-10-26). Phases 1�
 - Atlas: always dark, month cover with the whole month name, contact-sheet grid, full-screen day with page cards and "one more line", Journal → Months, Tonight ("Day N").
 - Onboarding step "Pick your look" with a suggestion from "What will you keep here?"; Profile → Design; one-time "two new looks" sheet; "which do you prefer?" feedback by email.
 - Tests: `DesignTests` (10), `DesignSwitchUITests` (switch Classic → Daylight → Atlas → Classic, data in every design), onboarding UI test covers the new step.
+- Polish after build 157 (owner: "the previews look more premium"): Daylight and Atlas rebuilt screen by screen to their approved previews — day cells, photo sky and day sheet, four tabs + "+" circle with an Add sheet, Profile from the calendar, full-bleed page photos, Journal / To-do / Tonight (DECISIONS 331–333).

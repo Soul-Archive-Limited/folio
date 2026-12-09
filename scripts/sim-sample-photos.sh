@@ -3,15 +3,25 @@
 # Takes the Simulator's own sample photos (Photos app, IMG_0001–IMG_0007), cuts several framings
 # from each, and puts them in Folio's Documents/SamplePhotos. Then launch with
 # `-FolioResetData YES -FolioSampleData YES` to rebuild the sample diary with them.
-# Usage: scripts/sim-sample-photos.sh [simulator-udid]   (default: the booted one)
+# Usage: scripts/sim-sample-photos.sh [simulator-udid] [folder-of-jpegs]
+#   udid defaults to the booted Simulator; with a folder, its JPEGs are used as they are
+#   (sorted by name, resized to 1600 px) instead of framings of the Simulator's photos.
 set -eu
 DEVICE="${1:-booted}"
+FOLDER="${2:-}"
 BUNDLE=com.devilsense.folio
 UDID=$(xcrun simctl list devices | awk -v d="$DEVICE" -F '[()]' 'd=="booted" && /Booted/ {print $2; exit} $2==d {print $2; exit}')
 DCIM=$(ls -d "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Media/DCIM/"*/ | head -1)
 DATA=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)
 OUT="$DATA/Documents/SamplePhotos"
 rm -rf "$OUT" && mkdir -p "$OUT"
+if [ -n "$FOLDER" ]; then
+  i=0
+  for f in $(ls "$FOLDER"/*.jpg "$FOLDER"/*.jpeg 2>/dev/null | sort); do
+    i=$((i + 1)); sips -s format jpeg -Z 1600 "$f" --out "$OUT/$(printf %02d $i).jpg" >/dev/null
+  done
+  echo "$i photos in $OUT"; exit 0
+fi
 python3 - "$DCIM" "$OUT" <<'PY'
 import subprocess, sys, os
 dcim, out = sys.argv[1], sys.argv[2]

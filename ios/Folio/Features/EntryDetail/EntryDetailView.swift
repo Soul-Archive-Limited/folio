@@ -9,6 +9,7 @@ struct EntryDetailView: View {
     @Environment(ToastCenter.self) private var toasts
     @Environment(\.newItemRequest) private var request
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appDesign) private var design
     @State private var showsDateSheet = false
     @State private var fullScreenPhoto: UUID?
     @State private var shareKind: EntryShareKind?
@@ -31,12 +32,23 @@ struct EntryDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 let photos = entry.orderedPhotos
                 if !photos.isEmpty {
-                    PhotoCarousel(photoIDs: photos.map(\.id)) { fullScreenPhoto = $0 }
+                    if design == .classic {
+                        PhotoCarousel(photoIDs: photos.map(\.id)) { fullScreenPhoto = $0 }
+                    } else {
+                        // Daylight and Atlas: the photo opens the page edge to edge (Batch P polish).
+                        PhotoCarousel(photoIDs: photos.map(\.id), onOpen: { fullScreenPhoto = $0 }, cornerRadius: 0, heroHeight: 420)
+                            .overlay(alignment: .bottom) {
+                                LinearGradient(colors: [design.pageColor.opacity(0), design.pageColor], startPoint: .top, endPoint: .bottom)
+                                    .frame(height: 90)
+                                    .allowsHitTesting(false)
+                            }
+                            .padding(.horizontal, -Spacing.sideMargin)
+                    }
                 }
                 if let day = entry.day {
                     Text(dateLine(day: day, minutes: entry.minutesFromMidnight))
-                        .folioFont(.caption)
-                        .foregroundStyle(.inkSecondary)
+                        .modifier(PageTextStyle(classic: .caption, font: .footnote.weight(.semibold), isClassic: design == .classic))
+                        .foregroundStyle(design == .classic ? AnyShapeStyle(.inkSecondary) : AnyShapeStyle(.accentText))
                 }
                 let mood = entry.mood.flatMap(Mood.init(rawValue:))
                 let category = store.category(id: entry.categoryID)
@@ -55,7 +67,8 @@ struct EntryDetailView: View {
                 }
                 if !entry.title.isEmpty {
                     Text(entry.title)
-                        .folioFont(.title2)
+                        .modifier(PageTextStyle(classic: .title2, font: .system(size: 32, weight: .bold), tracking: -0.8,
+                                                isClassic: design == .classic))
                         .foregroundStyle(.ink)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -70,6 +83,8 @@ struct EntryDetailView: View {
             .padding(.horizontal, Spacing.sideMargin)
             .padding(.bottom, Spacing.xxxl)
         }
+        .ignoresSafeArea(edges: hasHero(entry) ? .top : [])
+        .toolbarBackgroundVisibility(hasHero(entry) ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("Edit", image: .folioPageNew) { request?.send(.editEntry(entry.id)) }
@@ -92,6 +107,11 @@ struct EntryDetailView: View {
             FullScreenPhotoViewer(photoIDs: entry.orderedPhotos.map(\.id), initial: photoID)
                 .privacyCovered()
         }
+    }
+
+    /// Daylight and Atlas open a page with photos on a full-bleed photo.
+    private func hasHero(_ entry: Entry) -> Bool {
+        design != .classic && !entry.orderedPhotos.isEmpty
     }
 
     private var writingFont: WritingFont {
@@ -117,6 +137,18 @@ struct EntryDetailView: View {
         store.trash(entry)
         dismiss()
         toasts.show(.movedToTrash { store.restoreFromTrash(entry) })
+    }
+}
+
+/// Classic's text styles, or Daylight's and Atlas's larger page type (Batch P polish).
+private struct PageTextStyle: ViewModifier {
+    let classic: FolioTextStyle
+    let font: Font
+    var tracking: Double = 0
+    let isClassic: Bool
+
+    func body(content: Content) -> some View {
+        if isClassic { content.folioFont(classic) } else { content.font(font).tracking(tracking) }
     }
 }
 

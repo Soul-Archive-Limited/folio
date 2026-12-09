@@ -9,6 +9,7 @@ struct JournalTimeline: View {
     let zoom: Namespace.ID
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         ForEach(sections) { section in
@@ -28,8 +29,10 @@ struct JournalTimeline: View {
     @ViewBuilder private func entries(_ section: JournalModel.MonthSection) -> some View {
                 ForEach(section.entries) { entry in
                     NavigationLink(value: entry.id) {
-                        JournalEntryCard(entry: entry)
-                            .zoomSource(id: entry.id, in: zoom)
+                        Group {
+                            if design == .daylight { DaylightJournalCard(entry: entry) } else { JournalEntryCard(entry: entry) }
+                        }
+                        .zoomSource(id: entry.id, in: zoom)
                     }
                     .buttonStyle(.pressable)
                     .entryActions(entry)

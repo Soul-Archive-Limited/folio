@@ -44,11 +44,10 @@ struct AtlasMonthHero: View {
     private func controls(_ month: MonthKey) -> some View {
         HStack(spacing: Spacing.xs) {
             Button { model.showsJumpSheet = true } label: {
-                HStack(spacing: Spacing.xxs) {
-                    Text(String(month.year))
-                    Image(systemName: "chevron.down").font(.caption.weight(.bold))
-                }
+                Text(String(month.year))
                 .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.s)
                 .frame(minHeight: 36)
@@ -65,6 +64,7 @@ struct AtlasMonthHero: View {
                         .accessibilityIdentifier("calendar.search")
                     CalendarFilterMenu(model: model)
                         .foregroundStyle(.white)
+                    ProfileButton(foreground: .white)
                 }
             }
         }

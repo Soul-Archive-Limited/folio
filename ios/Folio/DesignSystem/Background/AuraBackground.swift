@@ -31,7 +31,7 @@ struct AuraBackground: View {
             }
         }
         .overlay {
-            if let season, design != .atlas { SeasonalLayer(season: season) }
+            if let season, design == .classic { SeasonalLayer(season: season) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled

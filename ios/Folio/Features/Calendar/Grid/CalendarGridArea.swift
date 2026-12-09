@@ -9,6 +9,7 @@ struct CalendarGridArea: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(TourModel.self) private var tour: TourModel?
+    @Environment(\.appDesign) private var design
     @State private var jumpScale = 1.0
     @State private var jumpOpacity = 1.0
 
@@ -32,7 +33,7 @@ struct CalendarGridArea: View {
         .modifier(CollapsingHeight(model: model, layout: layout))
         .clipShape(.rect(cornerRadius: Radius.card))
         .contentShape(.rect(cornerRadius: Radius.card))
-        .folioGlass(in: .rect(cornerRadius: Radius.card))
+        .modifier(GridPanelGlass(isPlain: design == .daylight))
         .tourAnchor(.month, tour)
         .onChange(of: model.jumpCount) { playJump() }
         .onChange(of: model.visibleMonthID) { _, id in
@@ -60,5 +61,14 @@ private struct CollapsingHeight: ViewModifier {
 
     func body(content: Content) -> some View {
         content.frame(width: layout.panelWidth, height: layout.gridHeight(progress: model.collapseProgress), alignment: .top)
+    }
+}
+
+/// Classic's month sits on a glass card; Daylight's days sit straight on the sky (Batch P polish).
+private struct GridPanelGlass: ViewModifier {
+    let isPlain: Bool
+
+    func body(content: Content) -> some View {
+        if isPlain { content } else { content.folioGlass(in: .rect(cornerRadius: Radius.card)) }
     }
 }

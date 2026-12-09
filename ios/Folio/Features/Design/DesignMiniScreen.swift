@@ -160,18 +160,29 @@ struct DesignMiniScreen: View {
         }
     }
 
+    /// The tab pill, and for Daylight and Atlas the "+" circle beside it.
     private var tabBar: some View {
         let dark = design == .atlas
-        return HStack(spacing: 9) {
-            ForEach(0..<design.tabs.count, id: \.self) { index in
-                Circle()
-                    .fill(index == 0 ? Self.accent : (dark ? Color.white.opacity(0.35) : Self.ink.opacity(0.3)))
-                    .frame(width: 6, height: 6)
+        let fill = dark ? Color.white.opacity(0.12) : Color.white.opacity(0.85)
+        return HStack(spacing: 4) {
+            HStack(spacing: 9) {
+                ForEach(0..<design.tabs.count, id: \.self) { index in
+                    Circle()
+                        .fill(index == 0 ? Self.accent : (dark ? Color.white.opacity(0.35) : Self.ink.opacity(0.3)))
+                        .frame(width: 6, height: 6)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(fill, in: .capsule)
+            if design.hasAddTab {
+                Image(systemName: "plus")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(dark ? Color.white : Self.ink)
+                    .frame(width: 18, height: 18)
+                    .background(fill, in: .circle)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(dark ? Color.white.opacity(0.12) : Color.white.opacity(0.85), in: .capsule)
         .padding(.bottom, 9)
     }
 }

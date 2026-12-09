@@ -10,6 +10,7 @@ struct CalendarScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.appDesign) private var design
     @State private var width: Double = 402
     @State private var scrollPosition = ScrollPosition(edge: .top)
     @State private var viewportHeight: Double = 600
@@ -38,7 +39,14 @@ struct CalendarScreen: View {
                     standardLayout
                 }
             }
-            .background { AuraBackground(month: model.visibleMonth.month) }
+            .background {
+                AuraBackground(month: model.visibleMonth.month)
+                    .overlay {
+                        if design == .daylight {
+                            DaylightPhotoSky(photoID: AtlasCover.photoID(for: model.visibleMonth, store: store, firstWeekday: firstWeekday))
+                        }
+                    }
+            }
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
                 EntryDetailView(entryID: id)
@@ -80,6 +88,7 @@ struct CalendarScreen: View {
                         // Short days still need room to collapse the grid all the way: the
                         // furthest offset is contentHeight − viewport (viewport excludes the margin).
                         .frame(maxWidth: .infinity, minHeight: viewportHeight + layout.collapseDistance, alignment: .topLeading)
+                        .modifier(DaylightSheetSurface(isOn: design == .daylight))
                 }
                 .contentMargins(.top, layout.fullGridHeight, for: .scrollContent)
                 .contentMargins(.top, layout.fullGridHeight, for: .scrollIndicators)

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Daylight's day panel (Batch P): everything for the selected day in one place, under the
-/// month — On this day, the day's Journal (or a dashed "Write a page"), its To-do with an
-/// inline add field, and Apple Calendar events. Same cards, rows and actions as Classic's
-/// `DayPanel`; only the grouping and the empty states differ.
+/// Daylight's day sheet (Batch P, polished to the approved preview): the day's title, then
+/// JOURNAL (page cards and "+ Write", or a dashed "Write tonight's page"), TO-DO (round ticks,
+/// time pills and an inline add field), CALENDAR (Apple Calendar events) and On this day.
+/// Same data and actions as Classic's `DayPanel`; only the look and grouping differ.
 struct DaylightDayPanel: View {
     let model: CalendarModel
     let zoomNamespace: Namespace.ID?
@@ -19,84 +19,94 @@ struct DaylightDayPanel: View {
         let today = store.today
         let entries = store.entries(on: day)
         let tasks = store.tasks(on: day)
-        let categories = Dictionary(uniqueKeysWithValues: store.categories().map { ($0.id, $0) })
         let events = calendarEvents?.events(on: day, calendar: store.calendar) ?? []
 
-        VStack(alignment: .leading, spacing: Spacing.l) {
-            title(day: day, today: today)
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            title(day: day, today: today, tasks: tasks)
             VStack(alignment: .leading, spacing: Spacing.l) {
-                OnThisDayCard(day: day)
-                DaylightSection(title: "Journal", icon: Image(.folioJournal), count: entries.isEmpty ? nil : pageCount(entries.count)) {
-                    if entries.isEmpty {
-                        DaylightWriteButton(day: day, isToday: day == today)
-                    } else {
-                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                            Button { request?.send(.openEntry(entry.id)) } label: {
-                                EntryCard(entry: entry, category: entry.categoryID.flatMap { categories[$0] }, calendar: store.calendar)
-                                    .zoomSource(id: entry.id, in: zoomNamespace)
-                            }
-                            .accessibilityHint("Opens the page")
-                            .buttonStyle(.pressable)
-                            .entryActions(entry)
-                            .staggeredAppear(index: index)
-                        }
-                    }
-                }
-                DaylightSection(title: "To-do", icon: Image(.folioTodo), count: taskCount(tasks)) {
+                journal(day: day, today: today, entries: entries)
+                DaylightSection(title: "To-do") {
                     VStack(spacing: 0) {
                         ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
-                            DayTaskRow(task: task, tint: task.categoryID.flatMap { categories[$0]?.color.color } ?? .ink) {
-                                store.setCompleted(task, !task.isCompleted)
-                            }
-                            .frame(minHeight: Spacing.minHitTarget)
-                            .staggeredAppear(index: entries.count + index)
-                            Divider().overlay(.hairline)
+                            DaylightTaskRow(task: task) { store.setCompleted(task, !task.isCompleted) }
+                                .staggeredAppear(index: entries.count + index)
                         }
                         DaylightTaskField(day: day)
+                            .padding(.top, Spacing.xs)
                     }
-                    .padding(.horizontal, Spacing.s)
-                    .padding(.vertical, Spacing.xxs)
-                    .folioGlass(in: .rect(cornerRadius: Radius.card))
                 }
                 if !events.isEmpty {
-                    DayEventsSection(events: events, day: day, calendar: store.calendar)
+                    DaylightSection(title: "Calendar") {
+                        ForEach(events) { DaylightEventCard(event: $0, day: day, calendar: store.calendar) }
+                    }
+                    .accessibilityIdentifier("day.calendarEvents")
                 }
+                OnThisDayCard(day: day)
             }
             .id(day)
         }
     }
 
-    private func title(day: DayKey, today: DayKey) -> some View {
+    private func journal(day: DayKey, today: DayKey, entries: [Entry]) -> some View {
+        DaylightSection(title: "Journal") {
+            if !entries.isEmpty {
+                Button { request?.send(.entry(day)) } label: {
+                    Label("Write", systemImage: "plus")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.accentText)
+                        .padding(.horizontal, 10)
+                        .frame(height: 28)
+                        .background(.daylightSoft, in: .capsule)
+                        .frame(minHeight: Spacing.minHitTarget)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Write a page")
+            }
+        } content: {
+            if entries.isEmpty {
+                DaylightWriteButton(day: day, isToday: day == today)
+            } else {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    Button { request?.send(.openEntry(entry.id)) } label: {
+                        DaylightPageRow(entry: entry)
+                            .zoomSource(id: entry.id, in: zoomNamespace)
+                    }
+                    .accessibilityHint("Opens the page")
+                    .buttonStyle(.pressable)
+                    .entryActions(entry)
+                    .staggeredAppear(index: index)
+                }
+            }
+        }
+    }
+
+    private func title(day: DayKey, today: DayKey, tasks: [TaskItem]) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Button(action: onTitleTap) {
                 Text(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)))
-                    .folioFont(.title2)
-                    .foregroundStyle(.ink)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.daylightInk)
                     .multilineTextAlignment(.leading)
                     .contentTransition(.opacity)
                     .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: day)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            if day == today {
-                Text("Today")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, Spacing.xs)
-                    .padding(.vertical, 3)
-                    .background(.accentStrong, in: .capsule)
-            }
-            Spacer(minLength: 0)
+            Spacer(minLength: Spacing.xs)
+            Text(summary(day: day, today: today, tasks: tasks))
+                .font(.footnote)
+                .foregroundStyle(.daylightLabel)
         }
     }
 
-    private func pageCount(_ count: Int) -> String {
-        String(AttributedString(localized: "^[\(count) page](inflect: true)").characters)
-    }
-
-    private func taskCount(_ tasks: [TaskItem]) -> String? {
-        guard !tasks.isEmpty else { return nil }
-        let done = tasks.filter(\.isCompleted).count
-        return String(localized: "\(done) of \(tasks.count) done")
+    /// "Today", "Tomorrow", "Yesterday", else how many to-dos are left.
+    private func summary(day: DayKey, today: DayKey, tasks: [TaskItem]) -> String {
+        if day == today { return String(localized: "Today") }
+        if day == today.adding(days: 1) { return String(localized: "Tomorrow") }
+        if day == today.adding(days: -1) { return String(localized: "Yesterday") }
+        let open = tasks.filter { !$0.isCompleted }.count
+        guard open > 0 else { return "" }
+        return String(AttributedString(localized: "^[\(open) to-do](inflect: true) left").characters)
     }
 }

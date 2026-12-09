@@ -5,6 +5,7 @@ struct JournalScreen: View {
     @Environment(DiaryStore.self) private var store
     @Environment(\.newItemRequest) private var request
     @Environment(\.tabRouter) private var router
+    @Environment(\.appDesign) private var design
     @Bindable var model: JournalModel
     @Namespace private var zoom
     /// Pull down for search (Batch J); while it's open the results replace the timeline.
@@ -65,6 +66,9 @@ struct JournalScreen: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Spacing.m) {
                 JournalControls(model: model)
+                if design != .classic, model.mode == .timeline || model.mode == .months {
+                    JournalOnThisDayHero()
+                }
                 if !store.hasEntries {
                     EmptyStateView(systemImage: "book.pages", message: "Your journal is empty. Tap + to write your first page.")
                         .frame(maxWidth: .infinity)

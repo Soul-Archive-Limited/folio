@@ -4,6 +4,9 @@ import Foundation
 /// (Batch P); Classic shows the other four (`AppDesign.tabs`).
 enum AppTab: Hashable, CaseIterable {
     case calendar, journal, todo, tonight, profile
+    /// Daylight and Atlas: the "+" circle beside the tab bar (Batch P polish). It's never the
+    /// selected tab — choosing it opens the Add sheet and the tab bar stays where it was.
+    case add
 
     /// The floating "+" appears on these tabs.
     var showsAddButton: Bool { self != .profile && self != .tonight }

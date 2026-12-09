@@ -41,7 +41,7 @@ struct AtlasDayView: View {
                 .scrollIndicators(.hidden)
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     OnThisDayCard(day: day)
-                    DaylightSection(title: "To-do", icon: Image(.folioTodo)) {
+                    DaylightSection(title: "To-do") {
                         VStack(spacing: 0) {
                             ForEach(tasks) { task in
                                 DayTaskRow(task: task, tint: task.categoryID.flatMap { categories[$0]?.color.color } ?? .ink) {

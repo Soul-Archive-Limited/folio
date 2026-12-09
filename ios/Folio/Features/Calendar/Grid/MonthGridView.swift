@@ -13,6 +13,7 @@ struct MonthGridView: View {
     @AppStorage(PreferenceKeys.showPhotoTiles) private var showsPhotoTiles = true
     @Environment(TourModel.self) private var tour: TourModel?
     @Environment(CalendarEvents.self) private var events: CalendarEvents?
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         let days = month.gridDays(firstWeekday: firstWeekday)
@@ -28,6 +29,10 @@ struct MonthGridView: View {
                     ForEach(days[(row * 7)..<(row * 7 + 7)], id: \.self) { day in
                         // Out-of-month days are just a faded number: no photos, dots, rings or checks.
                         let inMonth = day.monthKey == month
+                        // Daylight leaves other months' days empty, like a printed calendar.
+                        if design == .daylight, !inMonth {
+                            Color.clear.frame(width: layout.cellSize, height: layout.cellSize).accessibilityHidden(true)
+                        } else {
                         DayCell(
                             state: DayCellState(
                                 day: day, marker: inMonth ? markers[day] : nil, isToday: inMonth && day == today,
@@ -43,6 +48,7 @@ struct MonthGridView: View {
                             DayContextMenu(day: day)
                         }
                         .modifier(TodayTourAnchor(isToday: inMonth && day == today, tour: tour))
+                        }
                     }
                 }
                 .modifier(CollapseFade(model: model, isSelectedRow: row == selectedRow))

@@ -5,6 +5,7 @@ struct TonightMoodPicker: View {
     @Binding var mood: Mood?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         GlassEffectContainer(spacing: Spacing.xs) {
@@ -19,7 +20,7 @@ struct TonightMoodPicker: View {
                             if isOn {
                                 Text(option.title)
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(design == .atlas ? Color.atlasBase : .white)
                                     .lineLimit(1)
                                     .fixedSize()
                                     .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .leading)))
@@ -27,7 +28,8 @@ struct TonightMoodPicker: View {
                         }
                         .padding(.horizontal, isOn ? Spacing.s : Spacing.xs)
                         .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget)
-                        .background { if isOn { Capsule().fill(.accentStrong) } }
+                        // Atlas: a paper-white pill, as in its preview; Daylight: accent.
+                        .background { if isOn { Capsule().fill(design == .atlas ? Color.atlasInk : .accentStrong) } }
                         .contentShape(.capsule)
                     }
                     .buttonStyle(.pressable)

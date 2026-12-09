@@ -13,7 +13,7 @@ struct DayEventsSection: View {
                 ForEach(events) { event in
                     HStack(spacing: Spacing.s) {
                         Capsule().fill(event.color).frame(width: 3, height: 22)
-                        Text(time(event))
+                        Text(Self.time(event, day: day, calendar: calendar))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.inkSecondary)
                             .frame(width: 84, alignment: .leading)
@@ -31,7 +31,8 @@ struct DayEventsSection: View {
         .accessibilityIdentifier("day.calendarEvents")
     }
 
-    private func time(_ event: CalendarEvents.Event) -> String {
+    /// "09:30", "All day" or "until 11:00" for an event that started on an earlier day.
+    static func time(_ event: CalendarEvents.Event, day: DayKey, calendar: Calendar) -> String {
         if event.isAllDay { return String(localized: "All day") }
         let start = DayKey(date: event.start, calendar: calendar)
         let end = DayKey(date: event.end.addingTimeInterval(-1), calendar: calendar)

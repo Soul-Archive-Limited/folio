@@ -83,9 +83,22 @@ enum AppDesign: String, CaseIterable, Identifiable, Sendable {
     /// Daylight and Atlas add the evening check-in as a tab of its own.
     var hasTonightTab: Bool { self != .classic }
 
+    /// The plain page colour under each design's background, for fades that must match it.
+    var pageColor: Color {
+        switch self {
+        case .classic: .bg
+        case .daylight: .daylightBase
+        case .atlas: .atlasBase
+        }
+    }
+
+    /// Daylight and Atlas put "+" in its own circle beside the tab bar; Classic floats it (Batch P polish).
+    var hasAddTab: Bool { self != .classic }
+
     /// The tabs in order, as the tab bar shows them (the tour measures them by index).
     var tabs: [AppTab] {
-        hasTonightTab ? [.calendar, .journal, .todo, .tonight, .profile] : [.calendar, .journal, .todo, .profile]
+        // Daylight and Atlas: four tabs and the "+" circle; Profile opens from the calendar (Batch P polish).
+        hasTonightTab ? [.calendar, .journal, .todo, .tonight] : [.calendar, .journal, .todo, .profile]
     }
 
     /// The design picked on this device; Classic until someone chooses.

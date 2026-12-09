@@ -18,6 +18,7 @@ struct TodoScreen: View {
     /// Pull down to search tasks and subtasks (Batch J); results cover the list.
     @State private var search = SearchModel(scope: .tasksOnly)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
 
     var body: some View {
         let today = store.today
@@ -30,6 +31,13 @@ struct TodoScreen: View {
                     // band behind the glass chips.
                     VStack(alignment: .leading, spacing: Spacing.s) {
                         CompactTitleText(title: "To-do")
+                        // Daylight and Atlas: what's open and what's done, under the title (Batch P polish).
+                        if design != .classic {
+                            Text(summary(sections))
+                                .font(.subheadline)
+                                .foregroundStyle(.inkSecondary)
+                                .padding(.top, -Spacing.xs)
+                        }
                         CategoryFilterBar(selection: $model.filter)
                             .padding(.horizontal, -Spacing.sideMargin - Spacing.m)
                     }
@@ -78,6 +86,7 @@ struct TodoScreen: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .listSectionSeparator(design == .classic ? .automatic : .hidden)
             .scrollContentBackground(.hidden)
             .background { AuraBackground() }
             // The inset holds the toast and the quick-add bar, so the last row always scrolls
@@ -163,9 +172,9 @@ struct TodoScreen: View {
         // through (owner review, Batch B: toasts never overlap rows).
         .background(alignment: .bottom) {
             VStack(spacing: 0) {
-                LinearGradient(colors: [.bg.opacity(0), .bg], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [design.pageColor.opacity(0), design.pageColor], startPoint: .top, endPoint: .bottom)
                     .frame(height: Self.scrimFade)
-                Rectangle().fill(.bg)
+                Rectangle().fill(design.pageColor)
             }
             .padding(.top, -Self.scrimFade)
             .ignoresSafeArea(edges: .bottom)
@@ -176,6 +185,13 @@ struct TodoScreen: View {
     }
 
     private static let scrimFade: Double = 60
+
+    /// "6 open · 5 done".
+    private func summary(_ sections: TodoModel.Sections) -> String {
+        let open = sections.active.filter { !$0.isCompleted }.count
+        let done = sections.completed.count
+        return String(localized: "\(open) open · \(done) done")
+    }
 
     private var isSearching: Bool { search.isPresented || search.isActive }
 
@@ -201,7 +217,9 @@ struct TodoScreen: View {
             // A tap opens the task; a long press keeps the menu (Batch I).
             .onTapGesture { editing = task }
             .accessibilityAction(named: "Edit") { editing = task }
-            .listRowBackground(Rectangle().fill(.bgElevated.opacity(0.55)))
+            // Daylight and Atlas: rows sit straight on the page with hairlines (Batch P polish).
+            .listRowBackground(design == .classic ? Rectangle().fill(.bgElevated.opacity(0.55)) : Rectangle().fill(.clear))
+            .listRowSeparatorTint(design == .classic ? nil : Color.hairline)
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 Button(task.isCompleted ? "Not done" : "Done", systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark") {
                     toggle(task)

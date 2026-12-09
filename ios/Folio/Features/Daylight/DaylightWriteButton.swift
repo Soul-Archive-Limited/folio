@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// An empty Journal section in Daylight: a dashed card that opens the composer on this day.
+/// An empty Journal section in Daylight: a dashed button that opens the composer on this day
+/// (Batch P polish, from the approved preview).
 struct DaylightWriteButton: View {
     let day: DayKey
     let isToday: Bool
@@ -9,27 +10,15 @@ struct DaylightWriteButton: View {
 
     var body: some View {
         Button { request?.send(.entry(day)) } label: {
-            HStack(spacing: Spacing.s) {
-                Image(.folioPageNew)
-                    .font(.title3)
-                    .foregroundStyle(.accent)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(isToday ? "Write today's page" : "Write a page for this day")
-                        .folioFont(.headline)
-                        .foregroundStyle(.ink)
-                    Text(isToday ? "What happened today?" : "What do you remember about this day?")
-                        .folioFont(.callout)
-                        .foregroundStyle(.inkSecondary)
+            Label(isToday ? "Write tonight’s page" : "Write a page for this day", systemImage: "pencil")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.accentText)
+                .frame(maxWidth: .infinity, minHeight: 62)
+                .background {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(.daylightRing, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
                 }
-                Spacer(minLength: 0)
-            }
-            .padding(Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-            }
-            .contentShape(.rect(cornerRadius: Radius.card))
+                .contentShape(.rect(cornerRadius: 18))
         }
         .buttonStyle(.pressable)
         .accessibilityIdentifier("daylight.write")

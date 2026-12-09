@@ -26,23 +26,14 @@ struct DayCell: View {
     var body: some View {
         Button(action: onTap) {
             ZStack {
-                // Atlas (Batch P): empty days are faint tiles on the dark, like an unprinted frame.
-                if design == .atlas, state.isInMonth, state.thumbnailPhotoID == nil {
-                    RoundedRectangle(cornerRadius: radius).fill(.white.opacity(0.06))
+                switch design {
+                case .daylight:
+                    DaylightDayFace(state: state, size: size, isFuture: isFuture).opacity(markerOpacity)
+                case .atlas:
+                    AtlasDayFace(state: state, size: size, isFuture: isFuture).opacity(markerOpacity)
+                case .classic:
+                    classicFace
                 }
-                selectionFill
-                if let photoID = state.thumbnailPhotoID {
-                    PhotoTile(photoID: photoID, cornerRadius: radius)
-                        .opacity(markerOpacity)
-                    PhotoTileOverlay(state: state, size: size, cornerRadius: radius, isRound: isRound)
-                } else {
-                    DayNumberStack(state: state, categoryColor: categoryColor, markerOpacity: markerOpacity)
-                }
-                todayOutline
-                TaskCornerMark(marker: state.marker, isPhoto: state.thumbnailPhotoID != nil, isSelected: state.isSelected, isRound: isRound)
-                    .opacity(markerOpacity)
-                if state.hasEvents { eventMark }
-                selectionStroke
                 CelebrationOverlay(bloomPlays: bloomPlays, bloomStrength: bloomStrength, sparklePlays: sparklePlays, size: size)
             }
             .modifier(PageSettle(trigger: settlePlays))
@@ -61,6 +52,29 @@ struct DayCell: View {
         }
         .accessibilityLabel(DayCellAccessibility.label(for: state))
         .accessibilityAddTraits(state.isSelected ? .isSelected : [])
+    }
+
+    /// Daylight and Atlas draw days ahead more quietly (Batch P polish).
+    private var isFuture: Bool {
+        guard let today = store?.today else { return false }
+        return state.day > today
+    }
+
+    /// The original Folio day: photo tile or number and dots, task corner mark, event bar.
+    @ViewBuilder private var classicFace: some View {
+                selectionFill
+                if let photoID = state.thumbnailPhotoID {
+                    PhotoTile(photoID: photoID, cornerRadius: radius)
+                        .opacity(markerOpacity)
+                    PhotoTileOverlay(state: state, size: size, cornerRadius: radius, isRound: isRound)
+                } else {
+                    DayNumberStack(state: state, categoryColor: categoryColor, markerOpacity: markerOpacity)
+                }
+                todayOutline
+                TaskCornerMark(marker: state.marker, isPhoto: state.thumbnailPhotoID != nil, isSelected: state.isSelected, isRound: isRound)
+                    .opacity(markerOpacity)
+                if state.hasEvents { eventMark }
+                selectionStroke
     }
 
     /// Selected day without a photo: an accent square that springs from 0.6 to 1 (SPEC §3.6).
