@@ -95,6 +95,22 @@ struct DesignTests {
         #expect(checkIn.keptEntry(on: Self.today, store: store) == nil)
     }
 
+    // MARK: Atlas's day number
+
+    @Test("Tonight's Day N counts the year, or the days since the first page")
+    func dayNumber() {
+        #expect(TonightDayCount.number(.year, today: Self.today, firstPage: nil) == 342)
+        #expect(TonightDayCount.number(.year, today: DayKey(rawValue: "2026-01-01")!, firstPage: nil) == 1)
+        #expect(TonightDayCount.number(.folio, today: Self.today, firstPage: nil) == 1)
+        #expect(TonightDayCount.number(.folio, today: Self.today, firstPage: Self.today) == 1)
+        #expect(TonightDayCount.number(.folio, today: Self.today, firstPage: DayKey(rawValue: "2026-10-30")!) == 40)
+        #expect(TonightDayCount.number(.folio, today: Self.today, firstPage: DayKey(rawValue: "2025-12-08")!) == 366)
+        // A page dated in the future doesn't make the count negative.
+        #expect(TonightDayCount.number(.folio, today: Self.today, firstPage: Self.friday) == 1)
+        #expect(TonightDayCount.caption(.year, today: Self.today) == "of 2026")
+        #expect(TonightDayCount.caption(.folio, today: Self.today) == "with Folio")
+    }
+
     // MARK: Switching is display-only
 
     @Test("Switching designs changes nothing in the diary")

@@ -6,6 +6,7 @@ import SwiftUI
 struct TonightScreen: View {
     @Environment(DiaryStore.self) private var store
     @Environment(\.appDesign) private var design
+    @AppStorage(TonightDayCount.key) private var dayCount: TonightDayCount = .year
     @Environment(\.newItemRequest) private var request
     @Environment(ToastCenter.self) private var toasts: ToastCenter?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,15 +45,45 @@ struct TonightScreen: View {
     }
 
     private func header(_ today: DayKey) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(design == .atlas ? "Day \(dayOfYear(today))" : "Tonight")
-                .font(.system(size: 40, weight: .bold))
-                .tracking(-1)
-                .foregroundStyle(.ink)
+        let date = today.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide))
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+            if design == .atlas {
+                // Atlas: "Day N" — of the year, or with Folio. Tap to choose (owner, Batch P).
+                let number = TonightDayCount.number(dayCount, today: today, firstPage: store.profileStats().writingSince)
+                Menu {
+                    Picker("Count days", selection: $dayCount) {
+                        ForEach(TonightDayCount.allCases) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                        Text("Day \(number)")
+                            .font(.system(size: 40, weight: .bold))
+                            .tracking(-1)
+                            .foregroundStyle(.ink)
+                        Image(systemName: "chevron.down")
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.inkSecondary)
+                    }
+                }
+                .accessibilityLabel("Day \(number) \(TonightDayCount.caption(dayCount, today: today))")
+                .accessibilityHint("Choose what the day number counts")
                 .accessibilityAddTraits(.isHeader)
-            Text(today.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)))
-                .folioFont(.callout)
-                .foregroundStyle(.inkSecondary)
+                .accessibilityIdentifier("tonight.dayCount")
+                Text("\(TonightDayCount.caption(dayCount, today: today)) · \(date)")
+                    .folioFont(.callout)
+                    .foregroundStyle(.inkSecondary)
+            } else {
+                Text("Tonight")
+                    .font(.system(size: 40, weight: .bold))
+                    .tracking(-1)
+                    .foregroundStyle(.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(date)
+                    .folioFont(.callout)
+                    .foregroundStyle(.inkSecondary)
+            }
         }
         .padding(.top, Spacing.m)
     }
@@ -124,10 +155,6 @@ struct TonightScreen: View {
         } catch {
             toasts?.show(ToastMessage(text: "Couldn't save that. Please try again.", systemImage: "exclamationmark.triangle"))
         }
-    }
-
-    private func dayOfYear(_ day: DayKey) -> Int {
-        (DayKey(year: day.year, month: 1, day: 1).map { $0.days(to: day) } ?? 0) + 1
     }
 }
 

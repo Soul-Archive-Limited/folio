@@ -84,7 +84,7 @@ enum DebugLaunchOptions {
             store.eraseAll()
             LocalDiaryOrigin.accountID = nil
             // Batch P: back to Classic with no design history, unless `-appDesign` says otherwise.
-            for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, "atlasTipDismissed"] {
+            for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, TonightDayCount.key, "atlasTipDismissed"] {
                 defaults.removeObject(forKey: key)
             }
         }

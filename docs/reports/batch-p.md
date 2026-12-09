@@ -17,7 +17,8 @@ Built:
     Journal → Months shows every month as a photo album cover.
   · Tonight tab (Daylight and Atlas): how the day felt (the five mood rings), one optional
     line, "Keep today as Good" saves an ordinary page; today's open to-dos with move to
-    tomorrow; this month's days so far. No streaks or scores (DECISIONS 325).
+    tomorrow; this month's days so far. No streaks or scores (DECISIONS 325). In Atlas the
+    title is "Day N": day of the year or days with Folio, by choice (DECISIONS 329).
 - Choosing a design (DECISIONS 324):
   · Onboarding step 4 "Pick your look": three questions (planning? memories? mostly
     writing?), one card per design with a drawing, what it's for, who will like it and its
