@@ -61,9 +61,11 @@ Security: no new network calls, keys or third-party code. Feedback is a mailto t
 Deviations from SPEC: none — §6.23 added for the designs; the web app keeps one design.
 
 Manual steps needed from the owner:
-1. In App Store Connect → TestFlight, add the new 1.0.0 build to the Friends group (after
+1. Sign in again in Xcode → Settings → Accounts (the upload of 1.0.0 (153) stopped with
+   "App Store Connect access is required"); then the upload can be rerun.
+2. In App Store Connect → TestFlight, add the new 1.0.0 build to the Friends group (after
    the earlier build's review, if it is still waiting).
-2. Tell testers: Profile → Design switches between Classic, Daylight and Atlas any time, and
+3. Tell testers: Profile → Design switches between Classic, Daylight and Atlas any time, and
    "Tell us which you prefer" sends you their choice by email.
 
 Open questions for the Architect:
