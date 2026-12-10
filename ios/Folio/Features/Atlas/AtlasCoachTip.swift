@@ -5,9 +5,11 @@ import SwiftUI
 struct AtlasCoachTip: View {
     @AppStorage("atlasTipDismissed") private var dismissed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The tour explains the same thing; two explanations at once is one too many.
+    @Environment(TourModel.self) private var tour: TourModel?
 
     var body: some View {
-        if !dismissed {
+        if !dismissed, tour?.isRunning != true {
             HStack(spacing: Spacing.s) {
                 Image(.folioSparkle)
                     .foregroundStyle(.accent)

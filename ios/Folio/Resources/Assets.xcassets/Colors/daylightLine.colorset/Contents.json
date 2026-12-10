@@ -4,10 +4,10 @@
       "color": {
         "color-space": "srgb",
         "components": {
+          "alpha": "1.000",
           "red": "0xEC",
           "green": "0xEA",
-          "blue": "0xF3",
-          "alpha": "1.000"
+          "blue": "0xF3"
         }
       },
       "idiom": "universal"
@@ -16,10 +16,10 @@
       "color": {
         "color-space": "srgb",
         "components": {
+          "alpha": "1.000",
           "red": "0x2C",
           "green": "0x2B",
-          "blue": "0x3D",
-          "alpha": "1.000"
+          "blue": "0x3D"
         }
       },
       "idiom": "universal",

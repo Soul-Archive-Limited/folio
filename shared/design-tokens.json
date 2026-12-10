@@ -1,5 +1,5 @@
 {
-  "$comment": "Folio colour tokens (SPEC §3.2). Source of truth for iOS asset colours (scripts/generate-ios-colors.py), the widgets, the web CSS variables (web/scripts/tokens.mjs), the PDF and the generated art. Values are sRGB hex; alpha 0-1. 'contrast' = Increase Contrast variant. The accent is 'Ink' (Batch K): 'accent' is for non-text accents (dots, rings, icons, glyphs); 'accentStrong' fills anything with white text on it (buttons, selected days; white on it >= 6:1 in both modes); 'accentText' is accent-coloured text on the page background (>= 7:1 in both modes). Category keys are stored in synced data and never change: 'ember' is shown as Amber.",
+  "$comment": "Folio colour tokens (SPEC §3.2). Source of truth for iOS asset colours (scripts/generate-ios-colors.py), the widgets, the web CSS variables (web/scripts/tokens.mjs), the PDF and the generated art. Values are sRGB hex; alpha 0-1. 'contrast' = Increase Contrast variant. The accent is 'Ink' (Batch K): 'accent' is for non-text accents (dots, rings, icons, glyphs); 'accentStrong' fills anything with white text on it (buttons, selected days; white on it >= 6:1 in both modes); 'accentText' is accent-coloured text on the page background (>= 7:1 in both modes). Category keys are stored in synced data and never change: 'ember' is shown as Amber. \"designs\" holds the Daylight and Atlas colours (Batch P, iOS only; same light and dark when a design has one look).",
   "colors": {
     "bg": {
       "light": "#F6F3EC",
@@ -130,6 +130,112 @@
     "graphite": {
       "light": "#585B63",
       "dark": "#9C9FA8"
+    }
+  },
+  "designs": {
+    "atlasBase": {
+      "light": "#0E0F0C",
+      "dark": "#0E0F0C"
+    },
+    "atlasGlow": {
+      "light": "#3441D5",
+      "dark": "#3441D5"
+    },
+    "atlasInk": {
+      "light": "#F4F1EA",
+      "dark": "#F4F1EA"
+    },
+    "atlasPage": {
+      "light": "#AEB5FF",
+      "dark": "#AEB5FF"
+    },
+    "atlasRing": {
+      "light": "#7C88FF",
+      "dark": "#7C88FF"
+    },
+    "atlasTask": {
+      "light": "#7FD9AC",
+      "dark": "#7FD9AC"
+    },
+    "atlasTile": {
+      "light": "#17171A",
+      "dark": "#17171A"
+    },
+    "atlasTileWritten": {
+      "light": "#2A2C3A",
+      "dark": "#2A2C3A"
+    },
+    "atlasWarm": {
+      "light": "#C9822E",
+      "dark": "#C9822E"
+    },
+    "daylightBase": {
+      "light": "#F4F3F9",
+      "dark": "#12121C"
+    },
+    "daylightCloud": {
+      "light": "#FFFFFF",
+      "dark": "#8C86D8"
+    },
+    "daylightEvent": {
+      "light": "#E2A23B",
+      "dark": "#E2A23B"
+    },
+    "daylightEventCard": {
+      "light": "#FFF6E6",
+      "dark": "#2C2516"
+    },
+    "daylightField": {
+      "light": "#F1F0F7",
+      "dark": "#262536"
+    },
+    "daylightInk": {
+      "light": "#16162A",
+      "dark": "#F1F0F7"
+    },
+    "daylightLabel": {
+      "light": "#65657E",
+      "dark": "#A6A5BD"
+    },
+    "daylightLilac": {
+      "light": "#BDB6F0",
+      "dark": "#5B5494"
+    },
+    "daylightLine": {
+      "light": "#ECEAF3",
+      "dark": "#2C2B3D"
+    },
+    "daylightMuted": {
+      "light": "#8A8AA0",
+      "dark": "#9C9BB2"
+    },
+    "daylightPage": {
+      "light": "#F4F3F9",
+      "dark": "#14131D"
+    },
+    "daylightRing": {
+      "light": "#DCDAEA",
+      "dark": "#34324A"
+    },
+    "daylightSheet": {
+      "light": "#FFFFFF",
+      "dark": "#1B1A27"
+    },
+    "daylightSky": {
+      "light": "#BDB6F0",
+      "dark": "#2B2760"
+    },
+    "daylightSoft": {
+      "light": "#EEF0FF",
+      "dark": "#272B57"
+    },
+    "daylightTask": {
+      "light": "#2FA36B",
+      "dark": "#2FA36B"
+    },
+    "daylightTaskDone": {
+      "light": "#A9DCC1",
+      "dark": "#2E5C45"
     }
   }
 }

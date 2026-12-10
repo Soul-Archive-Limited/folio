@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A month cover: its photo, or — for a month without photos yet — a dark Ink gradient.
+/// A month cover: its photo, or — for a month without photos yet — a quiet charcoal gradient
+/// with a faint lilac light, in keeping with Atlas's neutral black (Batch P polish).
 struct AtlasCoverImage: View {
     let photoID: UUID?
 
@@ -9,7 +10,11 @@ struct AtlasCoverImage: View {
             if let photoID {
                 FullPhotoImage(photoID: photoID, rendition: .display, maxPixel: 1200)
             } else {
-                LinearGradient(colors: [.atlasGlow.opacity(0.85), .atlasBase], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [.atlasTileWritten, .atlasBase], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .overlay {
+                        RadialGradient(colors: [.atlasRing.opacity(0.22), .clear], center: .topTrailing,
+                                       startRadius: 0, endRadius: 320)
+                    }
             }
         }
         .overlay {

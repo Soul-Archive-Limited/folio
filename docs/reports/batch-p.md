@@ -131,6 +131,11 @@ Design guide (DECISIONS 335, owner: "a tutorial only once when he switches for t
   relaunching both (it stays away). DesignGuideTests (4) added; 290 unit tests pass, design
   switch and onboarding UI tests pass.
 
+Final checks (DECISIONS 336): the first-run tour in Daylight and Atlas (its + and Profile
+  steps ring the new controls), accessibility text sizes, and iPad (11-inch) in both designs —
+  all fine. Fixed: the design colours are in `shared/design-tokens.json` (the colour script
+  would have deleted them), Atlas's tip no longer shows during the tour, and the empty Atlas
+  cover is charcoal instead of navy.
+
 Known issues:
-1. The new colours live in the asset catalog, not yet in `shared/design-tokens.json`
-   (the web app keeps one design, so nothing there uses them).
+1. None open for the designs.
