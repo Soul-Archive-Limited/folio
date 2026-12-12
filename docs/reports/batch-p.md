@@ -117,7 +117,7 @@ Checked by hand in the Simulator (with the previews' own photos): every Daylight
 
 Manual steps needed from the owner:
 1. Done: 1.0.0 (165) is uploaded with all of the polish and the design guide (159, 161 and 163 are older). Install it from TestFlight and look through both designs.
-2. In App Store Connect, add it to Friends when you want testers on it.
+2. Done (11 Dec): 1.0.0 (165) is in Friends, status Testing, with a What to Test note about the designs.
 
 Second pass (DECISIONS 334): all Daylight and Atlas screens re-checked against the 22
   references and in dark mode — dark past days, Tonight in dark, header contrast over the
