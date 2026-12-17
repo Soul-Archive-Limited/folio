@@ -8,7 +8,7 @@ _Last updated: 2026-12-17, Batch P owner review of build 165 (new tab bar, theme
 - **Tab bar (DECISIONS 337):** every design has one bar of four tabs plus a "+" circle beside it. iPhone draws it (`Features/Shell/FolioTabBar.swift`): only the chosen tab shows its name; "+" is filled with the theme colour. The system bar is kept invisible underneath (`SystemTabBarConcealer`) so safe areas stay; iPad keeps the sidebar. UI tests find tabs by id (`tab.calendar`, `tab.todo`, …, `tab.add`).
 - **Theme colour (338):** Profile → Appearance → Theme colour (presets in `shared/design-tokens.json` → `themes`, or the colour wheel). Free for now; a paid tier would need StoreKit + App Store Connect products.
 - **Fixes (339–341):** dark-mode note text at half height, Daylight opening on a week after a switch, Daylight sheet edge and overlap, Today in Daylight's sheet, Profile sheet margins, To-do chip and Atlas margins.
-- **TestFlight 1.0.0 (168)** uploaded 17 Dec (commit 3930614) with all of the above. Next: in App Store Connect, add 168 to Owner and Friends (owner signs in, 2FA) with a What to Test note.
+- **TestFlight 1.0.0 (168)** uploaded 17 Dec (commit 3930614) with all of the above. On 17 Dec it was added to Owner and Friends with a What to Test note; both show **Testing** (already-approved version, no fresh review). Nothing is waiting on App Store Connect.
 
 ## Batch P status (resume here)
 Owner asked for one TestFlight build where testers pick between the old design and two new ones (SPEC §6.23, DECISIONS 322–328, report `docs/reports/batch-p.md`).
