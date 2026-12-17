@@ -18,7 +18,7 @@ struct DaylightPhotoSky: View {
                     FullPhotoImage(photoID: photoID, rendition: .display, maxPixel: 1200)
                         .grayscale(1)
                         .brightness(colorScheme == .dark ? -0.1 : 0.22)
-                    Color.daylightLilac.blendMode(.multiply)
+                    Color.themed(.daylightLilac).opacity(ThemeStore.shared.isTinted ? 0.5 : 1).blendMode(.multiply)
                 }
                 .compositingGroup()
                 .opacity(colorScheme == .dark ? 0.5 : 0.6)

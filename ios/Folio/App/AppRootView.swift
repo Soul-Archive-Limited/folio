@@ -20,6 +20,9 @@ struct AppRootView: View {
     /// Lock Folio (Batch J): its own window over every scene.
     @State private var lock = AppLock.shared
 
+    /// Changes whenever the theme colour does (a ready-made one, or a new colour-wheel pick).
+    private var themeKey: String { ThemeStore.shared.choice.rawValue + ThemeStore.shared.custom.hex }
+
     var body: some View {
         ZStack {
             if hasOnboarded {
@@ -36,6 +39,9 @@ struct AppRootView: View {
         .environment(tour)
         .environment(\.appDesign, design)
         .environment(\.designGuideHold, greeting != nil)
+        // System controls (toggles, links, pickers) follow the theme colour too (December 2026).
+        .tint(Color.accentText)
+        .onChange(of: themeKey, initial: true) { WindowAppearance.applyTint() }
         .onChange(of: store.settings().appearance, initial: true) { _, _ in
             applyAppearance()
             SystemSettingsBridge().reconcile(with: store)

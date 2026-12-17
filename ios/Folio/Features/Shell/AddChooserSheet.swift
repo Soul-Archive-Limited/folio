@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// What the "+" circle beside Daylight's and Atlas's tab bar opens (Batch P polish, from the
-/// approved preview): "Add to Tuesday 8 December" and the four ways to add — a page, a to-do,
-/// a dictated page or a scanned paper page. Classic keeps its long-press menu on the "+".
+/// What the "+" circle beside the tab bar opens (Batch P polish, from the approved preview; every
+/// design since December 2026): "Add to Tuesday 8 December" and the four ways to add — a page,
+/// a to-do, a dictated page or a scanned paper page.
 struct AddChooserSheet: View {
     let day: DayKey
     let onChoose: (NewItemRequest) -> Void

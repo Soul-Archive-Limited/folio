@@ -12,17 +12,16 @@ final class DesignSwitchUITests: XCTestCase {
                                "-FolioNoTour", "YES", "-com.apple.TipKit.HideAllTips", "1", "-FolioToastSeconds", "6",
                                "-FolioSeedEntry", page, "-AppleLocale", "en_GB", "-AppleLanguages", "(en-GB)"]
         app.launch()
-        let tabs = app.tabBars.firstMatch
-        XCTAssertTrue(tabs.buttons["Calendar"].waitForExistence(timeout: 20))
-        XCTAssertFalse(tabs.buttons["Tonight"].exists, "Classic keeps its four tabs")
+        XCTAssertTrue(app.buttons["tab.calendar"].waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["tab.tonight"].exists, "Classic keeps its four tabs")
 
         // Classic → Daylight from Profile → Design.
         choose("daylight", in: app)
-        XCTAssertTrue(tabs.buttons["Tonight"].waitForExistence(timeout: 5), "Daylight adds Tonight")
-        XCTAssertFalse(tabs.buttons["Profile"].exists, "Daylight opens Profile from the calendar")
+        XCTAssertTrue(app.buttons["tab.tonight"].waitForExistence(timeout: 5), "Daylight adds Tonight")
+        XCTAssertFalse(app.buttons["tab.profile"].exists, "Daylight opens Profile from the calendar")
 
         // Daylight: a plain line under today goes on today, not the inbox.
-        tabs.buttons["Calendar"].tap()
+        app.buttons["tab.calendar"].tap()
         let field = app.textFields["daylight.addTask"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         if !field.isHittable { app.swipeUp() }
@@ -31,7 +30,7 @@ final class DesignSwitchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Buy flowers"].waitForExistence(timeout: 5), "the to-do shows under today")
 
         // Tonight: a mood and a line become a page on today.
-        tabs.buttons["Tonight"].tap()
+        app.buttons["tab.tonight"].tap()
         XCTAssertTrue(app.staticTexts["How was today?"].waitForExistence(timeout: 5))
         app.buttons["Good"].firstMatch.tap()
         let line = app.textFields["tonight.line"]
@@ -43,7 +42,7 @@ final class DesignSwitchUITests: XCTestCase {
 
         // Daylight → Atlas: always dark, months in Journal, a day opens full screen.
         choose("atlas", in: app)
-        tabs.buttons["Calendar"].tap()
+        app.buttons["tab.calendar"].tap()
         let today = app.buttons["atlas.today"]
         XCTAssertTrue(today.waitForExistence(timeout: 10))
         if !today.isHittable { app.swipeUp() }
@@ -55,22 +54,21 @@ final class DesignSwitchUITests: XCTestCase {
 
         // Atlas → Classic: four tabs again, and every page and to-do is still there.
         choose("classic", in: app)
-        XCTAssertTrue(tabs.buttons["Tonight"].waitForNonExistence(timeout: 5), "Classic drops Tonight")
-        tabs.buttons["Journal"].tap()
+        XCTAssertTrue(app.buttons["tab.tonight"].waitForNonExistence(timeout: 5), "Classic drops Tonight")
+        app.buttons["tab.journal"].tap()
         XCTAssertTrue(app.staticTexts[page].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["A good day"].exists)
-        tabs.buttons["To-do"].tap()
+        app.buttons["tab.todo"].tap()
         XCTAssertTrue(app.staticTexts["Buy flowers"].waitForExistence(timeout: 5))
     }
 
     @MainActor
     private func choose(_ design: String, in app: XCUIApplication) {
         // Classic has a Profile tab; Daylight and Atlas open Profile from the calendar's header.
-        let tabs = app.tabBars.firstMatch
-        if tabs.buttons["Profile"].exists {
-            tabs.buttons["Profile"].tap()
+        if app.buttons["tab.profile"].exists {
+            app.buttons["tab.profile"].tap()
         } else {
-            tabs.buttons["Calendar"].tap()
+            app.buttons["tab.calendar"].tap()
             let profile = app.buttons["calendar.profile"]
             XCTAssertTrue(profile.waitForExistence(timeout: 10))
             profile.tap()

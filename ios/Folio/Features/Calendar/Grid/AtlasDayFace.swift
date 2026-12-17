@@ -38,7 +38,7 @@ struct AtlasDayFace: View {
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: Self.radius))
         .overlay {
-            if state.isToday { RoundedRectangle(cornerRadius: Self.radius).strokeBorder(.atlasRing, lineWidth: 2) }
+            if state.isToday { RoundedRectangle(cornerRadius: Self.radius).strokeBorder(Color.themed(.atlasRing), lineWidth: 2) }
         }
         .opacity(isFuture && !state.isToday ? 0.45 : 1)
     }

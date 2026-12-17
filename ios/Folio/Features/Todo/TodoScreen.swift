@@ -11,6 +11,10 @@ struct TodoScreen: View {
     @State private var rescheduling: TaskItem?
     @State private var showsTrash = false
     @State private var tabBar: TabBarShape?
+    /// How far the list's header text sits from the list's edge; the chips bleed out by this
+    /// much so they scroll to the screen's edge but start in line with the title. (A fixed
+    /// value overshot and put "All" against the bezel — owner review, December 2026.)
+    @State private var headerInset: Double = Spacing.m
     @State private var isScrolling = false
     @State private var isTyping = false
     @State private var quickAddHeight: Double = 48
@@ -31,6 +35,7 @@ struct TodoScreen: View {
                     // band behind the glass chips.
                     VStack(alignment: .leading, spacing: Spacing.s) {
                         CompactTitleText(title: "To-do")
+                            .onGeometryChange(for: Double.self) { $0.frame(in: .named("todo.list")).minX } action: { headerInset = $0 }
                         // Daylight and Atlas: what's open and what's done, under the title (Batch P polish).
                         if design != .classic {
                             Text(summary(sections))
@@ -38,8 +43,8 @@ struct TodoScreen: View {
                                 .foregroundStyle(.inkSecondary)
                                 .padding(.top, -Spacing.xs)
                         }
-                        CategoryFilterBar(selection: $model.filter)
-                            .padding(.horizontal, -Spacing.sideMargin - Spacing.m)
+                        CategoryFilterBar(selection: $model.filter, edgeInset: headerInset)
+                            .padding(.horizontal, -headerInset)
                     }
                     .textCase(nil)
                     .padding(.bottom, Spacing.xxs)
@@ -86,6 +91,7 @@ struct TodoScreen: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .coordinateSpace(.named("todo.list"))
             .listSectionSeparator(design == .classic ? .automatic : .hidden)
             .scrollContentBackground(.hidden)
             .background { AuraBackground() }

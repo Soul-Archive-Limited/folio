@@ -219,7 +219,7 @@
     },
     "daylightSheet": {
       "light": "#FFFFFF",
-      "dark": "#1B1A27"
+      "dark": "#211F30"
     },
     "daylightSky": {
       "light": "#BDB6F0",
@@ -236,6 +236,104 @@
     "daylightTaskDone": {
       "light": "#A9DCC1",
       "dark": "#2E5C45"
+    }
+  },
+  "themes": {
+    "themeRose": {
+      "light": "#D6336C",
+      "dark": "#F27BA4"
+    },
+    "themeRoseStrong": {
+      "light": "#C2255C",
+      "dark": "#C2255C"
+    },
+    "themeRoseText": {
+      "light": "#B0204F",
+      "dark": "#F48FB1"
+    },
+    "themeCoral": {
+      "light": "#E0582F",
+      "dark": "#FF8A66"
+    },
+    "themeCoralStrong": {
+      "light": "#C2410C",
+      "dark": "#C2410C"
+    },
+    "themeCoralText": {
+      "light": "#B3400E",
+      "dark": "#FF9C7D"
+    },
+    "themeAmber": {
+      "light": "#C98A06",
+      "dark": "#F5B83D"
+    },
+    "themeAmberStrong": {
+      "light": "#A15C07",
+      "dark": "#A15C07"
+    },
+    "themeAmberText": {
+      "light": "#8F5205",
+      "dark": "#F5C060"
+    },
+    "themeSage": {
+      "light": "#3F8F5B",
+      "dark": "#7CCB95"
+    },
+    "themeSageStrong": {
+      "light": "#2F7A4A",
+      "dark": "#2F7A4A"
+    },
+    "themeSageText": {
+      "light": "#2B6E43",
+      "dark": "#8AD6A3"
+    },
+    "themeTeal": {
+      "light": "#0F8B8D",
+      "dark": "#5CD0CF"
+    },
+    "themeTealStrong": {
+      "light": "#0B7476",
+      "dark": "#0B7476"
+    },
+    "themeTealText": {
+      "light": "#0A6A6C",
+      "dark": "#6FDADA"
+    },
+    "themeOcean": {
+      "light": "#1F6FD1",
+      "dark": "#6FA8FF"
+    },
+    "themeOceanStrong": {
+      "light": "#1C5FB8",
+      "dark": "#2563C9"
+    },
+    "themeOceanText": {
+      "light": "#1A5BB0",
+      "dark": "#86B6FF"
+    },
+    "themePlum": {
+      "light": "#8E3FB8",
+      "dark": "#C88BEB"
+    },
+    "themePlumStrong": {
+      "light": "#7B2FA3",
+      "dark": "#7B33A8"
+    },
+    "themePlumText": {
+      "light": "#73299A",
+      "dark": "#D29DF0"
+    },
+    "themeGraphite": {
+      "light": "#4A5160",
+      "dark": "#AAB2C0"
+    },
+    "themeGraphiteStrong": {
+      "light": "#3A404C",
+      "dark": "#4A5160"
+    },
+    "themeGraphiteText": {
+      "light": "#3A404C",
+      "dark": "#C0C7D2"
     }
   }
 }

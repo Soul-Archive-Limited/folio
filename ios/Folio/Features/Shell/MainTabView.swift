@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The native iOS 26 tab bar (real Liquid Glass) with the four main tabs (SPEC §2).
+/// The four main tabs (SPEC §2). iPhone draws Folio's own glass tab bar (`FolioTabBar`, owner's
+/// reference, December 2026); iPad keeps the system sidebar.
 struct MainTabView: View {
     @Environment(DiaryStore.self) private var store
     @Environment(TourModel.self) private var tour: TourModel?
@@ -13,7 +14,6 @@ struct MainTabView: View {
     @State private var requester = NewItemRequester()
     @State private var toasts = ToastCenter()
     @State private var router = TabRouter()
-    @Namespace private var composerNamespace
     /// A draft left from before a full close (cold launch); cleared once resumed or discarded.
     @State private var launchDraft: ComposerDraft?
     /// A `folio://` link that arrived before the calendar was ready (cold launch from a widget).
@@ -31,6 +31,8 @@ struct MainTabView: View {
     @State private var designGuide = DesignGuideModel()
     @State private var guidePending: AppDesign?
     @Environment(\.designGuideHold) private var guideHold
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var tabBarLayout = TabBarLayout()
 
     var body: some View {
         TabView(selection: tabSelection) {
@@ -51,15 +53,12 @@ struct MainTabView: View {
                             }
                         }
                         .animation(FolioMotion.standard(), value: launchDraft == nil)
-                        .floatingAddButton(day: calendar.selectedDay, isVisible: isRoot && !design.hasAddTab, namespace: composerNamespace, onRequest: present)
-                        .toastHost(toasts, trailingClearance: isRoot ? FloatingButtonMetrics.toastTrailingClearance : 0)
+                        .toastHost(toasts)
                 }
             }
             Tab("Journal", image: "folio.journal", value: .journal) {
-                let isRoot = journal.isAtRoot
                 JournalScreen(model: journal)
-                    .floatingAddButton(day: store.today, isVisible: isRoot && !design.hasAddTab, namespace: composerNamespace, onRequest: present)
-                    .toastHost(toasts, trailingClearance: isRoot ? FloatingButtonMetrics.toastTrailingClearance : 0)
+                    .toastHost(toasts)
             }
             // No "+" on To-do: the full-width quick-add bar has its own expand button, and the
             // toast rides above that bar (owner review, Batch B).
@@ -73,29 +72,33 @@ struct MainTabView: View {
                         .toastHost(toasts)
                 }
             }
-            if !design.hasAddTab {
+            if design.hasProfileTab {
                 Tab("Profile", image: "folio.profile", value: .profile) {
                     ProfileView()
                         .toastHost(toasts)
                 }
             }
-            // Daylight and Atlas: "+" as its own circle beside the bar, like their previews.
-            // The search role is what gives it that place; it never becomes the selected tab.
-            if design.hasAddTab {
-                Tab("Add", systemImage: "plus", value: .add, role: .search) {
-                    Color.clear
-                }
+            // iPad: "+" as its own circle beside the system bar, in every design. The search role
+            // is what gives it that place; it never becomes the selected tab. (iPhone draws its
+            // own "+" in `FolioTabBar`.)
+            Tab("Add", systemImage: "plus", value: .add, role: .search) {
+                Color.clear
             }
         }
         // iPad: the tabs become a sidebar (SPEC §6.16); iPhone keeps the tab bar.
         .tabViewStyle(.sidebarAdaptable)
-        .tabBarMinimizeBehavior(selection.minimisesTabBar ? .onScrollDown : .never)
+        // Folio's own bar doesn't shrink on scroll; iPad's sidebar never had a bar to shrink.
+        .tabBarMinimizeBehavior(!usesFolioBar && selection.minimisesTabBar ? .onScrollDown : .never)
+        .background { SystemTabBarConcealer(isConcealed: usesFolioBar).allowsHitTesting(false).accessibilityHidden(true) }
+        .overlay { if usesFolioBar { folioTabBar } }
         .overlay { SheetBackdropDim(isVisible: requester.pending != nil) }
         // A light tap with every celebration (Batch N), wherever it happens.
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: store.celebration?.id)
         .tourHost(.main, tour)
         .environment(\.designGuide, designGuide)
         .overlay { DesignGuideOverlay(guide: designGuide) }
+        // The bar, the tour and the guide share where the bar's parts are.
+        .environment(tabBarLayout)
         .task(id: guideMoment) { await startDesignGuide() }
         .onChange(of: design, initial: true) { _, design in adapt(to: design) }
         .onAppear {
@@ -107,7 +110,7 @@ struct MainTabView: View {
             if new != nil { tour?.didOpenComposer() } else if old != nil { tour?.didCloseComposer() }
         }
         .environment(\.newItemRequest, requester)
-        .environment(\.openProfile, design.hasAddTab ? ProfileAction { showsProfile = true } : nil)
+        .environment(\.openProfile, !design.hasProfileTab ? ProfileAction { showsProfile = true } : nil)
         .sheet(isPresented: $showsProfile) {
             ProfileView(initialPage: profileStartPage)
                 .environment(\.closeProfile, ProfileAction { showsProfile = false; profileStartPage = nil })
@@ -144,7 +147,7 @@ struct MainTabView: View {
             if calendar == nil { pendingRoute = route } else { open(route) }
         }
         .sheet(item: $requester.pending) { request in
-            ComposerRoute(request: request, calendar: selection == .calendar ? calendar : nil, namespace: composerNamespace)
+            ComposerRoute(request: request, calendar: selection == .calendar ? calendar : nil)
                 .environment(toasts)
         }
         .task {
@@ -209,6 +212,8 @@ struct MainTabView: View {
             if journal.mode == .months { journal.mode = .timeline }
             calendar?.openDay = nil
         }
+        // A new design opens on the whole month, not the week a collapsed calendar left behind.
+        calendar?.expandRequests += 1
     }
 
     /// What decides whether the design guide may start: nothing else in front of it.
@@ -227,6 +232,8 @@ struct MainTabView: View {
         guard !Task.isCancelled else { return }
         selection = .calendar
         calendar?.openDay = nil
+        // The guide's first step is the whole month.
+        calendar?.expandRequests += 1
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled, guidePending == pending else { return }
         guidePending = nil
@@ -322,11 +329,26 @@ struct MainTabView: View {
             selection = .calendar
             calendar?.page(by: command == .nextMonth ? 1 : -1, reduceMotion: UIAccessibility.isReduceMotionEnabled)
         case .tab(let tab):
-            if tab == .profile, design.hasAddTab { showsProfile = true; return }
+            if tab == .profile, !design.hasProfileTab { showsProfile = true; return }
             guard design.tabs.contains(tab) else { return }
             requester.pending = nil
             selection = tab
         }
+    }
+
+    /// iPhone: Folio's own tab bar wherever the width is compact.
+    private var usesFolioBar: Bool { sizeClass != .regular }
+
+    /// The bar sits where the system bar was (now invisible underneath), so every tab's content
+    /// already keeps clear of it; the keyboard simply covers it, as it covered the system bar.
+    private var folioTabBar: some View {
+        GeometryReader { proxy in
+            FolioTabBar(tabs: design.tabs, selection: tabSelection) { tabSelection.wrappedValue = .add }
+                .padding(.bottom, FolioTabBar.bottomGap(safeBottom: proxy.safeAreaInsets.bottom))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .ignoresSafeArea(.keyboard)
     }
 
     /// The tab bar's selection: choosing "+" opens the Add sheet instead of a tab. (During the

@@ -137,5 +137,16 @@ Final checks (DECISIONS 336): the first-run tour in Daylight and Atlas (its + an
   would have deleted them), Atlas's tip no longer shows during the tour, and the empty Atlas
   cover is charcoal instead of navy.
 
+Owner review of 1.0.0 (165), 17 Dec (DECISIONS 337–341):
+  - One tab bar in every design, after the owner's two references: a glass pill of four tabs
+    (the chosen one named) and a colour-filled "+" circle beside it. Classic's floating "+" is gone.
+  - Theme colour in every design: Ink, eight presets or any colour from the wheel (AA-checked).
+  - Fixed: black note text at half height in dark mode; Save's label; Daylight opening on one
+    week after a switch ("didn't load properly"); Daylight's sheet running into the week row
+    and blending into the sky; Today stretching Daylight's calendar; Profile's title and Done
+    touching the sheet's edge; To-do's chips touching the screen edge; Atlas's narrower margins.
+  - Checked in the Simulator: every tab in all three designs, "+" → Add sheet, design switch
+    with the guide, the theme presets and the wheel. API tests 95/95; website checks 28/28.
+
 Known issues:
-1. None open for the designs.
+1. Journal and To-do no longer shrink the tab bar when scrolling (the new bar keeps its size).

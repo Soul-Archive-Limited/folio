@@ -63,7 +63,7 @@ final class RecentlyDeletedUITests: XCTestCase {
         let dayRow = app.descendants(matching: .any).matching(identifier: "day-task-row")
             .matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
         XCTAssertTrue(dayRow.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Calendar"].isSelected)
+        XCTAssertTrue(app.buttons["tab.calendar"].isSelected)
         pause()
     }
 }

@@ -21,6 +21,9 @@ final class CalendarModel {
         }
     }
     private(set) var isCollapsed = false
+    /// Bumped to open the whole month again from outside the calendar (a design switch: Daylight
+    /// opened on one week with its sheet half up when Classic was collapsed — owner review).
+    var expandRequests = 0
     var showsJumpSheet = false
     /// The search sheet (Batch J): pull the day panel down, or the magnifier.
     var showsSearch = false

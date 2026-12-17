@@ -10,6 +10,8 @@ struct DaylightSky: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        // A theme colour other than Ink tints the sky (December 2026).
+        let sky = ThemeStore.shared.isTinted ? Color.accent.opacity(colorScheme == .dark ? 0.32 : 0.38) : Color.daylightSky
         TimelineView(.animation(minimumInterval: 1.0 / 20, paused: isPaused)) { context in
             let time = isPaused ? 0 : context.date.timeIntervalSinceReferenceDate
             Canvas { canvas, size in
@@ -19,8 +21,8 @@ struct DaylightSky: View {
                     Path(CGRect(x: 0, y: 0, width: size.width, height: skyHeight)),
                     with: .linearGradient(
                         Gradient(stops: [
-                            .init(color: .daylightSky, location: 0),
-                            .init(color: .daylightSky.opacity(0.75), location: 0.55),
+                            .init(color: sky, location: 0),
+                            .init(color: sky.opacity(0.75), location: 0.55),
                             .init(color: .daylightBase, location: 1),
                         ]),
                         startPoint: .zero, endPoint: CGPoint(x: 0, y: skyHeight)

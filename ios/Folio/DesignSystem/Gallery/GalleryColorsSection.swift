@@ -4,7 +4,7 @@ import SwiftUI
 struct GalleryColorsSection: View {
     private let tokens: [(String, ColorResource)] = [
         ("bg", .bg), ("bgElevated", .bgElevated), ("ink", .ink), ("inkSecondary", .inkSecondary),
-        ("inkTertiary", .inkTertiary), ("hairline", .hairline), ("accent", .accent), ("accentStrong", .accentStrong), ("accentText", .accentText), ("done", .done),
+        ("inkTertiary", .inkTertiary), ("hairline", .hairline), ("themeInk", .themeInk), ("themeInkStrong", .themeInkStrong), ("themeInkText", .themeInkText), ("done", .done),
         ("danger", .danger), ("aura1", .aura1), ("aura2", .aura2), ("aura3", .aura3),
     ]
 

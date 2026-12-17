@@ -3,6 +3,9 @@ import SwiftUI
 /// Horizontal category chips used as a filter on To-do and Journal (SPEC §6.6, §6.7).
 struct CategoryFilterBar: View {
     @Binding var selection: Set<UUID>
+    /// Where the first chip starts and the last one ends, so the row lines up with the text
+    /// above it while still scrolling to the screen's edge.
+    var edgeInset: Double = Spacing.sideMargin
     @Environment(DiaryStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -19,7 +22,7 @@ struct CategoryFilterBar: View {
                         }
                     }
                 }
-                .padding(.horizontal, Spacing.sideMargin)
+                .padding(.horizontal, edgeInset)
             }
             .scrollIndicators(.hidden)
             .fixedSize(horizontal: false, vertical: true)

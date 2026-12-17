@@ -136,6 +136,7 @@ struct CalendarScreen: View {
             }
         }
         .folioHaptic(.selection, trigger: searchArmCount)
+        .onChange(of: model.expandRequests) { expand() }
         .padding(.top, Spacing.xs)
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
         #if DEBUG

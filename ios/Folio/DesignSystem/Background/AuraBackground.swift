@@ -30,6 +30,7 @@ struct AuraBackground: View {
             case .atlas: AtlasBackdrop()
             }
         }
+        .overlay { ThemeWash() }
         .overlay {
             if let season, design == .classic { SeasonalLayer(season: season) }
         }

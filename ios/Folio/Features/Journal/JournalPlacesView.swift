@@ -170,7 +170,7 @@ final class EntryPinView: MKMarkerAnnotationView {
     override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         clusteringIdentifier = "folio.entry"
-        markerTintColor = UIColor(resource: .accentStrong)
+        markerTintColor = UIColor(Color.accentStrong)
         glyphImage = UIImage(named: "folio.place")
         displayPriority = .defaultHigh
         accessibilityHint = String(localized: "Opens the page")
@@ -182,7 +182,7 @@ final class EntryPinView: MKMarkerAnnotationView {
 final class PlaceClusterView: MKMarkerAnnotationView {
     override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        markerTintColor = UIColor(resource: .accent)
+        markerTintColor = UIColor(Color.accent)
         displayPriority = .required
     }
 

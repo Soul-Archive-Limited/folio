@@ -21,7 +21,7 @@ final class TaskLifecycleUITests: XCTestCase {
         XCTAssertTrue(dayRow(app).waitForExistence(timeout: 5), "task on the calendar")
 
         // Tick it in To-do and wait past the 1.2 s pause so it moves to Completed.
-        app.tabBars.buttons["To-do"].tap()
+        app.buttons["tab.todo"].tap()
         let row = todoRow(app)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         // The checkbox sits at the row's top-leading corner (the row is combined for VoiceOver).
@@ -31,13 +31,13 @@ final class TaskLifecycleUITests: XCTestCase {
         XCTAssertTrue(completedHeader.waitForExistence(timeout: 4), "moved to Completed")
 
         // Still on the calendar, marked done.
-        app.tabBars.buttons["Calendar"].tap()
+        app.buttons["tab.calendar"].tap()
         let calendarRow = dayRow(app)
         XCTAssertTrue(calendarRow.waitForExistence(timeout: 5), "completing must not remove it from its day")
         XCTAssertEqual(calendarRow.value as? String, "Done")
 
         // Delete it from To-do.
-        app.tabBars.buttons["To-do"].tap()
+        app.buttons["tab.todo"].tap()
         let completedRow = todoRow(app)
         XCTAssertTrue(completedRow.waitForExistence(timeout: 5))
         completedRow.swipeLeft()
@@ -45,7 +45,7 @@ final class TaskLifecycleUITests: XCTestCase {
         XCTAssertTrue(completedRow.waitForNonExistence(timeout: 4))
 
         // Gone from the calendar.
-        app.tabBars.buttons["Calendar"].tap()
+        app.buttons["tab.calendar"].tap()
         XCTAssertTrue(app.staticTexts["Nothing written yet."].waitForExistence(timeout: 5))
         XCTAssertFalse(dayRow(app).exists, "deleting removes it from the calendar")
     }

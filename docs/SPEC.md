@@ -52,12 +52,11 @@ Launch (static) → Greeting intro (~1.4 s, skippable)
                        → [if signed in, existing account on new device] Unlock → Tour
                        → [Not now] Tour
 → Main TabView: Calendar (opening tab) · Journal · To-do · Profile
-   (Daylight and Atlas designs, §6.23: Calendar · Journal · To-do · Tonight, a separate **+** circle beside the bar, and Profile from a round button on the calendar)
-Floating glass "+" (Calendar, Journal, To-do): tap = New entry · long-press = New entry / New task / Dictate
+   (Daylight and Atlas designs, §6.23: Calendar · Journal · To-do · Tonight, and Profile from a round button on the calendar)
+Every design: a **+** circle beside the tab bar → "Add to <day>": A page · A to-do · Speak a page · Scan a paper page
 ```
-- Native iOS 26 `TabView` with `Tab(...)` items (real Liquid Glass). Icons: `calendar`, `book.pages`, `checklist`, `person.crop.circle`.
-- `.tabBarMinimizeBehavior(.onScrollDown)` on Journal and To-do.
-- "+" = floating 56 pt Liquid Glass circle, bottom-trailing above the tab bar, in a `GlassEffectContainer` with a `glassEffectID` so it **morphs into the composer sheet**.
+- iOS 26 `TabView` with `Tab(...)` items. **iPhone (since 17 Dec 2026, owner's references):** Folio draws its own bar (`FolioTabBar`): one Liquid Glass capsule where the chosen tab shows its icon and name in a soft theme-coloured pill and the others show only their icons, and a 62 pt **+** circle beside it, glass tinted with the theme's strong colour. The system bar stays underneath, invisible, so safe areas are unchanged; the bar doesn't minimise on scroll. **iPad:** the system sidebar (`.sidebarAdaptable`).
+- **Theme colour** (Profile → Appearance): Ink (default) · Rose · Coral · Amber · Sage · Teal · Ocean · Plum · Graphite · any colour from the wheel (made AA-readable automatically); applies in every design (DECISIONS 338).
 
 ---
 
@@ -255,8 +254,8 @@ Over `AuraBackground`:
   - Scrolling the panel up collapses the grid to the selected week (swipeable week strip); scroll to top or tap title to expand. Fully interactive (tracks finger). It always comes to rest fully open or fully collapsed: the release uses the system's projected (velocity-aware) target, and any scroll that stops in between (an interrupted deceleration, content changing height) settles to the nearer end. Only the grid's height, offset and fades read the drag progress (Batch I).
   - **On this day (Batch J):** at the top of the day panel, a glass card listing pages from this date in earlier years (year in bold, title, mood), newest first, three at most ("and N more"); tap opens the page. Nothing when there are none.
   - **Apple Calendar (Batch J, opt-in):** a "Calendar" section in the day panel (colour bar, "All day" / 09:30 / "until 10:00", title; read-only) and a short bar in the bottom-left corner of a day cell that has events (its own zone). Off until Profile → Apple Calendar is turned on.
-  - The day panel runs down to the tab bar: only the round "+" floats over it, and the panel's last row can scroll fully clear of the button.
-  - After a full close with unsaved writing, a "Continue your draft" pill floats beside the "+": tap to reopen the draft's composer with it restored; swipe it away to discard the draft (Batch I).
+  - The day panel runs down to the tab bar, and its last row can scroll fully clear of it.
+  - After a full close with unsaved writing, a "Continue your draft" pill floats above the tab bar: tap to reopen the draft's composer with it restored; swipe it away to discard the draft (Batch I).
 
 ### 6.3 Jump sheet
 `.medium` glass sheet: horizontal snapping year strip (1900 → current+10, selected in `display`), 4×3 month capsules (dot if month has entries), [G] "Go to today". Jump = quick fade+scale.

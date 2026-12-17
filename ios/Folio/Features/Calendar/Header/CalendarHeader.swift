@@ -8,6 +8,7 @@ struct CalendarHeader: View {
 
     @Environment(DiaryStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appDesign) private var design
     @Namespace private var glass
 
     @State private var showsKey = false
@@ -56,7 +57,9 @@ struct CalendarHeader: View {
     }
 
     /// The Today pill appears only when away from today or its month (SPEC §6.2).
+    /// Daylight shows it on the day panel instead (the header has its Profile button).
     private var showsToday: Bool {
+        guard design != .daylight else { return false }
         let today = store.today
         return model.selectedDay != today || model.visibleMonth != today.monthKey
     }

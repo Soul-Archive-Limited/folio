@@ -92,8 +92,10 @@ enum AppDesign: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Daylight and Atlas put "+" in its own circle beside the tab bar; Classic floats it (Batch P polish).
-    var hasAddTab: Bool { self != .classic }
+    /// Classic keeps Profile as a tab; Daylight and Atlas open it from the calendar's header.
+    /// Every design puts "+" in its own circle beside the tab bar (owner review, December 2026:
+    /// Classic's floating "+" above the bar was the odd one out).
+    var hasProfileTab: Bool { self == .classic }
 
     /// The tabs in order, as the tab bar shows them (the tour measures them by index).
     var tabs: [AppTab] {

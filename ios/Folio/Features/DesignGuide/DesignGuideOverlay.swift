@@ -10,6 +10,8 @@ struct DesignGuideOverlay: View {
     @State private var cardHeight: Double = 200
     @State private var platter: CGRect?
     @State private var addCircle: CGRect?
+    /// iPhone: Folio's own tab bar reports its parts directly.
+    @Environment(TabBarLayout.self) private var barLayout: TabBarLayout?
 
     private static let inset: Double = 8
 
@@ -63,11 +65,13 @@ struct DesignGuideOverlay: View {
     /// bar itself; the day's panel is cut to what's on screen above the bar.
     private func target(_ step: DesignGuideStep, design: AppDesign, in proxy: GeometryProxy) -> CGRect {
         let origin = proxy.frame(in: .global).origin
-        let bar = platter ?? CGRect(x: 21, y: proxy.size.height - 96, width: proxy.size.width - 100, height: 62)
+        let bar = barLayout?.platter ?? platter ?? CGRect(x: 21, y: proxy.size.height - 96, width: proxy.size.width - 100, height: 62)
         let frame: CGRect
         switch step {
         case .add:
-            frame = addCircle ?? CGRect(x: bar.maxX + 8, y: bar.minY, width: bar.height, height: bar.height)
+            frame = barLayout?.add ?? addCircle ?? CGRect(x: bar.maxX + 8, y: bar.minY, width: bar.height, height: bar.height)
+        case .tonight where barLayout?.items[.tonight] != nil:
+            frame = barLayout?.items[.tonight] ?? .zero
         case .tonight:
             let pad = 4.0
             let slot = (bar.width - pad * 2) / Double(max(design.tabs.count, 1))

@@ -2,7 +2,13 @@
 
 The next session starts here. Read this, then `CLAUDE.md`, `docs/SPEC.md`, `docs/PHASES.md` and the last entries of `docs/DECISIONS.md`. Updated at the end of every batch.
 
-_Last updated: 2026-12-08, Batch P (three designs — Classic, Daylight, Atlas — in one TestFlight build; App Store submission still to do)._
+_Last updated: 2026-12-17, Batch P owner review of build 165 (new tab bar, theme colour, fixes); App Store submission still to do._
+
+## Owner review of 165 (17 Dec) — done here, not yet in a build
+- **Tab bar (DECISIONS 337):** every design has one bar of four tabs plus a "+" circle beside it. iPhone draws it (`Features/Shell/FolioTabBar.swift`): only the chosen tab shows its name; "+" is filled with the theme colour. The system bar is kept invisible underneath (`SystemTabBarConcealer`) so safe areas stay; iPad keeps the sidebar. UI tests find tabs by id (`tab.calendar`, `tab.todo`, …, `tab.add`).
+- **Theme colour (338):** Profile → Appearance → Theme colour (presets in `shared/design-tokens.json` → `themes`, or the colour wheel). Free for now; a paid tier would need StoreKit + App Store Connect products.
+- **Fixes (339–341):** dark-mode note text at half height, Daylight opening on a week after a switch, Daylight sheet edge and overlap, Today in Daylight's sheet, Profile sheet margins, To-do chip and Atlas margins.
+- **Next:** upload a build when the owner asks (`scripts/testflight.sh`).
 
 ## Batch P status (resume here)
 Owner asked for one TestFlight build where testers pick between the old design and two new ones (SPEC §6.23, DECISIONS 322–328, report `docs/reports/batch-p.md`).

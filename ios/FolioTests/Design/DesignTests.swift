@@ -37,14 +37,14 @@ struct DesignTests {
 
     // MARK: Tabs
 
-    @Test("Classic keeps four tabs; Daylight and Atlas swap Profile for Tonight and a \"+\" circle")
+    @Test("Classic keeps four tabs; Daylight and Atlas swap Profile for Tonight; every tab has a name")
     func tabs() {
         #expect(AppDesign.classic.tabs == [.calendar, .journal, .todo, .profile])
         #expect(AppDesign.daylight.tabs == [.calendar, .journal, .todo, .tonight])
-        #expect(AppDesign.daylight.hasAddTab && AppDesign.atlas.hasAddTab && !AppDesign.classic.hasAddTab)
+        #expect(AppDesign.classic.hasProfileTab && !AppDesign.daylight.hasProfileTab && !AppDesign.atlas.hasProfileTab)
         #expect(AppDesign.atlas.tabs == AppDesign.daylight.tabs)
         #expect(AppDesign.atlas.forcesDark && !AppDesign.daylight.forcesDark && !AppDesign.classic.forcesDark)
-        #expect(!AppTab.tonight.showsAddButton)
+        #expect(AppDesign.allCases.allSatisfy { design in design.tabs.allSatisfy { !String(localized: $0.title).isEmpty } })
     }
 
     @Test("Journal's Months view is Atlas's own, and first there")

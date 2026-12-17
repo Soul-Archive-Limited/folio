@@ -58,7 +58,8 @@ struct AtlasCalendarScreen: View {
                 AtlasTodayRow { model.openDay = store.today }
                 OnThisDayCard(day: store.today)
             }
-            .padding(.horizontal, Spacing.m)
+            // The same side margin as every other screen (owner review, December 2026).
+            .padding(.horizontal, Spacing.sideMargin)
             .padding(.top, Spacing.xs)
             .padding(.bottom, FloatingButtonMetrics.clearance + Spacing.l)
             .readableWidth(620)

@@ -12,7 +12,12 @@ struct ProfilePageView: View {
             case .account: ProfileAccountPage()
             case .categories: CategoriesManagerView()
             case .design: DesignSettingsView()
-            case .appearance: ProfileList { ProfileAppearanceSection() }
+            case .appearance:
+                ProfileList {
+                    ProfileThemeColorSection()
+                    // Rebuilt on a new theme colour: the menu pickers keep the tint they were drawn with.
+                    ProfileAppearanceSection().id(ThemeStore.shared.choice.rawValue + ThemeStore.shared.custom.hex)
+                }
             case .writing: ProfileList { ProfileWritingSection(); ProfileIntelligenceSection() }
             case .notifications: ProfileList { ProfileMemoriesSection(); ProfileTaskRemindersSection(); ProfileCalendarSection() }
             case .widgets: ProfileList { ProfileWidgetsSection() }

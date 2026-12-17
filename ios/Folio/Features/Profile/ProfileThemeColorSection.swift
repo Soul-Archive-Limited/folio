@@ -1,0 +1,67 @@
+import SwiftUI
+
+/// Profile → Appearance → Theme colour (owner request, December 2026): Folio's Ink, eight more
+/// ready-made colours, or any colour from the colour wheel. Buttons, highlights and a soft wash
+/// over the background follow it in every design. Device-only, like Season effect.
+struct ProfileThemeColorSection: View {
+    private let store = ThemeStore.shared
+    @State private var wheelColor: Color = ThemeStore.shared.customColor
+
+    private let columns = [GridItem(.adaptive(minimum: 52), spacing: Spacing.s)]
+
+    var body: some View {
+        Section {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.s) {
+                ForEach(ThemeColor.presets) { color in
+                    swatch(color)
+                }
+                wheel
+            }
+            .padding(.vertical, Spacing.xs)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("profile.themeColors")
+        } header: {
+            Text("Theme colour")
+        } footer: {
+            Text("\(Text(store.choice.name).bold()). Buttons, highlights and a soft wash over the background take this colour, in every design.")
+        }
+        .listRowBackground(ProfileRowBackground())
+        .onChange(of: wheelColor) { _, color in store.chooseCustom(color) }
+    }
+
+    private func swatch(_ color: ThemeColor) -> some View {
+        let selected = store.choice == color
+        return Button {
+            withAnimation(.snappy) { store.choose(color) }
+        } label: {
+            Circle()
+                .fill(color.palette?.accent ?? .clear)
+                .frame(width: 36, height: 36)
+                .overlay { if selected { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white) } }
+                .padding(4)
+                .overlay { Circle().strokeBorder(selected ? Color.ink : .clear, lineWidth: 2) }
+                .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(Text(color.name))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("theme.\(color.rawValue)")
+    }
+
+    /// The colour wheel: the system picker, shown as a rainbow ring (or the picked colour).
+    private var wheel: some View {
+        let selected = store.choice == .custom
+        return ColorPicker(selection: $wheelColor, supportsOpacity: false) {
+            Text(ThemeColor.custom.name)
+        }
+        .labelsHidden()
+        .frame(width: 36, height: 36)
+        .padding(4)
+        .overlay { Circle().strokeBorder(selected ? Color.ink : .clear, lineWidth: 2) }
+        .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget)
+        .accessibilityLabel(Text("Choose any colour"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("theme.custom")
+    }
+}

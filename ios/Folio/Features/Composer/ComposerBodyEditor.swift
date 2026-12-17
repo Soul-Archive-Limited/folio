@@ -16,6 +16,9 @@ struct ComposerBodyEditor: View {
             .attributedTextFormattingDefinition(FolioFormattingDefinition())
             .font(RichTextBridge.baseFont(model.writingFont))
             .lineSpacing(6)
+            // Resolved by SwiftUI, not by the text view's own traits: at the sheet's half height
+            // iOS 26 gave the text view a light look in Dark Mode, so the text drew black.
+            .foregroundStyle(Color.ink)
             .scrollContentBackground(.hidden)
             .overlay(alignment: .topLeading) {
                 if model.body.characters.isEmpty {

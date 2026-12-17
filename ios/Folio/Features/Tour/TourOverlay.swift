@@ -35,6 +35,8 @@ private struct TourOverlay: View {
     @State private var tabPlatter: CGRect?
     /// Daylight and Atlas: the "+" circle beside the platter, in window coordinates.
     @State private var addCircle: CGRect?
+    /// iPhone: Folio's own tab bar reports its parts directly.
+    @Environment(TabBarLayout.self) private var barLayout: TabBarLayout?
 
     /// Even space between a target and its ring; the ring's corners stay concentric.
     private static let ringInset: Double = 6
@@ -67,11 +69,14 @@ private struct TourOverlay: View {
                 TabBarPlatterReader { platter, circle in
                     tabPlatter = platter
                     addCircle = circle
-                    // The "+" step waits for an anchor; in Daylight and Atlas it's this circle.
-                    if design.hasAddTab, let circle { tour.anchors[.add] = circle }
+                    // The "+" step waits for an anchor: this circle beside the tab bar.
+                    if let circle { tour.anchors[.add] = circle }
                 }
                 .allowsHitTesting(false).accessibilityHidden(true)
             }
+        }
+        .onChange(of: barLayout?.add, initial: true) { _, frame in
+            if host == .main, let frame { tour.anchors[.add] = frame }
         }
         .animation(reduceMotion ? FolioMotion.reduced : .smooth(duration: 0.3), value: tour.visible)
     }
@@ -82,9 +87,9 @@ private struct TourOverlay: View {
         case .todo: return tabItem(design.tabs.firstIndex(of: .todo) ?? 2, in: proxy)
         case .profile where design.tabs.contains(.profile):
             return tabItem(design.tabs.firstIndex(of: .profile) ?? 3, in: proxy)
-        case .add where design.hasAddTab && addCircle != nil:
+        case .add where (barLayout?.add ?? addCircle) != nil:
             let origin = proxy.frame(in: .global).origin
-            return (addCircle ?? .zero).offsetBy(dx: -origin.x, dy: -origin.y)
+            return (barLayout?.add ?? addCircle ?? .zero).offsetBy(dx: -origin.x, dy: -origin.y)
         default:
             let origin = proxy.frame(in: host.coordinateSpace).origin
             let frame = tour.anchors[step] ?? .zero
@@ -96,6 +101,9 @@ private struct TourOverlay: View {
     /// live glass platter (equal slots, the selection pill's inset), on every screen size.
     private func tabItem(_ index: Int, in proxy: GeometryProxy) -> CGRect {
         let origin = proxy.frame(in: .global).origin
+        if design.tabs.indices.contains(index), let item = barLayout?.items[design.tabs[index]] {
+            return item.offsetBy(dx: -origin.x, dy: -origin.y)
+        }
         let platter = (tabPlatter ?? CGRect(x: 21, y: proxy.size.height - 62, width: proxy.size.width - 42, height: 62))
             .offsetBy(dx: -origin.x, dy: -origin.y)
         let pad = 4.0

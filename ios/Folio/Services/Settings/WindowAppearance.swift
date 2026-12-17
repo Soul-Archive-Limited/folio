@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Applies the Theme setting to every window of the app, sheets included (SPEC §3.2).
@@ -15,6 +16,15 @@ enum WindowAppearance {
             for window in scene.windows where window.overrideUserInterfaceStyle != style {
                 window.overrideUserInterfaceStyle = style
             }
+        }
+    }
+
+    /// The theme colour on every window, for the UIKit-drawn controls (menu pickers, alerts)
+    /// that read the window's tint rather than SwiftUI's (December 2026).
+    static func applyTint() {
+        let tint = UIColor(Color.accentText)
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.tintColor = tint }
         }
     }
 }

@@ -175,13 +175,11 @@ struct DesignMiniScreen: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(fill, in: .capsule)
-            if design.hasAddTab {
-                Image(systemName: "plus")
-                    .font(.system(size: 7, weight: .bold))
-                    .foregroundStyle(dark ? Color.white : Self.ink)
-                    .frame(width: 18, height: 18)
-                    .background(fill, in: .circle)
-            }
+            Image(systemName: "plus")
+                .font(.system(size: 7, weight: .bold))
+                .foregroundStyle(dark ? Color.white : Self.ink)
+                .frame(width: 18, height: 18)
+                .background(fill, in: .circle)
         }
         .padding(.bottom, 9)
     }

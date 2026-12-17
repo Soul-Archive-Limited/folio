@@ -173,7 +173,8 @@ struct ComposerSheet: View {
             ComposerDatePill(day: $model.day, minutes: $model.minutesFromMidnight, opensPickerOnAppear: opensDatePicker)
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save", action: save)
+            // The label is set white itself: the toolbar drew the plain "Save" black on the blue.
+            Button(action: save) { Text("Save").foregroundStyle(.white) }
                 .buttonStyle(.glassProminent)
                 .tint(.accentStrong)
                 .keyboardShortcut(.return, modifiers: .command)

@@ -94,10 +94,34 @@ struct DaylightDayPanel: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Spacing.xs)
-            Text(summary(day: day, today: today, tasks: tasks))
-                .font(.footnote)
-                .foregroundStyle(.daylightLabel)
+            if day != today || model.visibleMonth != today.monthKey {
+                todayButton(today)
+            } else {
+                Text(summary(day: day, today: today, tasks: tasks))
+                    .font(.footnote)
+                    .foregroundStyle(.daylightLabel)
+            }
         }
+    }
+
+    /// Daylight's Today pill lives here, not in the header: with the Profile button there, the
+    /// header had no room and squeezed Today into an empty sliver that pushed the month down.
+    private func todayButton(_ today: DayKey) -> some View {
+        Button { model.goToToday(today, reduceMotion: reduceMotion) } label: {
+            Text("Today")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.accentText)
+                .padding(.horizontal, Spacing.s)
+                .frame(height: 30)
+                .background(.daylightSoft, in: .capsule)
+                .fixedSize()
+                .frame(minHeight: Spacing.minHitTarget)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Go to today")
+        .accessibilityIdentifier("calendar.today")
+        .transition(.opacity)
     }
 
     /// "Today", "Tomorrow", "Yesterday", else how many to-dos are left.

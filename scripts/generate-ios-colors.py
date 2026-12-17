@@ -46,15 +46,21 @@ if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir(parents=True)
 (OUT / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
+# iOS: the Ink accents are the default theme colour (owner request, December 2026). Their assets are
+# named themeInk…, so `Color.accent` / `.accentStrong` / `.accentText` can follow the chosen theme.
+INK = {"accent": "themeInk", "accentStrong": "themeInkStrong", "accentText": "themeInkText"}
 for name, token in TOKENS["colors"].items():
-    write(name, token)
+    write(INK.get(name, name), token)
 for name, token in TOKENS["categories"].items():
     write("category" + name[0].upper() + name[1:], token)
 # Daylight and Atlas (Batch P): their own colours, iOS only.
 for name, token in TOKENS.get("designs", {}).items():
     write(name, token)
+# Theme colours (December 2026): Profile → Appearance → Theme colour.
+for name, token in TOKENS.get("themes", {}).items():
+    write(name, token)
 # App-wide tint (AppTint, not AccentColor: that name would clash with the `accent` token) = accentText (system text buttons and links must pass AA).
 accent = ROOT / "ios/Folio/Resources/Assets.xcassets/AppTint.colorset"
 accent.mkdir(parents=True, exist_ok=True)
 (accent / "Contents.json").write_text(json.dumps(colorset(TOKENS["colors"]["accentText"]), indent=2) + "\n")
-print(f"Wrote {len(TOKENS['colors']) + len(TOKENS['categories']) + len(TOKENS.get('designs', {}))} colour sets to {OUT.relative_to(ROOT)}")
+print(f"Wrote {len(TOKENS['colors']) + len(TOKENS['categories']) + len(TOKENS.get('designs', {})) + len(TOKENS.get('themes', {}))} colour sets to {OUT.relative_to(ROOT)}")

@@ -121,7 +121,7 @@ struct ProfileRoot: View {
                             .accessibilityIdentifier("profile.done")
                     }
                 }
-                .padding(.horizontal, Spacing.xxs)
+                .padding(.horizontal, closeProfile == nil ? Spacing.xxs : Spacing.xs)
                 ProfileSearchField(text: $model.query)
                 if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
                     ProfileHeaderCard { model.editsProfile = true }
@@ -137,8 +137,9 @@ struct ProfileRoot: View {
                     }
                 }
             }
-            .padding(.horizontal, Spacing.m)
-            .padding(.top, Spacing.xxs)
+            .padding(.horizontal, closeProfile == nil ? Spacing.m : Spacing.sideMargin)
+            // As a sheet (Daylight, Atlas) the title and Done sat on the sheet's rounded top edge.
+            .padding(.top, closeProfile == nil ? Spacing.xxs : Spacing.xl)
             .padding(.bottom, Spacing.xxl)
         }
         .scrollDismissesKeyboard(.immediately)
