@@ -33,7 +33,7 @@ struct ProfileAppearanceSection: View {
             } label: {
                 ProfileRowLabel(title: "First day of week", image: "folio.calendar")
             }
-            // Device-only; the aura's barely-there seasonal layer (Batch I).
+            // The aura's barely-there seasonal layer (Batch I); synced with the account.
             Picker(selection: $seasonEffect) {
                 Text("Auto").tag(SeasonEffectSetting.auto)
                 Text("Spring").tag(SeasonEffectSetting.spring)

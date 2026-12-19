@@ -66,3 +66,13 @@ export function markerFor(store: DiaryStore, day: DayIndex | undefined): DayMark
 
 export const matchesFilter = (marker: DayMarker, filter: string | null) => !filter || marker.categoryIds.has(filter.toLowerCase());
 export { sameId };
+
+/** The photo that stands for a month (Daylight's sky, Atlas's cover): the latest day with one, as `AtlasCover`. */
+export function monthCover(store: DiaryStore, index: Map<string, DayIndex>, month: string): string | undefined {
+  const days = [...index.keys()].filter((day) => day.startsWith(month)).sort().reverse();
+  for (const day of days) {
+    const photo = markerFor(store, index.get(day)).thumbnailPhotoId;
+    if (photo) return photo;
+  }
+  return undefined;
+}

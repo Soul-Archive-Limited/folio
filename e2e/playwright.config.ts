@@ -27,7 +27,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 860 }, launchOptions } },
-    { name: 'phone', use: { ...devices['Pixel 7'], launchOptions }, testMatch: /layout|celebrations|profile|place/ },
+    { name: 'phone', use: { ...devices['Pixel 7'], launchOptions }, testMatch: /layout|celebrations|profile|place|designs/ },
     { name: 'ipad', use: { viewport: { width: 820, height: 1180 }, hasTouch: true, launchOptions }, testMatch: /layout|profile/ },
   ],
 });

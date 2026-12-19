@@ -65,6 +65,8 @@ nonisolated enum RecordPayload {
         /// Batch I (schema v4): "folio:07", "photo" or absent; the photo is a small JPEG.
         var avatar: String?
         var avatarPhoto: Data?
+        /// Design, theme colour, season effect, celebrations (18 Dec 2026); absent from older builds.
+        var look: LookSettings?
     }
 
     static var encoder: JSONEncoder {

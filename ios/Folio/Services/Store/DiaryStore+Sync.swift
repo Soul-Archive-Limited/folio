@@ -56,7 +56,7 @@ extension DiaryStore {
             return try encoder.encode(RecordPayload.Settings(
                 displayName: settings.displayName, appearance: settings.appearance, writingFont: settings.writingFont,
                 firstWeekday: settings.firstWeekday, defaultCategoryID: settings.defaultCategoryID, createdAt: settings.createdAt,
-                avatar: settings.avatar, avatarPhoto: settings.avatarPhoto))
+                avatar: settings.avatar, avatarPhoto: settings.avatarPhoto, look: .current()))
         default:
             throw CocoaError(.coderInvalidValue)
         }
@@ -256,6 +256,11 @@ extension DiaryStore {
         settings.createdAt = p.createdAt
         settings.avatar = p.avatar
         settings.avatarPhoto = p.avatarPhoto
+        if let look = p.look {
+            look.apply()
+            syncedLook = .current()
+            ThemeStore.shared.reload()
+        }
         return settings
     }
 }

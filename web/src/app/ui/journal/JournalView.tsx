@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { sameId } from '../../lib/bytes.ts';
 import { addMonths, formatMonthYear, formatShort, monthKey, monthOf, todayKey } from '../../lib/days.ts';
+import { designOf } from '../../lib/design.ts';
 import { byTimeInDay } from '../../lib/markers.ts';
 import { pageTitle, plainText } from '../../lib/markdown.ts';
 import { CategoryChips, Empty, PhotoImg } from '../common.tsx';
@@ -10,10 +11,12 @@ import { Icon } from '../Icons.tsx';
 import { YearPixels } from './YearPixels.tsx';
 import { PlacesList } from './PlacesList.tsx';
 
-/** Journal (SPEC §6.6): Timeline with sticky months and cover cards, or every photo. */
+/** Journal (SPEC §6.6): Timeline with sticky months and cover cards, or every photo. Atlas adds Months, first (§6.23). */
 export default function JournalView() {
-  const { store, openComposer, openEntry, navigate } = useDiary();
-  const [mode, setMode] = useState<'timeline' | 'photos' | 'year' | 'places'>('timeline');
+  const { store, openComposer, openEntry, navigate, showDay } = useDiary();
+  const atlas = designOf(store.settings?.look) === 'atlas';
+  const [chosen, setMode] = useState<'months' | 'timeline' | 'photos' | 'year' | 'places'>(atlas ? 'months' : 'timeline');
+  const mode = chosen === 'months' && !atlas ? 'timeline' : chosen;
   const [category, setCategory] = useState<string | null>(null);
   const entries = useMemo(() => store.entries()
     .filter((e) => !category || sameId(e.data.categoryID, category))
@@ -46,6 +49,7 @@ export default function JournalView() {
         <div className="page-title">
           <h1 className="title1">Journal</h1>
           <div className="segmented icons glass" role="group" aria-label="View">
+            {atlas && <button aria-pressed={mode === 'months'} onClick={() => setMode('months')} title="Months"><Icon name="calendar" /><span className="sr-only">Months</span></button>}
             <button aria-pressed={mode === 'timeline'} onClick={() => setMode('timeline')} title="Timeline"><Icon name="timeline" /><span className="sr-only">Timeline</span></button>
             <button aria-pressed={mode === 'photos'} onClick={() => setMode('photos')} title="Photos"><Icon name="grid" /><span className="sr-only">Photos</span></button>
             <button aria-pressed={mode === 'year'} onClick={() => setMode('year')} title="Year in Pixels"><Icon name="pixels" /><span className="sr-only">Year in Pixels</span></button>
@@ -60,6 +64,19 @@ export default function JournalView() {
           <YearPixels />
         ) : entries.length === 0 ? (
           <Empty icon="journal" text={category ? 'No pages in this category yet.' : 'Your journal is empty. Tap + to write your first page.'} />
+        ) : mode === 'months' ? (
+          // Every month written in, as its latest photo; tap → that month on the calendar.
+          <div className="months-grid">
+            {months.map((m) => {
+              const cover = m.items.map((e) => store.photosOf(e.id)[0]).find(Boolean);
+              return (
+                <button key={m.key} className="month-cover" onClick={() => showDay(`${m.key}-01`)}>
+                  {cover && <PhotoImg id={cover.id} rendition="display" />}
+                  <span className="over"><b className="title2">{formatMonthYear(`${m.key}-01`)}</b><span className="callout">{m.items.length} {m.items.length === 1 ? 'page' : 'pages'}</span></span>
+                </button>
+              );
+            })}
+          </div>
         ) : mode === 'places' ? (
           <PlacesList entries={entries} />
         ) : mode === 'timeline' ? (

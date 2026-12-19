@@ -270,6 +270,71 @@ final class SyncLiveUITests: XCTestCase {
         shot((env["FOLIO_SHOT"] ?? "devices") + "-renamed")
     }
 
+    /// Signing out leaves the iPhone like a new Folio; signing in again brings the diary and its
+    /// design back, as in any app you sign in to (owner request, 18 Dec 2026). Runs after A1.
+    @MainActor func testS1SignOutClearsAndSignInRestores() throws {
+        let app = try launch(["-FolioTab", "profile"])
+        app.navigationBars.buttons.firstMatch.tap()
+        let designRow = app.buttons["profile.page.design"]
+        try scrollTo(designRow, in: app)
+        designRow.tap()
+        let daylight = app.buttons["design.daylight"]
+        XCTAssertTrue(daylight.waitForExistence(timeout: 10))
+        daylight.tap()
+        XCTAssertTrue(app.buttons["tab.tonight"].waitForExistence(timeout: 10), "Daylight is on")
+        sleep(6) // the design reaches the account (2 s after the change)
+
+        // Sign out from Profile → Account & Sync, inside the Profile sheet Daylight uses.
+        app.navigationBars.buttons.firstMatch.tap()
+        let accountRow = app.buttons["profile.page.account"]
+        try scrollTo(accountRow, in: app)
+        accountRow.tap()
+        let signOutRow = app.buttons["Sign out"].firstMatch
+        XCTAssertTrue(signOutRow.waitForExistence(timeout: 10))
+        sleep(1) // the page finishes sliding in
+        // On screen, but XCUITest calls it not hittable inside the Profile sheet; tap its centre.
+        signOutRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        // The dialog adds a second "Sign out" button.
+        let signOuts = app.buttons.matching(identifier: "Sign out")
+        let deadline = Date.now.addingTimeInterval(5)
+        while signOuts.count < 2 && Date.now < deadline { usleep(200_000) }
+        XCTAssertEqual(signOuts.count, 2, "the sign-out dialog opened")
+        // The dialog's button sits above the row it points at.
+        let confirm = try XCTUnwrap(signOuts.allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY })
+        confirm.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Signed out. Sign in to bring your diary back."].waitForExistence(timeout: 30))
+        shot("s1-01-signed-out")
+        app.terminate()
+
+        // Like new: Classic again, and no pages.
+        let fresh = try launch(["-FolioTab", "journal"])
+        XCTAssertTrue(fresh.buttons["tab.profile"].waitForExistence(timeout: 20), "the design went back to Classic")
+        XCTAssertTrue(fresh.staticTexts["Your journal is empty. Tap + to write your first page."].waitForExistence(timeout: 10),
+                       "signing out removes the diary from this iPhone")
+        fresh.terminate()
+
+        // Sign in again: everything comes back.
+        let again = try launch(["-FolioTab", "profile"])
+        try signIn(again)
+        let enter = again.buttons["Enter recovery key"]
+        if enter.waitForExistence(timeout: 20) {
+            enter.tap()
+            let field = again.descendants(matching: .any).matching(identifier: "recoveryEntry").firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText(try XCTUnwrap(env["FOLIO_RECOVERY"]))
+            again.buttons["Unlock"].tap()
+        }
+        // With the account's key still in this iPhone's keychain there's no "all set" step.
+        let allSet = again.staticTexts.matching(NSPredicate(format: "label CONTAINS 'all set'")).firstMatch
+        if allSet.waitForExistence(timeout: 30) { again.buttons["Done"].tap() }
+        XCTAssertTrue(again.buttons["tab.tonight"].waitForExistence(timeout: 20), "the design came back with the account")
+        again.buttons["tab.journal"].tap()
+        XCTAssertTrue(again.staticTexts["Morning swim"].firstMatch.waitForExistence(timeout: 30),
+                      "the diary came back with the account")
+        shot("s1-02-signed-in-again")
+    }
+
     // MARK: Helpers
 
     @MainActor private func launch(_ extra: [String]) throws -> XCUIApplication {

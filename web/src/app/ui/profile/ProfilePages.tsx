@@ -3,7 +3,9 @@ import { site } from '../../../config/site.ts';
 import { exportDiary, save } from '../../lib/export.ts';
 import { PAGE_TITLES, type ProfilePage } from '../../lib/profile-search.ts';
 import { forgetBrowser, isTrusted } from '../../lib/trust.ts';
-import { celebrationsOn, setCelebrations } from '../celebrate.ts';
+import { designOf, DESIGNS } from '../../lib/design.ts';
+import type { LookData } from '../../lib/payloads.ts';
+import { celebrationsOn } from '../celebrate.ts';
 import { Modal } from '../common.tsx';
 import { useDiary } from '../context.tsx';
 import { Icon } from '../Icons.tsx';
@@ -20,7 +22,7 @@ export function PageContent({ page }: { page: ProfilePage }) {
   return (
     <>
       <Back title={PAGE_TITLES[page]} />
-      {page === 'account' ? <Account /> : page === 'appearance' ? <Appearance /> : page === 'writing' ? <Writing />
+      {page === 'account' ? <Account /> : page === 'design' ? <Design /> : page === 'appearance' ? <Appearance /> : page === 'writing' ? <Writing />
         : page === 'notifications' ? <IPhoneOnlyPage icon="memories" text="Task reminders and the On this day note are set on your iPhone. Each device schedules its own, in its own time zone; nothing goes through a server." />
         : page === 'widgets' ? <IPhoneOnlyPage icon="widgets" text="Widgets live on your iPhone's Home Screen and Lock Screen. Choose what they show in the iPhone app: Profile → Widgets." />
         : page === 'privacy' ? <Privacy /> : page === 'data' ? <Data /> : <Help />}
@@ -68,15 +70,66 @@ function Account() {
   );
 }
 
+/**
+ * Profile → Design (SPEC §6.23): the three designs, one tap to switch. The choice follows the
+ * account, so the iPhone switches too.
+ */
+function Design() {
+  const [settings, update] = useSettings();
+  const current = designOf(settings.look);
+  const chosen = DESIGNS.find((d) => d.id === current)!;
+  return (
+    <>
+      <div className="design-options" role="radiogroup" aria-label="Design">
+        {DESIGNS.map((d) => (
+          <button key={d.id} role="radio" aria-checked={d.id === current} className={`design-option glass design-${d.id}`}
+            onClick={() => update({ look: { ...settings.look, design: d.id } })}>
+            <span className="design-mini" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
+            <b>{d.name}</b>
+          </button>
+        ))}
+      </div>
+      <div className="group glass design-detail">
+        <p className="headline">{chosen.name}</p>
+        <p className="callout">{chosen.tagline}</p>
+        <p className="callout ink2">{chosen.forWho}</p>
+        <ul>{chosen.points.map((p) => <li key={p} className="callout">{p}</li>)}</ul>
+      </div>
+      <p className="group-foot">Same diary in every design. Your choice follows your account, so your iPhone switches too.</p>
+    </>
+  );
+}
+
+const themeColors = [['ink', 'Ink'], ['rose', 'Rose'], ['coral', 'Coral'], ['amber', 'Amber'], ['sage', 'Sage'], ['teal', 'Teal'],
+  ['ocean', 'Ocean'], ['plum', 'Plum'], ['graphite', 'Graphite'], ['custom', 'Your colour']] as const;
+
 function Appearance() {
   const [settings, update] = useSettings();
-  const [celebrate, setCelebrate] = useState(celebrationsOn());
+  const look = settings.look ?? {};
+  const setLook = (patch: LookData) => update({ look: { ...look, ...patch } });
+  const celebrate = look.celebrations ?? celebrationsOn();
   return (
     <>
       <div className="group glass">
         <label className="row"><Icon name="appearance" /><span className="grow">Theme</span>
           <select value={settings.appearance} onChange={(e) => update({ appearance: e.target.value })}>
             <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <label className="row"><Icon name="sparkle" /><span className="grow">Theme colour</span>
+          <select value={look.themeColor ?? 'ink'} onChange={(e) => setLook({ themeColor: e.target.value, ...(e.target.value === 'custom' && !look.themeCustomColor ? { themeCustomColor: 'D6336C' } : {}) })}>
+            {themeColors.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          </select>
+        </label>
+        {look.themeColor === 'custom' && (
+          <label className="row"><span className="grow">Your colour</span>
+            <input type="color" aria-label="Your colour" value={`#${look.themeCustomColor ?? 'D6336C'}`}
+              onChange={(e) => setLook({ themeCustomColor: e.target.value.slice(1).toUpperCase() })} />
+          </label>
+        )}
+        <label className="row"><Icon name="sun" /><span className="grow">Season effect</span>
+          <select value={look.seasonEffect ?? 'auto'} onChange={(e) => setLook({ seasonEffect: e.target.value })}>
+            {['auto', 'spring', 'summer', 'monsoon', 'autumn', 'winter', 'off'].map((v) => <option key={v} value={v}>{v[0]!.toUpperCase() + v.slice(1)}</option>)}
           </select>
         </label>
         <label className="row"><Icon name="textformat" /><span className="grow">Writing font</span>
@@ -90,10 +143,10 @@ function Appearance() {
           </select>
         </label>
         <label className="row"><Icon name="sparkle" /><span className="grow">Celebrations</span>
-          <input type="checkbox" className="toggle" checked={celebrate} onChange={(e) => { setCelebrations(e.target.checked); setCelebrate(e.target.checked); }} />
+          <input type="checkbox" className="toggle" checked={celebrate} onChange={(e) => setLook({ celebrations: e.target.checked })} />
         </label>
       </div>
-      <p className="group-foot">Celebrations are small, quiet moments when you keep a day's page or finish a day's tasks — no streaks, no counters. With reduced motion they're a simple fade. Kept in this browser.</p>
+      <p className="group-foot">Celebrations are small, quiet moments when you keep a day's page or finish a day's tasks — no streaks, no counters. With reduced motion they're a simple fade. The season effect shows in Classic. Theme colour, season effect and celebrations match your iPhone.</p>
     </>
   );
 }

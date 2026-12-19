@@ -1,5 +1,6 @@
 import { memo, useRef } from 'react';
 import { formatLong, type Month, monthOf } from '../../lib/days.ts';
+import type { Design } from '../../lib/design.ts';
 import { type DayIndex, markerFor, matchesFilter } from '../../lib/markers.ts';
 import { categoryColor } from '../../lib/payloads.ts';
 import { PhotoImg } from '../common.tsx';
@@ -7,11 +8,16 @@ import { useDiary } from '../context.tsx';
 
 interface Props {
   day: string; month: Month; today: string; selected: boolean; index?: DayIndex; filter: string | null; showTiles: boolean;
+  design?: Design;
   onSelect: () => void; onMenu: (x: number, y: number) => void; onDropFiles?: (files: File[]) => void;
 }
 
-/** One day: photo tile (+N), category dots, task ring, today, selected, out-of-month, filter fade. */
-export const DayCell = memo(function DayCell({ day, month, today, selected, index, filter, showTiles, onSelect, onMenu, onDropFiles }: Props) {
+/**
+ * One day: photo tile (+N), category dots, task ring, today, selected, out-of-month, filter fade.
+ * Daylight draws it as a circle with three dots under it, Atlas as a contact-sheet frame, as
+ * `DaylightDayFace` and `AtlasDayFace` on the iPhone; other months' days are left empty there.
+ */
+export const DayCell = memo(function DayCell({ day, month, today, selected, index, filter, showTiles, design = 'classic', onSelect, onMenu, onDropFiles }: Props) {
   const { store } = useDiary();
   const marker = markerFor(store, index);
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -27,9 +33,29 @@ export const DayCell = memo(function DayCell({ day, month, today, selected, inde
     marker.openTasks ? `${marker.openTasks} open ${marker.openTasks === 1 ? 'task' : 'tasks'}` : '',
   ].filter(Boolean).join(', ');
   const classes = ['cell', out && 'out', day === today && 'today', selected && 'selected', photo && 'photo', faded && 'faded'].filter(Boolean).join(' ');
+  if (design !== 'classic' && out) return <span className="cell out" role="gridcell" />;
+  const future = day > today;
+  const face = design === 'daylight' ? (
+    <>
+      <span className={`disc${future ? ' ahead' : ''}`}>
+        {photo && <PhotoImg id={photo} rendition="thumb" />}
+        <span className="n">{Number(day.slice(8))}</span>
+      </span>
+      <span className="dl-dots" aria-hidden="true">
+        <i className={marker.entryCount ? 'dot-page' : ''} />
+        <i className={tasks ? (marker.openTasks ? 'dot-task' : 'dot-done') : ''} />
+      </span>
+    </>
+  ) : design === 'atlas' ? (
+    <>
+      {photo && <PhotoImg id={photo} rendition="thumb" />}
+      <span className="n">{Number(day.slice(8))}</span>
+      {marker.openTasks > 0 ? <i className="at-dot dot-task" aria-hidden="true" /> : marker.entryCount > 0 && !photo ? <i className="at-dot dot-page" aria-hidden="true" /> : null}
+    </>
+  ) : null;
 
   return (
-    <button className={classes} data-day={day} role="gridcell" aria-selected={selected} aria-label={label} tabIndex={selected ? 0 : -1}
+    <button className={design === 'classic' ? classes : `${classes} ${design === 'atlas' ? 'at' : 'dl'}${future ? ' ahead' : ''}${marker.entryCount ? ' written' : ''}`} data-day={day} role="gridcell" aria-selected={selected} aria-label={label} tabIndex={selected ? 0 : -1}
       onClick={onSelect}
       onDragOver={onDropFiles ? (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); e.currentTarget.classList.add('drop-target'); } } : undefined}
       onDragLeave={(e) => e.currentTarget.classList.remove('drop-target')}
@@ -47,6 +73,7 @@ export const DayCell = memo(function DayCell({ day, month, today, selected, inde
         press.current = setTimeout(() => onMenu(clientX, clientY), 550);
       }}
       onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)} onPointerCancel={() => clearTimeout(press.current)}>
+      {face ?? <>
       {photo && <PhotoImg id={photo} rendition="thumb" />}
       <span className="n">{Number(day.slice(8))}</span>
       {photo && marker.extraEntryCount > 0 && <span className="more">+{marker.extraEntryCount}</span>}
@@ -54,6 +81,7 @@ export const DayCell = memo(function DayCell({ day, month, today, selected, inde
         <span className="dots" aria-hidden="true">{marker.dots.map((id, i) => <i key={i} style={{ ['--c' as string]: id ? categoryColor(store.category(id)?.data.colorKey) : undefined }} />)}</span>
       )}
       {tasks > 0 && !out && <span className={`ring${marker.openTasks === 0 ? ' done' : ''}`} aria-hidden="true" />}
+      </>}
     </button>
   );
 });

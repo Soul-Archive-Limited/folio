@@ -103,9 +103,10 @@ test.describe('Flows', () => {
   test('theme: Dark in Appearance switches the page at once', async ({ page }) => {
     await openDiary(page);
     await go(page, '/app/profile/appearance');
-    await page.getByRole('combobox', { name: /Theme/ }).selectOption('dark');
+    const theme = page.getByRole('combobox', { name: /^Theme(?! colour)/ });
+    await theme.selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByRole('combobox', { name: /Theme/ }).selectOption('system');
+    await theme.selectOption('system');
   });
 
   test('keyboard only: move days, months, tabs, open and close with the keyboard', async ({ page }) => {

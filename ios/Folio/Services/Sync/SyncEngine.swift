@@ -34,6 +34,7 @@ final class SyncEngine {
     @ObservationIgnored private var backoff = SyncBackoff()
     @ObservationIgnored private var socket: LiveSocket?
     @ObservationIgnored var isForeground = false
+    @ObservationIgnored private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     /// Blob ids that failed to download this launch, so a missing blob isn't asked for again.
     @ObservationIgnored var failedDownloads: Set<String> = []
 
@@ -70,11 +71,34 @@ final class SyncEngine {
         if store.hasDirtyRecords || !store.photosNeedingUpload().isEmpty { requestSync(pull: false) }
     }
 
-    /// The socket closes in the background (SPEC §10.5).
+    /// The socket closes in the background (SPEC §10.5). Anything still waiting uploads in the
+    /// time iOS gives an app that was just closed, so leaving right after writing loses nothing.
     func enterBackground() {
         isForeground = false
         socket?.close()
         socket = nil
+        guard isActive, !isUpToDate, backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Folio sync") { [weak self] in self?.endBackgroundTask() }
+        Task {
+            _ = await flush()
+            endBackgroundTask()
+        }
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+
+    /// Nothing on this device is waiting to reach the account.
+    var isUpToDate: Bool { !store.hasDirtyRecords && store.photosNeedingUpload().isEmpty }
+
+    /// Uploads whatever is waiting and waits for it; true once everything has reached the account.
+    func flush() async -> Bool {
+        if !isUpToDate { requestSync(pull: false) }
+        await running?.value
+        return isUpToDate
     }
 
     /// Signed out or deleted: stop everything.

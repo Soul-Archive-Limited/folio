@@ -1,15 +1,15 @@
 import { words } from './search.ts';
 
 /** Profile's pages (Batch N), as `ProfilePage.swift`. */
-export const PROFILE_PAGES = ['account', 'categories', 'appearance', 'writing', 'notifications', 'widgets', 'privacy', 'data', 'help'] as const;
+export const PROFILE_PAGES = ['account', 'categories', 'design', 'appearance', 'writing', 'notifications', 'widgets', 'privacy', 'data', 'help'] as const;
 export type ProfilePage = (typeof PROFILE_PAGES)[number];
 
 export const PAGE_TITLES: Record<ProfilePage, string> = {
-  account: 'Account & Sync', categories: 'Categories', appearance: 'Appearance', writing: 'Writing & Dictation',
+  account: 'Account & Sync', categories: 'Categories', design: 'Design', appearance: 'Appearance', writing: 'Writing & Dictation',
   notifications: 'Reminders & Notifications', widgets: 'Widgets', privacy: 'Privacy & Security', data: 'Your data', help: 'Help & About',
 };
 
-export const PAGE_GROUPS: ProfilePage[][] = [['account', 'categories'], ['appearance', 'writing', 'notifications', 'widgets'], ['privacy', 'data', 'help']];
+export const PAGE_GROUPS: ProfilePage[][] = [['account', 'categories'], ['design', 'appearance', 'writing', 'notifications', 'widgets'], ['privacy', 'data', 'help']];
 
 export interface ProfileSetting { title: string; page: ProfilePage | 'profile'; keywords: string; ownerOnly?: boolean }
 
@@ -24,9 +24,12 @@ export const PROFILE_SETTINGS: ProfileSetting[] = [
   { title: 'Sign out', page: 'account', keywords: 'sign out log out' },
   { title: 'Delete account', page: 'account', keywords: 'delete account remove close' },
   { title: 'Categories', page: 'categories', keywords: 'categories colours tags labels' },
+  { title: 'Design', page: 'design', keywords: 'design look classic daylight atlas layout style' },
   { title: 'Theme', page: 'appearance', keywords: 'theme dark light mode system appearance' },
+  { title: 'Theme colour', page: 'appearance', keywords: 'theme colour color accent rose coral amber sage teal ocean plum graphite custom' },
   { title: 'Writing font', page: 'appearance', keywords: 'font serif sans new york typeface' },
   { title: 'First day of week', page: 'appearance', keywords: 'week monday sunday calendar start' },
+  { title: 'Season effect', page: 'appearance', keywords: 'season effect snow blossom rain leaves winter spring summer autumn monsoon' },
   { title: 'Celebrations', page: 'appearance', keywords: 'celebrations animation bloom sparkle motion' },
   { title: 'Default category', page: 'writing', keywords: 'default category new entries tasks' },
   { title: 'Photo tiles on calendar', page: 'writing', keywords: 'photo tiles calendar pictures' },

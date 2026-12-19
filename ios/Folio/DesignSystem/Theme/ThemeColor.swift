@@ -45,7 +45,7 @@ enum ThemeColor: String, CaseIterable, Identifiable {
 
 /// One theme's colours: `accent` for marks and glyphs, `strong` for fills under white text,
 /// `text` for words and links (both AA in light and dark).
-struct ThemePalette {
+nonisolated struct ThemePalette {
     let accent: Color
     let strong: Color
     let text: Color

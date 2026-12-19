@@ -76,7 +76,7 @@ nonisolated enum Season: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Profile → Appearance → Season effect: Auto, a chosen season, or Off (device-only).
+/// Profile → Appearance → Season effect: Auto, a chosen season, or Off. Synced with the account (`LookSettings`).
 nonisolated enum SeasonEffectSetting: String, CaseIterable, Identifiable, Sendable {
     case auto, spring, summer, monsoon, autumn, winter, off
 

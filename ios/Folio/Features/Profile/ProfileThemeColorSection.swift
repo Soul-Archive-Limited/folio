@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Profile → Appearance → Theme colour (owner request, December 2026): Folio's Ink, eight more
 /// ready-made colours, or any colour from the colour wheel. Buttons, highlights and a soft wash
-/// over the background follow it in every design. Device-only, like Season effect.
+/// over the background follow it in every design, on every device signed in to the account.
 struct ProfileThemeColorSection: View {
     private let store = ThemeStore.shared
     @State private var wheelColor: Color = ThemeStore.shared.customColor

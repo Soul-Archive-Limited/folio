@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { go, openDiary, watchConsole } from './helpers.ts';
+import { go, openDiary, synced, watchConsole } from './helpers.ts';
 
 // Batch N Part 4: gentle celebrations — the first page for a day blooms, finishing a day's
 // tasks fills its ring with a sparkle; no streaks or counters; off switch in Appearance.
@@ -61,6 +61,7 @@ test.describe.serial('Celebrations', () => {
     await expect(cell(page, day!)).not.toHaveClass(/celebrate-/);
     await go(page, '/app/profile/appearance');
     await page.getByRole('checkbox', { name: 'Celebrations' }).check();
+    await synced(page); // the setting follows the account, so the next test's browser reads it from there
   });
 
   test('reduced motion: the bloom is a simple fade', async ({ browser }, info) => {

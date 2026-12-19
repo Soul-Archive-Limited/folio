@@ -12,7 +12,7 @@ struct AppRootView: View {
     @Environment(CalendarEvents.self) private var calendarEvents
     @Environment(\.requestAgeRange) private var requestAgeRange
     @AppStorage(PreferenceKeys.hasOnboarded) private var hasOnboarded = false
-    /// Classic, Daylight or Atlas (Batch P): device-only; every design shows the same diary.
+    /// Classic, Daylight or Atlas (Batch P), synced with the account; every design shows the same diary.
     @AppStorage(AppDesign.key) private var design: AppDesign = .classic
     @State private var greeting: GreetingIntroModel?
     @State private var tour = TourModel()
@@ -42,6 +42,7 @@ struct AppRootView: View {
         // System controls (toggles, links, pickers) follow the theme colour too (December 2026).
         .tint(Color.accentText)
         .onChange(of: themeKey, initial: true) { WindowAppearance.applyTint() }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in store.lookChanged() }
         .onChange(of: store.settings().appearance, initial: true) { _, _ in
             applyAppearance()
             SystemSettingsBridge().reconcile(with: store)
@@ -67,14 +68,16 @@ struct AppRootView: View {
             // Every cover (root and sheets) reads the same stored line, so it's picked here, once.
             if old == .active { PrivacyCoverLines.advance() }
             if phase == .background {
+                CrashLoopGuard.sessionEndedCleanly()
                 UserDefaults.standard.set(AppClock.now, forKey: PreferenceKeys.lastBackgroundAt)
-                TrashMaintenance.scheduleRefresh(signedIn: account.isSignedIn)
+                TrashMaintenance.scheduleRefresh(signedIn: account.isSignedIn, changesWaiting: account.isSignedIn && !sync.isUpToDate)
                 sync.enterBackground()
                 lock.didEnterBackground()
                 WidgetSnapshotWriter.shared.writeNow()
             }
             // Launch reaches `.active` too, so this covers launch and every foreground.
             if phase == .active {
+                CrashLoopGuard.sessionActive()
                 lock.didBecomeActive()
                 // Theme, writing font or first weekday may have changed in the Settings app.
                 SystemSettingsBridge().reconcile(with: store)

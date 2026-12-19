@@ -4,7 +4,7 @@ import type { DataKey } from '../lib/crypto.ts';
 import type { DiaryStore } from '../lib/store.ts';
 import type { SyncEngine } from '../lib/sync.ts';
 
-export type Tab = 'calendar' | 'journal' | 'todo' | 'profile';
+export type Tab = 'calendar' | 'journal' | 'todo' | 'tonight' | 'profile';
 
 export interface ComposerRequest { entryId?: string; dayKey?: string; categoryId?: string; /** Batch L: photos dropped on a day. */ files?: File[] }
 export interface TaskRequest { taskId?: string; dayKey?: string }

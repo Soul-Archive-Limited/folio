@@ -13,6 +13,8 @@ struct FolioApp: App {
     @State private var calendarEvents = CalendarEvents()
 
     init() {
+        // Before anything draws: two crashes in a row put the look settings back (DECISIONS 342).
+        CrashLoopGuard.appLaunched()
         let container: ModelContainer
         do {
             container = try FolioPersistence.makeContainer()
@@ -60,6 +62,6 @@ struct FolioApp: App {
             WidgetSnapshotWriter.shared.start(store: store)
             await sync.backgroundRefresh()
         }
-        TrashMaintenance.scheduleRefresh(signedIn: account.isSignedIn)
+        TrashMaintenance.scheduleRefresh(signedIn: account.isSignedIn, changesWaiting: account.isSignedIn && !sync.isUpToDate)
     }
 }

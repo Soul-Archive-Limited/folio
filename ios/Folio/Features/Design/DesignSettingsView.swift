@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Profile → Design (Batch P): the three looks side by side as small iPhones showing your own
 /// photos, what the chosen one is for, Atlas's day number, and a way to tell us which you
-/// prefer. Tapping a phone applies it at once. Device-only: the web and other devices keep their own.
+/// prefer. Tapping a phone applies it at once, here and, through the account, on the web and other devices.
 struct DesignSettingsView: View {
     @AppStorage(AppDesign.key) private var design: AppDesign = .classic
     @State private var showsFeedback = false

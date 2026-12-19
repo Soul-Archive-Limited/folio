@@ -1,15 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, addMonths, localeFirstWeekday, type Month, monthGrid, monthName, monthOf, todayKey, weekdayNames } from '../../lib/days.ts';
-import { indexByDay } from '../../lib/markers.ts';
+import { addDays, addMonths, localeFirstWeekday, type Month, monthGrid, monthKey, monthName, monthOf, todayKey, weekdayNames } from '../../lib/days.ts';
+import type { Design } from '../../lib/design.ts';
+import { indexByDay, monthCover } from '../../lib/markers.ts';
 import { categoryColor } from '../../lib/payloads.ts';
+import { ProfileButton } from '../Avatar.tsx';
+import { PhotoImg } from '../common.tsx';
 import { useDiary } from '../context.tsx';
 import { Icon } from '../Icons.tsx';
 import { DayCell } from './DayCell.tsx';
 import { DayPanel } from './DayPanel.tsx';
 import { JumpPopover } from './JumpPopover.tsx';
 
-/** Calendar (SPEC §6.2): month grid with every cell state, filter, Today, and the day panel. */
-export default function CalendarView({ selected, onSelect, composing }: { selected: string; onSelect: (day: string) => void; composing: boolean }) {
+/**
+ * Calendar (SPEC §6.2): month grid with every cell state, filter, Today, and the day panel.
+ * Daylight (§6.23) draws the same month as round days under the month's photo sky.
+ */
+export default function CalendarView({ selected, onSelect, composing, design }: { selected: string; onSelect: (day: string) => void; composing: boolean; design: Design }) {
   const { store, openComposer, openTask } = useDiary();
   const [month, setMonth] = useState<Month>(monthOf(selected));
   const [direction, setDirection] = useState<'next' | 'prev' | ''>('');
@@ -58,8 +64,10 @@ export default function CalendarView({ selected, onSelect, composing }: { select
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus());
   }
 
+  const cover = design === 'daylight' ? monthCover(store, index, monthKey(month)) : undefined;
   return (
-    <div className="calendar">
+    <div className={`calendar${design === 'daylight' ? ' daylight' : ''}`}>
+      {cover && <div className="dl-cover" aria-hidden="true"><PhotoImg key={cover} id={cover} rendition="display" /></div>}
       <h1 className="sr-only">Calendar</h1>
       <section className="cal-main" aria-label="Month">
         <header className="cal-head">
@@ -93,6 +101,7 @@ export default function CalendarView({ selected, onSelect, composing }: { select
             </div>
             {!onToday && <button className="btn small primary" onClick={() => { setDirection(''); setMonth(monthOf(today)); onSelect(today); }}>Today</button>}
           </div>
+          {design === 'daylight' && <ProfileButton />}
         </header>
         <div className="weekdays caption ink3" aria-hidden="true">{weekdayNames(firstWeekday).map((w) => <span key={w}>{w}</span>)}</div>
         <div className="grid-panel glass"
@@ -109,7 +118,7 @@ export default function CalendarView({ selected, onSelect, composing }: { select
             {Array.from({ length: 6 }, (_, week) => (
               <div key={week} role="row" className="grid-row">
             {days.slice(week * 7, week * 7 + 7).map((day) => (
-              <DayCell key={day} day={day} month={month} today={today} selected={selected === day} index={index.get(day)} filter={filter} showTiles={showTiles}
+              <DayCell key={day} day={day} month={month} today={today} selected={selected === day} index={index.get(day)} filter={filter} showTiles={showTiles} design={design}
                 onSelect={() => select(day)} onMenu={(x, y) => setMenu({ day, x, y })}
                 onDropFiles={composing ? undefined : (files) => { select(day); openComposer({ dayKey: day, files }); }} />
             ))}
@@ -118,7 +127,7 @@ export default function CalendarView({ selected, onSelect, composing }: { select
           </div>
         </div>
       </section>
-      <DayPanel day={selected} index={index.get(selected)} hidden={composing} />
+      <DayPanel day={selected} index={index.get(selected)} hidden={composing} design={design} />
       {menu && (
         <div className="modal-host" style={{ background: 'none', display: 'block' }} onClick={() => setMenu(null)}>
           <div className="menu glass" role="menu" style={{ position: 'fixed', left: Math.min(menu.x, innerWidth - 240), top: Math.min(menu.y, innerHeight - 120) }}>

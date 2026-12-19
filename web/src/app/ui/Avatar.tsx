@@ -1,3 +1,4 @@
+import { useDiary } from './context.tsx';
 import type { SettingsData } from '../lib/payloads.ts';
 
 /** Folio avatars "folio:01" … "folio:24" (Batch I); the SVGs come from scripts/avatars/generate.py. */
@@ -33,5 +34,15 @@ export function AvatarGrid({ current, onPick }: { current?: string; onPick: (key
         </button>
       ))}
     </div>
+  );
+}
+
+/** Daylight and Atlas: Profile opens from this round button on the calendar (SPEC §6.23). */
+export function ProfileButton() {
+  const { store, me, navigate } = useDiary();
+  return (
+    <button className="avatar-button profile-round" aria-label="Profile" onClick={() => navigate('/app/profile')}>
+      <Avatar settings={store.settings} fallback={store.settings?.displayName?.trim() || me.email || 'F'} />
+    </button>
   );
 }

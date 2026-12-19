@@ -1,15 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { celebrate } from './celebrate.ts';
+import { celebrate, setCelebrations } from './celebrate.ts';
 import type { Me } from '../lib/api.ts';
 import type { DataKey } from '../lib/crypto.ts';
-import { todayKey } from '../lib/days.ts';
+import { formatDayMonth, todayKey } from '../lib/days.ts';
+import { designOf } from '../lib/design.ts';
+import { seasonOf } from '../lib/season.ts';
 import { clearPhotoCache } from '../lib/photos.ts';
+import { applyThemeColor } from '../lib/theme.ts';
 import { DiaryStore } from '../lib/store.ts';
 import { SyncEngine } from '../lib/sync.ts';
 import { Toasts } from './common.tsx';
 import { type ComposerRequest, type Diary, DiaryContext, type Tab, type TaskRequest, type Toast, useDiary } from './context.tsx';
 import { Avatar } from './Avatar.tsx';
 import { Icon, Mark } from './Icons.tsx';
+import { SeasonLayer } from './SeasonLayer.tsx';
 import CalendarView from './calendar/CalendarView.tsx';
 
 const loadComposer = () => import('./Composer.tsx');
@@ -21,6 +25,8 @@ const TaskComposer = lazy(() => import('./todo/TaskComposer.tsx'));
 const JournalView = lazy(loadJournal);
 const TodoView = lazy(loadTodo);
 const ProfileView = lazy(() => import('./profile/ProfileView.tsx'));
+const TonightView = lazy(() => import('./tonight/TonightView.tsx'));
+const AtlasCalendar = lazy(() => import('./atlas/AtlasCalendar.tsx'));
 const Search = lazy(() => import('./Search.tsx'));
 const Welcome = lazy(() => import('./Welcome.tsx'));
 const Shortcuts = lazy(() => import('./Help.tsx').then((m) => ({ default: m.Shortcuts })));
@@ -34,15 +40,18 @@ function preloadWhenIdle() {
   else setTimeout(run, 1500);
 }
 
-const TABS: { tab: Tab; label: string; icon: string; path: string }[] = [
+const CLASSIC_TABS: { tab: Tab; label: string; icon: string; path: string }[] = [
   { tab: 'calendar', label: 'Calendar', icon: 'calendar', path: '/app' },
   { tab: 'journal', label: 'Journal', icon: 'journal', path: '/app/journal' },
   { tab: 'todo', label: 'To-do', icon: 'todo', path: '/app/todo' },
   { tab: 'profile', label: 'Profile', icon: 'profile', path: '/app/profile' },
 ];
+// Daylight and Atlas: Tonight is the fourth tab; Profile opens from the round button (SPEC §6.23).
+const DESIGN_TABS = [...CLASSIC_TABS.slice(0, 3), { tab: 'tonight' as Tab, label: 'Tonight', icon: 'moon', path: '/app/tonight' }];
 
 const tabOf = (path: string): Tab =>
-  path.startsWith('/app/journal') ? 'journal' : path.startsWith('/app/todo') ? 'todo' : path.startsWith('/app/profile') || path.startsWith('/app/settings') ? 'profile' : 'calendar';
+  path.startsWith('/app/journal') ? 'journal' : path.startsWith('/app/todo') ? 'todo' : path.startsWith('/app/tonight') ? 'tonight'
+    : path.startsWith('/app/profile') || path.startsWith('/app/settings') ? 'profile' : 'calendar';
 
 /**
  * The signed-in, unlocked app: glass sidebar (≥ 1024 px, a rail from 768) or the floating
@@ -95,7 +104,7 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
         return;
       }
       if (typing || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('.sheet:not(.closing), .modal, .menu, .print-book, .welcome')) return;
-      const paths: Record<string, string> = { '1': '/app', '2': '/app/journal', '3': '/app/todo', '4': '/app/profile' };
+      const paths: Record<string, string> = { '1': '/app', '2': '/app/journal', '3': '/app/todo', '4': designOf(store.settings?.look) === 'classic' ? '/app/profile' : '/app/tonight' };
       const key = event.key;
       if (paths[key]) navigate(paths[key]);
       else if (key === 'n' || key === 'N') shortcut.current?.entry();
@@ -117,13 +126,27 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
 
   // Theme and writing font follow the synced settings (SPEC §6.9); remembered for the next load.
   const settings = store.settings;
+  const design = designOf(settings?.look);
   useEffect(() => {
-    const theme = settings?.appearance === 'light' || settings?.appearance === 'dark' ? settings.appearance : '';
+    // Atlas is always dark (SPEC §6.23); the choice in Appearance comes back with the other designs.
+    const theme = design === 'atlas' ? 'dark' : settings?.appearance === 'light' || settings?.appearance === 'dark' ? settings.appearance : '';
     if (theme) document.documentElement.dataset.theme = theme;
     else delete document.documentElement.dataset.theme;
     document.documentElement.dataset.font = settings?.writingFont === 'sfPro' ? 'sfPro' : 'newYork';
     try { localStorage.setItem('folio.theme', theme); } catch { /* private mode */ }
-  }, [settings?.appearance, settings?.writingFont]);
+  }, [settings?.appearance, settings?.writingFont, design]);
+  useEffect(() => {
+    document.documentElement.dataset.design = design;
+    return () => { delete document.documentElement.dataset.design; };
+  }, [design]);
+
+  // Theme colour and celebrations follow the account too, as on the iPhone (DECISIONS 343).
+  const look = settings?.look;
+  useEffect(() => {
+    // Atlas keeps its own lilac (the theme colour is for Classic and Daylight, as on the iPhone).
+    applyThemeColor(design === 'atlas' ? undefined : look);
+    if (look?.celebrations !== undefined) setCelebrations(look.celebrations);
+  }, [look?.themeColor, look?.themeCustomColor, look?.celebrations, design]);
 
   const navigate = useCallback((path: string) => {
     if (path !== location.pathname + location.search) history.pushState(null, '', path);
@@ -144,14 +167,18 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
   const selectDay = (day: string) => setSelectedDay(day);
 
   const tab = tabOf(route);
+  const tabs = design === 'classic' ? CLASSIC_TABS : DESIGN_TABS;
   const name = settings?.displayName?.trim();
+  const addDay = tab === 'calendar' ? selectedDay : undefined;
+  const season = seasonOf(settings?.look?.seasonEffect);
   return (
     <DiaryContext.Provider value={diary}>
       <div className="aura" aria-hidden="true"><i /><i /><i /></div>
+      {season && design === 'classic' && <SeasonLayer season={season} />}
       <div className="app">
         <nav className="sidebar glass" aria-label="Folio">
           <div className="brand"><Mark /><span>Folio</span></div>
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button key={t.tab} className="nav-item" aria-current={tab === t.tab ? 'page' : undefined} onClick={() => navigate(t.path)} title={t.label}>
               <Icon name={t.icon} /><span>{t.label}</span>
             </button>
@@ -172,15 +199,17 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
         </nav>
         <main className="main" id="main">
           <Suspense fallback={null}>
-            {tab === 'calendar' && <CalendarView selected={selectedDay} onSelect={selectDay} composing={!!composer} />}
+            {tab === 'calendar' && (design === 'atlas' ? <AtlasCalendar selected={selectedDay} onSelect={selectDay} />
+              : <CalendarView selected={selectedDay} onSelect={selectDay} composing={!!composer} design={design} />)}
             {tab === 'journal' && <JournalView />}
             {tab === 'todo' && <TodoView />}
+            {tab === 'tonight' && <TonightView />}
             {tab === 'profile' && <ProfileView />}
           </Suspense>
         </main>
       </div>
       <nav className="tabbar glass" aria-label="Folio">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button key={t.tab} aria-current={tab === t.tab ? 'page' : undefined} onClick={() => navigate(t.path)}>
             <Icon name={t.icon} />{t.label}
           </button>
@@ -189,8 +218,9 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
       </nav>
       {tab !== 'profile' && !composer && !entry && !task && (
         // On To-do the quick-add bar has its own + (as on the iPhone), so phones show one button.
-        <FloatingAdd tab={tab} hideOnPhone={tab === 'todo'} onEntry={() => diary.openComposer({ dayKey: tab === 'calendar' ? selectedDay : undefined })}
-          onTask={() => diary.openTask({ dayKey: tab === 'calendar' ? selectedDay : undefined })} />
+        // Daylight and Atlas: + asks "Add to <day>" — a page or a to-do (SPEC §6.23).
+        <FloatingAdd tab={tab} hideOnPhone={tab === 'todo' && design === 'classic'} asks={design === 'classic' ? undefined : formatDayMonth(addDay ?? todayKey())}
+          onEntry={() => diary.openComposer({ dayKey: addDay })} onTask={() => diary.openTask({ dayKey: addDay ?? todayKey() })} />
       )}
       <Suspense fallback={null}>
         {composer && <Composer request={composer} day={selectedDay} onDayChange={selectDay} onClose={() => setComposer(null)} />}
@@ -215,14 +245,14 @@ function SyncLine() {
 }
 
 /** The floating + (SPEC §2): tap = new entry (To-do: new task); long-press or right-click = both (Batch K). */
-function FloatingAdd({ tab, onEntry, onTask, hideOnPhone }: { tab: string; onEntry: () => void; onTask: () => void; hideOnPhone?: boolean }) {
+function FloatingAdd({ tab, onEntry, onTask, hideOnPhone, asks }: { tab: string; onEntry: () => void; onTask: () => void; hideOnPhone?: boolean; asks?: string }) {
   const [menu, setMenu] = useState(false);
   const press = useRef<ReturnType<typeof setTimeout>>(undefined);
   const held = useRef(false);
-  const primary = tab === 'todo' ? onTask : onEntry;
+  const primary = asks ? () => setMenu(true) : tab === 'todo' ? onTask : onEntry;
   return (
     <>
-      <button className={`fab icon-btn accent${hideOnPhone ? ' hide-phone' : ''}`} aria-label={tab === 'todo' ? 'New task' : 'New entry'} aria-haspopup="menu"
+      <button className={`fab icon-btn accent${hideOnPhone ? ' hide-phone' : ''}`} aria-label={asks ? `Add to ${asks}` : tab === 'todo' ? 'New task' : 'New entry'} aria-haspopup="menu"
         onClick={() => { if (held.current) { held.current = false; return; } primary(); }}
         onContextMenu={(e) => { e.preventDefault(); setMenu(true); }}
         onPointerDown={(e) => {
@@ -235,9 +265,10 @@ function FloatingAdd({ tab, onEntry, onTask, hideOnPhone }: { tab: string; onEnt
       </button>
       {menu && (
         <div className="modal-host" style={{ background: 'none', display: 'block' }} onClick={() => setMenu(false)}>
-          <div className="menu glass fab-menu" role="menu">
-            <button role="menuitem" autoFocus onClick={onEntry}><Icon name="edit" small />New entry</button>
-            <button role="menuitem" onClick={onTask}><Icon name="todo" small />New task</button>
+          <div className="menu glass fab-menu" role="menu" aria-label={asks ? `Add to ${asks}` : undefined}>
+            {asks && <p className="caption ink3 menu-title">Add to {asks}</p>}
+            <button role="menuitem" autoFocus onClick={onEntry}><Icon name="edit" small />{asks ? 'A page' : 'New entry'}</button>
+            <button role="menuitem" onClick={onTask}><Icon name="todo" small />{asks ? 'A to-do' : 'New task'}</button>
           </div>
         </div>
       )}

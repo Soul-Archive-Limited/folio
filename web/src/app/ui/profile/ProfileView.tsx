@@ -12,7 +12,7 @@ const Invites = lazy(() => import('./Invites.tsx'));
 const RecentlyDeleted = lazy(() => import('./RecentlyDeleted.tsx'));
 
 const PAGE_ICONS: Record<ProfilePage, string> = {
-  account: 'sync', categories: 'tag', appearance: 'appearance', writing: 'mic', notifications: 'memories',
+  account: 'sync', categories: 'tag', design: 'grid', appearance: 'appearance', writing: 'mic', notifications: 'memories',
   widgets: 'widgets', privacy: 'lock', data: 'export', help: 'help',
 };
 

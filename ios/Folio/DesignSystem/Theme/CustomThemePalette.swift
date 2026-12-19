@@ -4,7 +4,10 @@ import UIKit
 /// Turns any colour from the colour wheel into a theme (December 2026): the colour itself for
 /// marks, then a darker or lighter form wherever text has to stay readable (WCAG AA, 4.5:1) —
 /// white on `strong`, and `text` on the page in light and dark.
-enum CustomThemePalette {
+///
+/// `nonisolated`: iOS resolves the dynamic colours below on background threads while drawing,
+/// and a provider written in main-actor code traps there (the build 168 crash, DECISIONS 342).
+nonisolated enum CustomThemePalette {
     struct RGB: Equatable {
         var red: Double
         var green: Double

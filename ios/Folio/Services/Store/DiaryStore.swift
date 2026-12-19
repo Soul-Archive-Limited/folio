@@ -22,6 +22,8 @@ final class DiaryStore {
     var photoBytesRevision = 0
     /// Called after every local write, so sync can schedule a push (Phase 10).
     @ObservationIgnored var onLocalChange: (() -> Void)?
+    /// The look as last sent or received, so only a change made here is sent.
+    @ObservationIgnored var syncedLook = LookSettings.current()
     /// Called after "Erase data on this iPhone", so sync pulls the account's copy again.
     @ObservationIgnored var onErase: (() -> Void)?
     /// True while sync applies remote changes, which aren't local edits.
@@ -575,6 +577,16 @@ final class DiaryStore {
         change(settings)
         settings.markChanged(at: now())
         commit()
+    }
+
+    /// Design, theme colour, season effect or celebrations changed on this device: sync them.
+    func lookChanged() {
+        // A look being written in from the account posts this too; it's recorded once applied.
+        guard !isApplyingRemote else { return }
+        let look = LookSettings.current()
+        guard look != syncedLook else { return }
+        syncedLook = look
+        updateSettings { _ in }
     }
 
     // MARK: - Erase

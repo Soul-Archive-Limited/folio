@@ -3,12 +3,12 @@ import SwiftUI
 /// The three looks Folio can wear (Batch P, SPEC §6.23). Only how the diary is shown changes:
 /// every design reads and writes the same on-device store, so pages, tasks, photos, moods,
 /// places and categories are the same in all three, and sync carries on underneath.
-/// Device-only (`@AppStorage`), never synced: trying a design on one iPhone changes nothing
-/// on the web or on another device.
+/// Kept in `@AppStorage` and synced with the account (`LookSettings`), so the web and other
+/// devices show the same design.
 enum AppDesign: String, CaseIterable, Identifiable, Sendable {
     case classic, daylight, atlas
 
-    static let key = "appDesign"
+    nonisolated static let key = "appDesign"
 
     var id: Self { self }
 

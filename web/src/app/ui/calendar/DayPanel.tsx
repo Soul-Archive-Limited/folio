@@ -1,16 +1,37 @@
-import { formatLong } from '../../lib/days.ts';
+import { formatLong, todayKey } from '../../lib/days.ts';
+import type { Design } from '../../lib/design.ts';
 import { pageTitle } from '../../lib/markdown.ts';
 import type { DayIndex } from '../../lib/markers.ts';
 import { useDiary } from '../context.tsx';
 import { EntryCard } from '../EntryCard.tsx';
 import { MoodGlyph } from '../Mood.tsx';
 import { TaskRow } from '../todo/TaskRow.tsx';
+import { DayTaskAdd } from './DayTaskAdd.tsx';
 
 /** The selected day's pages and tasks (SPEC §6.2). Tasks tick in place and stay. */
-export function DayPanel({ day, index, hidden }: { day: string; index?: DayIndex; hidden: boolean }) {
-  const { store, openTask } = useDiary();
+export function DayPanel({ day, index, hidden, design = 'classic' }: { day: string; index?: DayIndex; hidden: boolean; design?: Design }) {
+  const { store, openTask, openComposer } = useDiary();
   const entries = index?.entries ?? [];
   const tasks = index?.tasks ?? [];
+  if (design === 'daylight') {
+    // Daylight (SPEC §6.23): the day on a white sheet — Journal, then To-do with its own add field.
+    return (
+      <section className="day-panel dl-sheet" aria-label={formatLong(day)} style={hidden ? { visibility: 'hidden' } : undefined}>
+        <header><h2 className="title2">{formatLong(day)}</h2></header>
+        <div className="body" key={day}>
+          <OnThisDay day={day} />
+          <div className="dl-section-head"><h3 className="caption">Journal</h3>
+            {entries.length > 0 && <button className="text-btn" onClick={() => openComposer({ dayKey: day })}>+ Write</button>}</div>
+          {entries.length ? entries.map((e, i) => <EntryCard key={e.id} entry={e} style={{ animationDelay: `${i * 30}ms` }} />) : (
+            <button className="dl-write" onClick={() => openComposer({ dayKey: day })}>{day === todayKey() ? "Write today's page" : 'Write a page for this day'}</button>
+          )}
+          <div className="dl-section-head"><h3 className="caption">To-do</h3></div>
+          {tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => store.setTaskDone(t.id, !t.data.isCompleted)} />)}
+          <DayTaskAdd day={day} />
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="day-panel glass" aria-label={formatLong(day)} style={hidden ? { visibility: 'hidden' } : undefined}>
       <header>
@@ -40,7 +61,7 @@ export function DayPanel({ day, index, hidden }: { day: string; index?: DayIndex
 }
 
 /** Pages from this date in earlier years, newest first (Batch J). */
-function OnThisDay({ day }: { day: string }) {
+export function OnThisDay({ day }: { day: string }) {
   const { store, openEntry } = useDiary();
   const earlier = store.entries().filter((e) => e.data.dayKey.slice(5) === day.slice(5) && e.data.dayKey < day)
     .sort((a, b) => b.data.dayKey.localeCompare(a.data.dayKey));

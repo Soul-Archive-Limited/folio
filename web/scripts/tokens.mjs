@@ -19,6 +19,10 @@ function block(mode) {
   for (const [name, t] of Object.entries(tokens.categories)) {
     lines.push(`  --cat-${name}: ${t[mode].toLowerCase()};`);
   }
+  // Daylight and Atlas (Profile → Design), on the web as on the iPhone (DECISIONS 344).
+  for (const [name, t] of Object.entries(tokens.designs)) {
+    lines.push(`  --${kebab(name)}: ${t[mode].toLowerCase()};`);
+  }
   return lines.join('\n');
 }
 
@@ -49,4 +53,16 @@ ${block('dark')}
 }
 `;
 
-writeFileSync(new URL('../src/styles/tokens.css', import.meta.url), css);
+// Theme colours (Profile → Appearance, following the account): data-accent on <html>.
+function accent(theme, mode) {
+  const name = `theme${theme[0].toUpperCase()}${theme.slice(1)}`;
+  return [['accent', ''], ['accent-strong', 'Strong'], ['accent-text', 'Text']]
+    .map(([v, suffix]) => `--${v}: ${tokens.themes[name + suffix][mode].toLowerCase()};`).join(' ');
+}
+const themes = [...new Set(Object.keys(tokens.themes).map((k) => k.replace(/^theme|Strong$|Text$/g, '').toLowerCase()))];
+const accents = themes.map((t) => `:root[data-accent='${t}'] { ${accent(t, 'light')} }
+@media (prefers-color-scheme: dark) { :root[data-accent='${t}']:not([data-theme='light']) { ${accent(t, 'dark')} } }
+:root[data-theme='dark'][data-accent='${t}'] { ${accent(t, 'dark')} }
+`).join('');
+
+writeFileSync(new URL('../src/styles/tokens.css', import.meta.url), css + accents);

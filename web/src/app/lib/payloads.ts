@@ -74,6 +74,17 @@ export interface SettingsData {
   avatar?: string;
   /** Batch I: base64 of a 256 px JPEG (Swift `Data` encodes as base64). */
   avatarPhoto?: string;
+  /** How Folio looks, following the account (DECISIONS 343). A missing field leaves it as it is. */
+  look?: LookData;
+}
+
+export interface LookData {
+  design?: 'classic' | 'daylight' | 'atlas' | string;
+  themeColor?: 'ink' | 'rose' | 'coral' | 'amber' | 'sage' | 'teal' | 'ocean' | 'plum' | 'graphite' | 'custom' | string;
+  /** "E0407A" when themeColor is custom. */
+  themeCustomColor?: string;
+  seasonEffect?: string;
+  celebrations?: boolean;
 }
 
 export type SyncType = 'entry' | 'entryPhoto' | 'task' | 'category' | 'settings';

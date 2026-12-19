@@ -160,6 +160,9 @@ extension AccountModel {
         } else {
             store.eraseAll()
             LocalDiaryOrigin.accountID = nil
+            LookSettings.remove()
+            store.syncedLook = .current()
+            ThemeStore.shared.reload()
         }
     }
 }

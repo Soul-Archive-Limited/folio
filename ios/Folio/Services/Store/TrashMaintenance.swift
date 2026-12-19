@@ -15,9 +15,11 @@ enum TrashMaintenance {
 
     /// Asks for a background refresh — in about an hour when signed in (sync), a day otherwise
     /// (the purge); the system decides when.
-    static func scheduleRefresh(signedIn: Bool = false) {
+    static func scheduleRefresh(signedIn: Bool = false, changesWaiting: Bool = false) {
         let request = BGAppRefreshTaskRequest(identifier: refreshTaskID)
-        request.earliestBeginDate = .now.addingTimeInterval(signedIn ? 60 * 60 : 24 * 60 * 60)
+        // Changes that couldn't upload when the app closed (offline) are tried sooner.
+        let delay: TimeInterval = changesWaiting ? 15 * 60 : signedIn ? 60 * 60 : 24 * 60 * 60
+        request.earliestBeginDate = .now.addingTimeInterval(delay)
         do {
             try BGTaskScheduler.shared.submit(request)
         } catch {

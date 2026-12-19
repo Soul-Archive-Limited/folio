@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What "Day N" counts on Atlas's Tonight (Batch P, owner): the day of the year, or the days
-/// you've kept Folio, counted from your first page. Device-only, like the design itself.
+/// you've kept Folio, counted from your first page. Kept on this device.
 enum TonightDayCount: String, CaseIterable, Identifiable {
     case year, folio
 

@@ -68,6 +68,7 @@ const PATHS: Record<string, string> = {
   quote: 'M7 7H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v2a3 3 0 0 1-3 3M17 7h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2v2a3 3 0 0 1-3 3',
   devices: 'M3 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M3 6v8h9M7 18h5M17 10h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
 };
 
 export function Icon({ name, small, label }: { name: keyof typeof PATHS | string; small?: boolean; label?: string }) {

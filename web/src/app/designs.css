@@ -1,0 +1,191 @@
+/* Daylight and Atlas on the web (SPEC §6.23, DECISIONS 344): the iPhone designs in CSS, from
+   the same colour tokens. Classic is app.css as it was; everything here is scoped to a design. */
+
+/* MARK: Daylight — a lilac sky with drifting clouds, round days, the day on a white sheet */
+html:root[data-design='daylight'] { --bg: var(--daylight-base); --sky: var(--daylight-sky); }
+html:root[data-design='daylight'][data-accent] { --sky: color-mix(in srgb, var(--accent) 38%, var(--daylight-base)); }
+:root[data-design='daylight'] .aura {
+  opacity: 1; background: linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 75%, var(--daylight-base)) 25%, var(--daylight-base) 46%);
+}
+:root[data-design='daylight'] .aura i { width: 420px; height: 150px; background: var(--daylight-cloud); filter: blur(36px); opacity: 0.7; }
+:root[data-design='daylight'][data-theme='dark'] .aura i { opacity: 0.22; }
+@media (prefers-color-scheme: dark) { :root[data-design='daylight']:not([data-theme='light']) .aura i { opacity: 0.22; } }
+:root[data-design='daylight'] .aura i:nth-child(1) { left: 4%; top: 6%; }
+:root[data-design='daylight'] .aura i:nth-child(2) { right: 6%; top: 2%; }
+:root[data-design='daylight'] .aura i:nth-child(3) { left: 36%; top: 22%; bottom: auto; }
+
+.calendar.daylight { position: relative; }
+.calendar.daylight > :not(.dl-cover, .sr-only) { position: relative; z-index: 1; }
+.dl-cover { position: absolute; inset: 0 0 auto; height: 280px; z-index: 0; pointer-events: none; opacity: 0.4; mask-image: linear-gradient(#000, transparent); }
+.dl-cover img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.dl-cover::after { content: ''; position: absolute; inset: 0; background: var(--daylight-lilac); mix-blend-mode: color; }
+.calendar.daylight .grid-panel { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 4px; }
+.profile-round .avatar { width: 40px; height: 40px; }
+
+.cell.dl { padding: 0; justify-content: center; gap: 4px; background: none; animation: none; }
+.cell.dl::before, .cell.dl::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .cell.dl:hover { background: none; } .cell.dl:hover .disc { transform: scale(1.06); } }
+.cell.dl .disc {
+  position: relative; height: calc(100% - 9px); max-height: 52px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; transition: transform 0.25s var(--spring);
+  background: color-mix(in srgb, var(--daylight-sheet) 85%, transparent); box-shadow: inset 0 0 0 1px var(--daylight-ring);
+}
+/* Days ahead are lighter than days gone by, but solid enough for the number to read over the sky. */
+.cell.dl .disc.ahead { background: color-mix(in srgb, var(--daylight-sheet) 70%, transparent); }
+.cell.dl.photo .disc::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.28); }
+.cell.dl .n { position: relative; inset: auto; z-index: 2; padding: 0; background: none; font-size: 15px; font-weight: 500; color: var(--daylight-ink); }
+.cell.dl .disc.ahead .n { color: var(--ink-label); }
+.cell.dl.today .disc { box-shadow: inset 0 0 0 2px var(--accent); }
+.cell.dl.today .n { color: var(--accent-text); font-weight: 700; }
+.cell.dl.selected .disc { background: var(--accent-strong); box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--accent); animation: pop 0.4s var(--spring); }
+.cell.dl.selected .disc .n, .cell.dl.photo .disc .n { color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+.dl-dots { display: flex; gap: 3px; height: 5px; }
+.dl-dots i { width: 5px; height: 5px; border-radius: 50%; }
+.dl-dots .dot-page { background: var(--accent); }
+.dl-dots .dot-task { background: var(--daylight-task); }
+.dl-dots .dot-done { background: var(--daylight-task-done); }
+
+.dl-sheet { background: var(--daylight-sheet); border-radius: 28px; box-shadow: 0 18px 40px -24px var(--daylight-lilac); }
+.dl-section-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 8px 6px; }
+.dl-section-head h3 { margin: 0; color: var(--daylight-label); }
+.dl-write { width: 100%; min-height: 52px; border-radius: 16px; border: 1.5px dashed var(--daylight-ring); background: none; color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* The day's own add field (Daylight's sheet, Atlas's day) */
+.day-add { display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 4px 4px 4px 14px; border-radius: 16px; background: var(--daylight-field); }
+.day-add input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; outline: none; font: inherit; font-size: 16px; color: var(--ink); }
+.day-add-go { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--daylight-ink); color: var(--daylight-page); cursor: pointer; }
+.day-add-go:disabled { opacity: 0.35; cursor: default; }
+
+/* MARK: Atlas — always dark, the month as photographs */
+html:root[data-design='atlas'] { --bg: var(--atlas-base); --ink: var(--atlas-ink); --accent: var(--atlas-ring); --accent-text: var(--atlas-page); }
+:root[data-design='atlas'] .aura { opacity: 0.12; }
+:root[data-design='atlas'] .aura i { background: var(--atlas-glow); }
+:root[data-design='atlas'] .day-add { background: rgb(255 255 255 / 0.08); }
+:root[data-design='atlas'] .day-add-go { background: var(--atlas-ink); color: var(--atlas-base); }
+
+.atlas-page { max-width: 620px; margin: 0 auto; padding: 12px var(--side) calc(var(--tab-h) + 120px); display: grid; gap: 14px; }
+.atlas-hero { position: relative; height: 236px; border-radius: 30px; overflow: hidden; background: var(--atlas-tile); box-shadow: 0 14px 44px rgb(0 0 0 / 0.45); touch-action: pan-y; }
+.atlas-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent 60%); pointer-events: none; }
+.atlas-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fade 0.3s; }
+.atlas-controls { position: absolute; z-index: 2; inset: 10px 10px auto; display: flex; align-items: center; gap: 8px; }
+.atlas-pill, .atlas-round { border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.14); backdrop-filter: blur(16px); color: #fff; cursor: pointer; }
+.atlas-controls > :first-child { margin-right: auto; }
+.atlas-pill { min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; }
+.atlas-round { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+.atlas-round:disabled { opacity: 0.4; cursor: default; }
+.atlas-title { position: absolute; z-index: 2; inset: auto 16px 16px; color: #fff; }
+.atlas-month { margin: 0; font-size: clamp(34px, 9vw, 52px); font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+.atlas-title .callout { margin: 4px 0 0; opacity: 0.85; }
+.atlas-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; color: var(--ink-quiet); }
+.atlas-grid, .atlas-grid .grid-row { display: grid; gap: 6px; }
+.atlas-grid .grid-row { grid-template-columns: repeat(7, 1fr); }
+.atlas-grid .cell.out { aspect-ratio: 1; }
+.cell.at { aspect-ratio: 1; display: block; border-radius: 12px; background: var(--atlas-tile); animation: none; }
+.cell.at.written { background: var(--atlas-tile-written); }
+.cell.at.photo::before { background: linear-gradient(135deg, rgb(0 0 0 / 0.35), transparent 50%); }
+.cell.at::after { display: none; }
+.cell.at.today::after { display: block; content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--atlas-ring); }
+.cell.at .n { position: absolute; left: 12%; top: 8%; z-index: 2; padding: 0; background: none; font-size: clamp(11px, 3vw, 15px); font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+.cell.at.ahead:not(.today) { opacity: 0.45; }
+.at-dot { position: absolute; right: 5px; bottom: 5px; z-index: 2; width: 6px; height: 6px; border-radius: 50%; }
+.at-dot.dot-task { background: var(--atlas-task); }
+.at-dot.dot-page { background: var(--atlas-page); }
+.atlas-today { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px 10px 10px; border-radius: var(--r-card); text-align: left; color: var(--ink); cursor: pointer; }
+.atlas-today .grow { display: grid; gap: 2px; }
+.atlas-today-date { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-content: center; text-align: center; background: var(--ink); color: var(--atlas-base); font-weight: 700; font-size: 20px; line-height: 1; }
+.atlas-today-date small { font-size: 9px; letter-spacing: 1px; }
+
+.atlas-day { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--atlas-base); animation: atlasIn 0.32s var(--smooth); }
+@keyframes atlasIn { from { opacity: 0; transform: scale(0.96); } }
+.atlas-day-scroll { flex: 1; overflow-y: auto; width: 100%; max-width: 760px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) var(--side) 120px; }
+.atlas-day .back { margin-bottom: 18px; }
+.atlas-day > .atlas-day-scroll > .caption { margin: 0; }
+.atlas-date { margin: 4px 0 20px; font-size: clamp(40px, 10vw, 64px); font-weight: 800; letter-spacing: -2px; line-height: 1; color: transparent;
+  background: linear-gradient(var(--ink), color-mix(in srgb, var(--ink) 55%, transparent)); -webkit-background-clip: text; background-clip: text; }
+.atlas-cards { display: flex; gap: 12px; margin-bottom: 16px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+.atlas-card { position: relative; flex: none; width: 170px; height: 220px; padding: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  border-radius: 22px; border: 1px solid rgb(255 255 255 / 0.08); background: var(--atlas-tile-written); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.atlas-card.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.atlas-card.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent 55%); }
+.atlas-card b { position: relative; z-index: 1; font-size: 15px; }
+.atlas-card-text { flex: 1; overflow: hidden; font-family: var(--writing); font-size: 16px; line-height: 1.35; color: var(--ink-secondary); }
+.atlas-card.add { justify-content: center; background: none; border: 1.5px dashed rgb(255 255 255 / 0.22); }
+.atlas-label { margin: 18px 0 6px; padding: 0 8px; }
+.atlas-line { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(728px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 18px; border-radius: 999px; }
+.atlas-line input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; outline: none; font: inherit; font-size: 16px; color: var(--ink); }
+.atlas-line .atlas-round { background: var(--atlas-ink); color: var(--atlas-base); }
+
+/* Journal → Months (Atlas) */
+.months-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+.month-cover { position: relative; aspect-ratio: 4 / 3; overflow: hidden; padding: 0; border: 0; border-radius: 22px; background: var(--atlas-tile-written); color: #fff; text-align: left; cursor: pointer; }
+.month-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.month-cover .over { position: absolute; inset: auto 0 0; display: grid; gap: 2px; padding: 14px; background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent); }
+
+/* MARK: Tonight (Daylight and Atlas) */
+.tonight { position: relative; }
+.tonight-backdrop { position: absolute; inset: 0 0 auto; height: 520px; z-index: 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 30%, transparent); }
+.tonight-backdrop img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+:root[data-design='atlas'] .tonight-backdrop img { opacity: 1; filter: blur(24px) brightness(0.5); transform: scale(1.1); }
+.tonight-page { position: relative; z-index: 1; display: grid; gap: 20px; max-width: 760px; margin: 0 auto; }
+.tonight-head p { margin: 2px 0 0; }
+.tonight-title { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -1px; }
+.tonight-card { display: grid; gap: 14px; padding: 22px; border-radius: 34px; border: 1px solid rgb(255 255 255 / 0.6);
+  background: color-mix(in srgb, var(--daylight-sheet) 55%, transparent); backdrop-filter: blur(30px) saturate(1.4); box-shadow: 0 16px 40px -20px var(--daylight-lilac); }
+:root[data-design='daylight'][data-theme='dark'] .tonight-card { border-color: rgb(255 255 255 / 0.12); }
+@media (prefers-color-scheme: dark) { :root[data-design='daylight']:not([data-theme='light']) .tonight-card { border-color: rgb(255 255 255 / 0.12); } }
+:root[data-design='atlas'] .tonight-card { border-color: rgb(255 255 255 / 0.1); background: rgb(255 255 255 / 0.06); box-shadow: none; }
+:root[data-design='atlas'] .tonight-card.checkin { justify-items: center; text-align: center; }
+.tonight-card > p, .tonight-row h2 { margin: 0; }
+.tonight-ask { font-weight: 600; color: var(--ink-secondary); }
+:root[data-design='atlas'] .tonight-ask { font-size: 17px; color: var(--ink); }
+.tonight-word { margin-top: -8px !important; font-size: 56px; font-weight: 700; letter-spacing: -2px; line-height: 1.05; color: var(--daylight-ink); }
+.tonight-word.none { color: var(--ink-tertiary); }
+.tonight-moods { display: flex; gap: 6px; width: 100%; }
+.tonight-moods button { flex: 1; display: grid; justify-items: center; gap: 6px; padding: 8px 0; border: 0; border-radius: 16px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; }
+.tonight-moods button[aria-checked='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+.tonight-line { width: 100%; min-height: 52px; padding: 14px 16px; resize: vertical; border: 0; border-radius: 16px; font: inherit; font-size: 16px; color: var(--ink);
+  background: color-mix(in srgb, var(--daylight-sheet) 60%, transparent); }
+:root[data-design='atlas'] .tonight-line { background: rgb(255 255 255 / 0.08); }
+.tonight-keep { width: 100%; min-height: 52px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; background: var(--daylight-ink); color: var(--daylight-page); cursor: pointer; }
+:root[data-design='atlas'] .tonight-keep { background: var(--atlas-ink); color: var(--atlas-base); }
+.tonight-keep:disabled { opacity: 0.35; cursor: default; }
+.tonight-foot { text-align: center; font-size: 13px; }
+.tonight-kept { color: var(--done); }
+.tonight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tonight-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
+.tonight-day { position: relative; aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; border: 0; border-radius: 10px; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+.tonight-day.written { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
+.tonight-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.tonight-day img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tonight-day img + span { position: relative; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+
+/* MARK: Profile → Design, and "Add to <day>" */
+.design-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.design-option { display: grid; justify-items: center; gap: 10px; padding: 14px 10px; border-radius: 22px; color: var(--ink); font: inherit; cursor: pointer; }
+.design-option[aria-checked='true'] { box-shadow: 0 0 0 2.5px var(--accent); }
+.design-mini { width: 100%; max-width: 110px; aspect-ratio: 9 / 14; padding: 18% 10% 10%; border-radius: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-content: start; }
+.design-mini i { aspect-ratio: 1; }
+.design-classic .design-mini { background: var(--bg-elevated); }
+.design-classic .design-mini i { border-radius: 6px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.design-daylight .design-mini { background: linear-gradient(var(--daylight-sky), var(--daylight-base) 60%); }
+.design-daylight .design-mini i { border-radius: 50%; background: var(--daylight-sheet); box-shadow: inset 0 0 0 1px var(--daylight-ring); }
+.design-atlas .design-mini { background: var(--atlas-base); }
+.design-atlas .design-mini i { border-radius: 4px; background: var(--atlas-tile-written); }
+.design-atlas .design-mini i:nth-child(3n + 1) { background: var(--atlas-warm); }
+.design-detail { display: grid; gap: 6px; padding: 18px; }
+.design-detail p { margin: 0; }
+.design-detail ul { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 1.2em; }
+.menu-title { margin: 6px 12px 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-day, .atlas-cover { animation: fade 0.2s; }
+  .cell.dl .disc { transition: none; }
+}
+
+/* Classic's seasonal layer (SeasonLayer.tsx): the top third, faded out before the content. */
+.season-layer { position: fixed; inset: 0 0 auto; z-index: 0; width: 100%; height: 34vh; pointer-events: none; opacity: 0.7;
+  mask-image: linear-gradient(#000 55%, transparent); }
+:root[data-theme='dark'] .season-layer { opacity: 0.55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .season-layer { opacity: 0.55; } }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Gentle celebrations (Batch N Part 4). No streaks, no counters: a moment on the calendar day
 /// it's about, under a second, interruptible, a simple fade with Reduce Motion, and off with
-/// Profile → Appearance → Celebrations (device-only, default on).
+/// Profile → Appearance → Celebrations (default on), synced with the account.
 struct Celebration: Equatable, Sendable {
     enum Kind: Sendable {
         /// The first page kept for today (or a coming day): a soft Ink bloom around the day.
@@ -17,7 +17,7 @@ struct Celebration: Equatable, Sendable {
     let kind: Kind
     let day: DayKey
 
-    static let settingKey = "celebrations"
+    nonisolated static let settingKey = "celebrations"
 
     /// Whether this device shows celebrations (Appearance → Celebrations).
     static var isEnabled: Bool {
