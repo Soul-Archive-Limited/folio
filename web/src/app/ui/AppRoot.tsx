@@ -105,6 +105,7 @@ export function Gate({ children }: { children: React.ReactNode }) {
   return (
     <main className="gate">
       <div className="aura" aria-hidden="true"><i /><i /><i /></div>
+      <div className="wash" aria-hidden="true" />
       <a className="gate-home" href="/"><Mark />Folio</a>
       <section className="gate-card glass" style={{ position: 'relative' }}>
         <Mark className="mark" />

@@ -50,6 +50,13 @@ img { display: block; }
 .aura i:nth-child(1) { background: var(--aura1); left: -160px; top: -200px; animation: drift1 26s ease-in-out infinite alternate; }
 .aura i:nth-child(2) { background: var(--aura2); right: -200px; top: 20%; animation: drift2 30s ease-in-out infinite alternate; }
 .aura i:nth-child(3) { background: var(--aura3); left: 30%; bottom: -260px; animation: drift3 22s ease-in-out infinite alternate; }
+/* A soft wash of the theme colour over the background, strongest at the top, as the iPhone's
+   ThemeWash: only for a colour other than Ink (no data-accent), and not in Atlas, whose
+   accent is its own (owner, 19 Dec 2026). */
+.wash { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+:root[data-accent]:not([data-design='atlas']) .wash { display: block; background: linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); }
+:root[data-theme='dark'][data-accent]:not([data-design='atlas']) .wash { background: linear-gradient(color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)); }
+@media (prefers-color-scheme: dark) { :root[data-accent]:not([data-theme='light'], [data-design='atlas']) .wash { background: linear-gradient(color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)); } }
 @keyframes drift1 { to { transform: translate(120px, 90px); } }
 @keyframes drift2 { to { transform: translate(-140px, 60px); } }
 @keyframes drift3 { to { transform: translate(90px, -120px); } }

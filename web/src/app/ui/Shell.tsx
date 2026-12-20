@@ -174,6 +174,7 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
   return (
     <DiaryContext.Provider value={diary}>
       <div className="aura" aria-hidden="true"><i /><i /><i /></div>
+      <div className="wash" aria-hidden="true" />
       {season && design === 'classic' && <SeasonLayer season={season} />}
       <div className="app">
         <nav className="sidebar glass" aria-label="Folio">

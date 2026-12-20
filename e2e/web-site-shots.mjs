@@ -3,7 +3,7 @@
 // sample diary uploaded from the Simulator (SyncLiveUITests.testA1SignInNewAccount after
 // scripts/sim-sample-photos.sh), so the web shows the same real photos as the iPhone shots.
 //   node e2e/web-site-shots.mjs <profile-dir> [http://localhost:8788]
-// Needs cwebp. Leaves the account on Classic.
+// Needs cwebp. Leaves the account on Classic and Ink.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -41,6 +41,9 @@ await page.waitForTimeout(4000); // photos download and decrypt
 
 for (const scheme of ['light', 'dark']) {
   await page.emulateMedia({ colorScheme: scheme });
+  // Theme colour as the iPhone shots: Sage in light mode, Teal in dark.
+  await go('/app/profile/appearance');
+  await page.getByLabel('Theme colour').selectOption(scheme === 'light' ? 'sage' : 'teal');
   await design('Classic');
   await go('/app');
   await shot(`web-calendar-${scheme}`);
@@ -59,4 +62,7 @@ for (const scheme of ['light', 'dark']) {
   await shot(`web-atlas-${scheme}`);
 }
 await design('Classic');
+await go('/app/profile/appearance');
+await page.getByLabel('Theme colour').selectOption('ink');
+await settle();
 await context.close();

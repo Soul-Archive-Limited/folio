@@ -17,8 +17,8 @@ test.describe.serial('Celebrations', () => {
     test.skip(info.project.name !== 'desktop', 'keyboard shortcuts');
     const problems = watchConsole(page);
     await openDiary(page);
-    // A day with nothing on it yet (the seed wrote today's page).
-    await page.locator('.cell:not(.out)').nth(19).click();
+    // A day with nothing on it yet: the seed wrote today's page, so never today (on the 20th, nth(19) was today).
+    await page.locator('.cell:not(.out, .today)').nth(19).click();
     const day = (await page.locator('.cell.selected').first().getAttribute('data-day'))!;
     await writePage(page, 'First light');
     await expect(page.getByText(/^(Today's page is kept\.|Kept on .+\.|Saved for .+\.)$/)).toBeVisible();
@@ -32,8 +32,8 @@ test.describe.serial('Celebrations', () => {
   test("ticking a day's last task fills the ring with a sparkle", async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'keyboard shortcuts');
     await openDiary(page);
-    // A day with no tasks yet (the seed put two open ones on today).
-    await page.locator('.cell:not(.out)').nth(20).click();
+    // A day with no tasks yet: the seed put two open ones on today, so never today.
+    await page.locator('.cell:not(.out, .today)').nth(20).click();
     const day = (await page.locator('.cell.selected').first().getAttribute('data-day'))!;
     for (const title of ['Post the letter', 'Water the herbs']) {
       await page.keyboard.press('t');
@@ -69,7 +69,7 @@ test.describe.serial('Celebrations', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce', storageState: '.auth/state.json', baseURL: info.project.use.baseURL });
     const page = await context.newPage();
     await openDiary(page);
-    await page.locator('.cell:not(.out)').nth(4).click();
+    await page.locator('.cell:not(.out, .today)').nth(4).click();
     const day = await page.locator('.cell.selected').first().getAttribute('data-day');
     await writePage(page, 'Gentle');
     await expect(cell(page, day!)).toHaveClass(/celebrate-/);

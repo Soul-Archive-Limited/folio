@@ -7,7 +7,7 @@ dev="$1"; photos="${2:-}"; out=web/public/img/app; tmp=$(mktemp -d)
 # The sample diary is dated from today, so the shots are too.
 day() { date -v"$1"d +%F; }
 today=$(date +%F)
-base=(-hasOnboarded YES -FolioSkipGreeting YES -FolioNoTour YES -com.apple.TipKit.HideAllTips 1 -FolioNow "${today}T09:30" -displayName Sam -AppleLocale en_GB -AppleLanguages "(en-GB)")
+base0=(-hasOnboarded YES -FolioSkipGreeting YES -FolioNoTour YES -com.apple.TipKit.HideAllTips 1 -FolioNow "${today}T09:30" -displayName Sam -AppleLocale en_GB -AppleLanguages "(en-GB)")
 shot() { # name wait args...
   local name=$1 wait=$2; shift 2
   [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" ${name%-light} "* && " $ONLY " != *" ${name%-dark} "* ]] && return
@@ -24,6 +24,9 @@ reseed
 xcrun simctl status_bar "$dev" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 for mode in light dark; do
   xcrun simctl ui "$dev" appearance "$mode"
+  # Theme colour (owner, 19 Dec 2026): a quiet Sage in light mode, a deep Teal in dark — not Ink's violet.
+  theme=$([ "$mode" = light ] && echo sage || echo teal)
+  base=("${base0[@]}" -themeColor "$theme")
   shot calendar-$mode 4 "${base[@]}" -FolioSelectDay "$(day -2)"
   shot calendar-today-$mode 4 "${base[@]}"
   shot collapsed-$mode 4 "${base[@]}" -FolioSelectDay "$(day -2)" -FolioCollapsed YES
@@ -51,7 +54,7 @@ for mode in light dark; do
   # The demos leave a draft behind ("Continue your draft"), so they come after the design shots.
   shot dictation-$mode 6 "${base[@]}" -FolioDesign classic -FolioOpen composer -FolioDemo dictation -FolioOpenTool mic
   shot intelligence-$mode 6 "${base[@]}" -FolioDesign classic -FolioSelectDay "$(day -10)" -FolioOpen composerLarge -FolioDemo intelligence -FolioOpenTool titles
-  shot greeting-$mode 3 -hasOnboarded YES -com.apple.TipKit.HideAllTips 1 -FolioNow "${today}T09:30" -displayName Sam -FolioScreen greeting -FolioGreetingHold YES
+  shot greeting-$mode 3 -hasOnboarded YES -com.apple.TipKit.HideAllTips 1 -themeColor "$theme" -FolioNow "${today}T09:30" -displayName Sam -FolioScreen greeting -FolioGreetingHold YES
   reseed
   shot scan-$mode 6 "${base[@]}" -FolioOpen scan -FolioScanSample "$PWD/ios/FolioTests/Resources/sample-diary-page.jpg"
 done
