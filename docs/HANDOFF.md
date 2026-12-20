@@ -2,7 +2,14 @@
 
 The next session starts here. Read this, then `CLAUDE.md`, `docs/SPEC.md`, `docs/PHASES.md` and the last entries of `docs/DECISIONS.md`. Updated at the end of every batch.
 
-_Last updated: 2026-12-17, Batch P owner review of build 165 (new tab bar, theme colour, fixes); App Store submission still to do._
+_Last updated: 2026-12-19, after build 168: crash fix, look follows the account, sign-out like new, web designs; App Store submission still to do._
+
+## After 168 (18–19 Dec) — in 1.0.0 (173)
+- **Crash fix (DECISIONS 342):** picking a colour on the colour wheel crashed (a theme colour worked out off the main thread); fixed, plus `CrashLoopGuard` (two crashed launches in a row clear the look settings) and a tap-everything UI sweep.
+- **Look follows the account (343):** design, theme colour, season effect and celebrations sync. Sign-out uploads first, then leaves the iPhone like a new Folio; sign-in brings everything back. Uploads finish after the app closes. Public sign-up (`INVITES_REQUIRED` "false").
+- **Web designs (344):** Daylight, Atlas, Tonight, Profile → Design, theme colour, season effect. Live at folio.devilsense.com.
+- **Checked (345):** sign-out → sign-in on a Simulator against the local server. Dependencies: Vite, wrangler 4.176.0, vitest-plugin 1.13.0 (audit clean at high).
+- **TestFlight 1.0.0 (173)** uploaded 19 Dec from this Mac (`scripts/testflight.sh`, commit e03199e; no Xcode Cloud hours used). Not yet added to Owner / Friends: the owner adds it in App Store Connect with a What to Test note.
 
 ## Owner review of 165 (17 Dec) — in 1.0.0 (168)
 - **Tab bar (DECISIONS 337):** every design has one bar of four tabs plus a "+" circle beside it. iPhone draws it (`Features/Shell/FolioTabBar.swift`): only the chosen tab shows its name; "+" is filled with the theme colour. The system bar is kept invisible underneath (`SystemTabBarConcealer`) so safe areas stay; iPad keeps the sidebar. UI tests find tabs by id (`tab.calendar`, `tab.todo`, …, `tab.add`).
