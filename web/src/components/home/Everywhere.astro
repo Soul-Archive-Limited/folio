@@ -2,12 +2,17 @@
 import Shot from '../Shot.astro';
 import { site, storeCta } from '../../config/site';
 const store = storeCta();
+const looks = [
+  { name: 'calendar', label: 'Classic', alt: 'Folio in a browser in Classic: the month with photo days and the selected day beside it.' },
+  { name: 'daylight', label: 'Daylight', alt: 'Folio in a browser in Daylight: round days over a photo sky and the day’s Journal and To-do beside it.' },
+  { name: 'atlas', label: 'Atlas', alt: 'Folio in a browser in Atlas: a dark month cover photo and the days as a contact sheet.' },
+];
 ---
 <section class="everywhere wrap" aria-labelledby="ev-title">
   <header class="section-head">
     <p class="caption">iPhone and the web</p>
     <h2 id="ev-title">On your iPhone. <em>In your browser.</em></h2>
-    <p>Write on the train, read it back on your laptop. Open Folio on the web, scan a code with your iPhone, and your diary unlocks — the key goes from phone to browser, encrypted end to end.</p>
+    <p>Write on the train, read it back on your laptop. Open Folio on the web, scan a code with your iPhone, and your diary unlocks — the key goes from phone to browser, encrypted end to end. It opens in your design and colour, and changes show on both within seconds.</p>
   </header>
   <div class="devices" data-reveal>
     <figure class="browser">
@@ -15,11 +20,22 @@ const store = storeCta();
       <picture>
         <source srcset="/img/app/web-entry-dark.webp" media="(prefers-color-scheme: dark)" />
         <img src="/img/app/web-entry-light.webp" width="1200" height="750" loading="lazy" decoding="async"
-          alt="Folio in a browser: the November calendar on the left and an open entry, “Morning swim”, on the right." />
+          alt="Folio in a browser: the calendar and the open page “Train to Edinburgh” with its photos." />
       </picture>
     </figure>
-    <div class="device-phone"><Shot name="entry" width={200} alt="The same diary on iPhone: the entry “Train to Edinburgh” with its photo." /></div>
+    <div class="device-phone"><Shot name="entry" width={200} alt="The same diary on iPhone: the page “Market day” with its photo." /></div>
   </div>
+  <ul class="looks" aria-label="The web app in each design">
+    {looks.map((l) => (
+      <li data-reveal>
+        <picture>
+          <source srcset={`/img/app/web-${l.name}-dark.webp`} media="(prefers-color-scheme: dark)" />
+          <img src={`/img/app/web-${l.name}-light.webp`} width="1200" height="750" loading="lazy" decoding="async" alt={l.alt} />
+        </picture>
+        <span>{l.label}</span>
+      </li>
+    ))}
+  </ul>
   <div class="ev-actions">
     {site.webAppLive && <a class="btn btn-primary" href="/app">Open the web app <span class="arrow" aria-hidden="true">→</span></a>}
     {store && <a class="btn btn-glass" href={store.href} rel="noopener">{store.label}</a>}
@@ -35,11 +51,15 @@ const store = storeCta();
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); }
   .bar span { margin: 0 auto; padding: 3px 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 5%, transparent); font-family: var(--mono); }
   .device-phone { position: absolute; right: 0; bottom: -40px; }
-  .ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 72px; }
+  .looks { list-style: none; margin: 88px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+  .looks img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--hairline), 0 24px 40px -28px rgb(23 22 60 / 0.45); }
+  .looks span { display: block; margin-top: 10px; font: 400 20px/1.2 var(--serif); }
+  .ev-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 48px; }
   .ev-actions p { margin: 0; color: var(--text-2); font-size: 15px; }
   @media (max-width: 700px) {
     .devices { padding-right: 0; padding-bottom: 120px; }
     .device-phone { right: 4%; bottom: 0; }
     .device-phone :global(.phone) { --phone-w: 130px !important; }
+    .looks { grid-template-columns: 1fr; margin-top: 48px; }
   }
 </style>

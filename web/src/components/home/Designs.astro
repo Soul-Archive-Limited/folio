@@ -1,0 +1,48 @@
+---
+/**
+ * "One diary, three ways to see it" (19 Dec 2026): Classic, Daylight and Atlas side by side, as
+ * real screenshots of the current build with the sample diary. The names and lines are the app's
+ * own (`DESIGNS`), so the site and Profile → Design say the same thing.
+ */
+import Shot from '../Shot.astro';
+import { DESIGNS } from '../../app/lib/design.ts';
+
+const shots = {
+  classic: { name: 'calendar', alt: 'Classic on iPhone: the month with photo days, and the selected day’s pages and to-dos below.' },
+  daylight: { name: 'daylight', alt: 'Daylight on iPhone: round days over a soft sky photo, with the day’s Journal and To-do underneath.' },
+  atlas: { name: 'atlas', alt: 'Atlas on iPhone: the month’s best photo as a dark cover, and the days as a contact sheet of photos.' },
+} as const;
+---
+<section class="designs" aria-labelledby="designs-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="caption">Three designs</p>
+      <h2 id="designs-title">One diary, <em>three ways to see it.</em></h2>
+      <p>Switch any time in Profile → Design; nothing in your diary changes. Your design, theme colour and season follow your account, so the web app and your other devices open the way you left them.</p>
+    </header>
+    <ul class="trio">
+      {DESIGNS.map((d, i) => (
+        <li data-reveal style={`--d:${i * 80}ms`}>
+          <Shot name={shots[d.id].name} alt={shots[d.id].alt} width={264} />
+          <h3>{d.name}</h3>
+          <p>{d.tagline}</p>
+          <p class="who">{d.forWho}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .designs { padding-top: clamp(96px, 12vw, 160px); }
+  .trio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+  .trio li { display: grid; justify-items: center; text-align: center; }
+  .trio :global(.phone) { margin-bottom: 22px; box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 40px 60px -36px rgb(23 22 60 / 0.5); }
+  .trio h3 { font: 400 28px/1.1 var(--serif); margin: 0 0 6px; }
+  .trio p { margin: 0; max-width: 32ch; color: var(--text-2); font-size: 16px; }
+  .trio .who { margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--text); }
+  @media (max-width: 900px) {
+    .trio { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 264px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 20px; }
+    .trio li { scroll-snap-align: center; }
+  }
+</style>

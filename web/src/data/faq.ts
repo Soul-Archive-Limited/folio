@@ -50,9 +50,17 @@ export const faq = {
     q: 'Can I bring in my old paper diary?',
     a: 'Yes. Long-press + and choose Scan a paper page. Folio reads the page on your iPhone, suggests the date written on it, and keeps the scan as a photo with the text you can correct. You can also share photos, text and links into Folio from other apps.',
   },
+  designs: {
+    q: 'Can I change how Folio looks?',
+    a: 'Yes. Profile → Design has three designs for the same diary: Classic, Daylight (calendar first, with Tonight to close the day) and Atlas (memories first, always dark). Profile → Appearance has a theme colour — nine ready-made or any from the wheel — light or dark, the writing font and the season effect. With an account, your look follows you to the web and your other devices.',
+  },
+  signOut: {
+    q: 'What happens when I sign out?',
+    a: 'Folio uploads anything not yet synced first, then leaves the iPhone like new: no pages, photos or settings stay on it. Sign back in and everything comes back from your encrypted copy.',
+  },
   invite: {
     q: 'How do I get an account?',
-    a: 'Folio works fully without one. Accounts (for sync and the web app) are invite-only for now: ask the person who told you about Folio for an invite code. People who already have an account don’t need one.',
+    a: 'Folio works fully without one. When you want sync and the web app, make one with Apple, Google or an email code — in Profile on your iPhone, or Get started on the web. It’s free, for people aged 18 and over, and no invite is needed.',
   },
   install: {
     q: 'Can I install the web app on my phone?',

@@ -40,12 +40,17 @@ Mobile: a full-screen glass sheet with the same links, large, plus the two butto
 - Visual: a 3D lock closes over a page as you scroll; ciphertext streams out the other side.
 - Link: *How encryption works, in plain English →*
 
+### Three designs — "One diary, *three ways to see it.*" (19 Dec 2026)
+- Classic, Daylight and Atlas side by side, each a real screenshot with its tagline and who it's for (the app's own `DESIGNS` in `web/src/app/lib/design.ts`).
+- Body: Switch any time in Profile → Design; nothing in your diary changes. Your design, theme colour and season follow your account, so the web app and your other devices open the way you left them.
+
 ### Make it yours — "Quiet, *but personal.*" (Batch L)
-- The 24 Folio avatars. A picture (24 avatars or a photo) · Your look (light, dark or match; New York or SF Pro) · The season (spring blossom · summer motes · monsoon rain · autumn leaves · winter snow, by where you live, or off) · Colours (twelve swatches).
+- The 24 Folio avatars. A picture (24 avatars or a photo) · Your design (Classic, Daylight or Atlas; light, dark or match; New York or SF Pro) · Your colour (Ink, eight more or the wheel, with swatches) · The season (spring blossom · summer motes · monsoon rain · autumn leaves · winter snow, by where you live, or off) · Colours (twelve swatches) · Everywhere (the look follows your account).
 
 ### iPhone and the web
 - Heading: **On your iPhone. In your browser.**
-- Body: Write on the train, read it back on your laptop. Open folio.devilsense.com/app, scan a code with your iPhone, and your diary unlocks — the key goes phone to browser, never through us.
+- Body: Write on the train, read it back on your laptop. Open folio.devilsense.com/app, scan a code with your iPhone, and your diary unlocks — the key goes phone to browser, never through us. It opens in your design and colour.
+- Below the browser: the web app in Classic, Daylight and Atlas.
 - Note: Dictation and ✦ stay on iPhone, where they run privately.
 - Buttons: **Open the web app** · store button when set.
 
@@ -69,6 +74,7 @@ Company line (unchanged): Soul Archive Ltd · Registered in England and Wales ·
 - H1: **Everything Folio does.** Lede: Short list, on purpose. Every screen below is the real app.
 - Groups (by use case), each feature with a real screenshot:
   - **Keep your days** — Calendar (photo tiles, dots, rings) · Day panel · Week strip (collapse the month) · Jump to any year.
+  - **Three designs** (19 Dec 2026, after Keep your days) — Daylight · Atlas · Tonight · Every screen in every design · Switch any time (Profile → Design) · Your colour (theme colour, follows your account).
   - **Write** — Half-sheet composer · Any day back to 1900 · Up to 10 photos per page · Categories · Dictation (on device) · ✦ titles, grammar, find tasks (on device, iPhone 15 Pro and later with Apple Intelligence).
   - **Get things done** — To-do with dates and categories · Ticked tasks stay on their day · Undo.
   - **Read it back** — Journal timeline · Photo wall · Entry detail.

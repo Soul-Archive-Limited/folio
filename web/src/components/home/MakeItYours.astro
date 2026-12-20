@@ -1,7 +1,13 @@
 ---
-/** "Make it yours" (Batch L): the app's avatars, looks, seasons and category colours — real assets. */
+/** "Make it yours" (Batch L): the app's avatars, designs, theme colours, seasons and category colours — real assets.
+ *  Your look follows your account to the web and your other devices (DECISIONS 343). */
+import tokens from '../../../../shared/design-tokens.json';
+// Ink, then the eight ready-made theme colours (their light-mode accents).
+const THEMES = [tokens.colors.accent.light, ...Object.entries(tokens.themes as Record<string, { light: string }>)
+  .filter(([key]) => !/(Strong|Text)$/.test(key)).map(([, colour]) => colour.light)];
 const avatars = Array.from({ length: 24 }, (_, i) => String(i + 1).padStart(2, '0'));
 const colours = ['indigo', 'ocean', 'teal', 'sage', 'violet', 'plum', 'rose', 'coral', 'ember', 'sand', 'olive', 'graphite'];
+const themes = THEMES;
 const seasons = [['Spring', 'blossom'], ['Summer', 'warm motes'], ['Monsoon', 'rain'], ['Autumn', 'leaves'], ['Winter', 'snow']];
 ---
 <section class="yours wrap" aria-labelledby="yours-title">
@@ -16,8 +22,10 @@ const seasons = [['Spring', 'blossom'], ['Summer', 'warm motes'], ['Monsoon', 'r
       </header>
       <dl class="choices">
         <div><dt>A picture</dt><dd>One of 24 Folio avatars — little page spirits, drawn for Folio — or a photo of you.</dd></div>
-        <div><dt>Your look</dt><dd>Light, dark or match your iPhone. New York or SF Pro for your words.</dd></div>
+        <div><dt>Your design</dt><dd>Classic, Daylight or Atlas. Light, dark or match your iPhone. New York or SF Pro for your words.</dd></div>
+        <div><dt>Your colour</dt><dd><span class="swatches" aria-hidden="true">{themes.map((c) => <i style={`--c:${c}`}></i>)}</span>Folio’s Ink, eight more, or any colour from the wheel — for buttons, highlights and a soft wash behind everything.</dd></div>
         <div><dt>The season</dt><dd>{seasons.map(([s, what], i) => <>{i > 0 && ' · '}<span>{s}</span> <span class="ink3">{what}</span></>)} — drifting at the top, by where you live. Or off.</dd></div>
+        <div><dt>Everywhere</dt><dd>Your design, colour and season follow your account: the web app and your other devices open the way you left them.</dd></div>
         <div><dt>Colours</dt><dd><span class="swatches" aria-hidden="true">{colours.map((c) => <i style={`--c:var(--cat-${c})`}></i>)}</span>Twelve for your categories, tuned for light and dark.</dd></div>
       </dl>
     </div>

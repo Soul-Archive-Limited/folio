@@ -6,9 +6,17 @@ import { account } from '../config/site';
 
 const groups = [
   { id: 'keep', title: 'Keep your days', items: [
-    { shot: 'calendar', title: 'The calendar is the diary', text: 'Days you wrote on show the latest photo, or up to three category dots. Open tasks ring a day; a green tick means they’re all done. Today is in ink blue. Keep a day’s first page and it glows softly; finish its tasks and the ring fills.', alt: 'Folio’s October calendar with photo tiles, dots and rings, and Sunday 25 October’s page below.' },
-    { shot: 'collapsed', title: 'Day panel and week strip', text: 'Tap a day and its pages and tasks slide up underneath. Scroll the panel and the month folds into a week you can swipe.', alt: 'The calendar folded to one week, with Sunday 25 October’s page and two ticked tasks below.' },
+    { shot: 'calendar', title: 'The calendar is the diary', text: 'Days you wrote on show the latest photo, or up to three category dots. Open tasks ring a day; a green tick means they’re all done. Today is in ink blue. Keep a day’s first page and it glows softly; finish its tasks and the ring fills.', alt: 'Folio’s December calendar with photo tiles, dots and rings, and Thursday 17 December’s page “Train to Edinburgh” below.' },
+    { shot: 'collapsed', title: 'Day panel and week strip', text: 'Tap a day and its pages and tasks slide up underneath. Scroll the panel and the month folds into a week you can swipe.', alt: 'The calendar folded to one week, with Thursday 17 December’s page and its tasks below.' },
     { shot: 'jump', title: 'Jump to any year', text: 'Tap the month’s name to pick any year from 1900 and any month in it. “Go to today” brings you back.', alt: 'The Jump sheet with 2026 selected and a grid of months.' },
+  ] },
+  { id: 'look', title: 'Three designs', items: [
+    { shot: 'daylight', title: 'Daylight', text: 'Calendar first: round days under a soft sky made from your photos, and the day laid out underneath — Journal and To-do, with a field to add a to-do right there. For planning, work and busy weeks.', alt: 'Daylight on iPhone: round days over a photo sky, a page dot and to-do dots under the days, and the selected day’s Journal and To-do below.' },
+    { shot: 'atlas', title: 'Atlas', text: 'Memories first, always dark: the month’s best photo as its cover and the days as a contact sheet. A day opens full screen, and Journal reads by months. For memories, travel and photos.', alt: 'Atlas on iPhone: a dark month cover with a photo, and the days below as small photographs.' },
+    { shot: 'tonight', title: 'Tonight', text: 'In Daylight and Atlas a fourth tab closes the day in a few seconds: how it was, one optional line, keep it as a page, and move what’s still open to tomorrow. No streaks, no scores.', alt: 'Tonight on iPhone: “How was today?” with five moods, a line to write, and today’s open to-dos.' },
+    { shot: 'daylight-journal', title: 'Every screen, in every design', text: 'Journal, To-do, search and Profile are all there in each design. They read the same diary, so a page written in one is in the others at once.', alt: 'Daylight’s Journal on iPhone: an On this day photo card and the month’s pages with photos.' },
+    { shot: 'design', title: 'Switch any time', text: 'Profile → Design shows all three side by side with your own photos. Pick one and it applies at once — on the web and your other devices too.', alt: 'Profile → Design on iPhone: Classic, Daylight and Atlas as three small iPhones, with what each is for.' },
+    { shot: 'appearance', title: 'Your colour', text: 'Folio’s Ink, eight more, or any colour from the wheel. Buttons, highlights and a soft wash behind everything take it, in every design. It follows your account.', alt: 'Profile → Appearance on iPhone: Theme colour swatches and the colour wheel, with Season effect and Celebrations below.' },
   ] },
   { id: 'write', title: 'Write', items: [
     { shot: 'composer', title: 'A half sheet that keeps the calendar', text: 'Writing opens in the bottom half, so the month stays in view. Pick any date back to 1900, add up to 10 photos, a category and a time. Drafts save themselves.', alt: 'The composer open over the calendar with a title, three photos and category chips.' },
@@ -17,7 +25,7 @@ const groups = [
   ] },
   { id: 'find', title: 'Find and remember', items: [
     { shot: 'search', title: 'Search everything, on your iPhone', text: 'Pull down and type. Titles, words, categories, tasks and subtasks, with filters for category, photos, dates and done or open. Matches are highlighted; nothing is indexed on a server.', alt: 'Search for “river” finding the page “Long walk”, with the match highlighted.' },
-    { shot: 'onthisday', title: 'On this day', text: 'What you wrote on today’s date in earlier years waits at the top of the day. A gentle morning note, if you want one, names only the year.', alt: 'The calendar on 27 October with an On this day card listing 2025 and 2024.' },
+    { shot: 'onthisday', title: 'On this day', text: 'What you wrote on today’s date in earlier years waits at the top of the day. A gentle morning note, if you want one, names only the year.', alt: 'The calendar on 19 December with an On this day card listing 2025 and 2024.' },
     { shot: 'places', title: 'Places, only when you add them', text: 'Give a page a place — search Apple Maps, use where you are once, or type a name. A photo that knows where it was taken offers its place; nothing is kept unless you say Add. Journal → Places shows them all on a map.', alt: 'The Journal’s Places map with pins in London, Bath and Lisbon, and the places listed below.' },
     { shot: 'year', title: 'Year in Pixels', text: 'Give a page a mood if you like — five steps, our own quiet marks, never faces — and see your year as a grid of colour. By mood or by category. No streaks, ever.', alt: 'Year in Pixels for 2026: a grid of coloured squares, one per day, by mood.' },
   ] },
@@ -25,16 +33,16 @@ const groups = [
     { shot: 'scan', title: 'Scan paper diaries', text: 'Photograph a page; Folio reads it on your iPhone, finds the date written on it, and keeps the scan with text you can correct. Share photos, text and links in from any app, too.', alt: 'Bring in a page: a scanned diary page, the date found on it (12 March 2019) and its text.' },
   ] },
   { id: 'around', title: 'Around your iPhone', items: [
-    { shot: 'widgets', title: 'Widgets you can tick', text: 'Today with your next tasks, a Month of photo tiles, Quick add, Lock Screen counts, Control Center buttons and Siri. Details stay off the Lock Screen unless you choose.', alt: 'The Home Screen with Folio’s Month widget and Today widget, one task ticked.' },
+    { shot: 'widgets', title: 'Widgets you can tick', text: 'Today with your next tasks, a Month of photo tiles, Quick add, Lock Screen counts, Control Center buttons and Siri. Details stay off the Lock Screen unless you choose.', alt: 'The Home Screen with Folio’s Month widget showing December’s photo days, and the Today widget with Saturday 19’s tasks.' },
     { shot: 'lock', title: 'Lock Folio', text: 'Face ID or your passcode, immediately or after a few minutes away. Until you unlock, nothing of your diary shows — not even a sheet you left open.', alt: 'Folio locked: the Folio mark, “Still up, Sam?” and Face ID.' },
   ] },
   { id: 'do', title: 'Get things done', items: [
     { shot: 'todo', title: 'To-do on the same calendar', text: 'Tasks with dates and categories, overdue first. Tick one and it stays on its day, done — with Undo for a few seconds, and Completed below.', alt: 'The To-do list with dated tasks, category colours and a quick-add bar.' },
   ] },
   { id: 'read', title: 'Read it back', items: [
-    { shot: 'journal', title: 'Journal timeline', text: 'Your pages by month, newest first, with covers from your photos. Filter by category, or write for a past day from here.', alt: 'The Journal timeline: October 2026 with a cover photo for “Morning swim”.' },
+    { shot: 'journal', title: 'Journal timeline', text: 'Your pages by month, newest first, with covers from your photos. Filter by category, or write for a past day from here.', alt: 'The Journal timeline: December 2026 with a lake photo as the cover for “Morning swim”.' },
     { shot: 'photos', title: 'A wall of every photo', text: 'Switch to Photos and see every picture you’ve kept, in one calm grid.', alt: 'The Journal’s photo wall: a three-column grid of landscape photos.' },
-    { shot: 'entry', title: 'Entry detail', text: 'Photos in a carousel, your words in the writing font, and “Same day in other years” when there are any.', alt: 'An entry, “Market day”, with its photo, its date (Tuesday 27 October 2026), category and mood.' },
+    { shot: 'entry', title: 'Entry detail', text: 'Photos in a carousel, your words in the writing font, and “Same day in other years” when there are any.', alt: 'An entry, “Market day”, with its photo of tomatoes, its date (Wednesday 9 December 2026), category and mood.' },
   ] },
   { id: 'control', title: 'Stay in control', items: [
     { shot: 'profile', title: 'Your archive and your data', text: 'Entries, photos, days written on and tasks done at a glance. Export everything as JSON plus your photos, or as a typeset PDF book of any dates to share or print; deleted things wait 30 days in Recently Deleted.', alt: 'Profile: Sam, writing since February 2024, with 40 pages, 40 days written on, 25 photos and 9 tasks done, and rows for Account & Sync, Categories, Appearance and more.' },
@@ -42,7 +50,7 @@ const groups = [
   ] },
 ];
 ---
-<Base title="Features" og="features" description="Everything Folio does: a calendar diary with photo tiles, any-day writing, on-device search and dictation, widgets, Face ID lock, scanning paper diaries, PDF export and end-to-end encrypted sync.">
+<Base title="Features" og="features" description="Everything Folio does: a calendar diary in three designs with photo tiles, any-day writing, on-device search and dictation, widgets, Face ID lock, scanning paper diaries, PDF export and end-to-end encrypted sync.">
   <PageHead eyebrow="Features" lede="A short list, on purpose. Every screen on this page is the real iPhone app, with sample data.">
     Everything <em>Folio does.</em>
   </PageHead>
@@ -70,13 +78,13 @@ const groups = [
     <ul class="places">
       <li><b>iPhone</b><span>iOS 26 or later. Works offline and without an account.</span></li>
       <li><b>iPad</b><span>The calendar and the day side by side, a sidebar for the tabs, keyboard shortcuts and the pointer.</span></li>
-      <li><b>Web</b><span>Any modern browser at folio.devilsense.com/app, unlocked from your iPhone.</span></li>
+      <li><b>Web</b><span>Any modern browser at folio.devilsense.com/app, unlocked from your iPhone, in the same design and colour.</span></li>
     </ul>
     <figure class="ipad">
       <picture>
         <source srcset="/img/app/ipad-calendar-dark.webp" media="(prefers-color-scheme: dark)" />
         <img src="/img/app/ipad-calendar-light.webp" width="1200" height="900" loading="lazy" decoding="async"
-          alt="Folio on a 13-inch iPad in landscape: the tab sidebar, October 2026's calendar with photo tiles and marks, and Sunday 25 October's page beside it." />
+          alt="Folio on a 13-inch iPad in landscape: the tab sidebar, December 2026's calendar with photo tiles and marks, and Thursday 17 December's page “Train to Edinburgh” beside it." />
       </picture>
     </figure>
     <div class="ctas"><a class="btn btn-primary" href={account.getStarted}>Get started <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-quiet" href="/how-it-works">How it works</a></div>
