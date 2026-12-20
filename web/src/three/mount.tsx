@@ -55,7 +55,7 @@ export function mountScene(el: HTMLElement, kind: Kind, input: SceneInput, onRea
       >
         <ambientLight intensity={0.35} />
         <directionalLight position={[3, 4, 5]} intensity={1.4} />
-        <directionalLight position={[-4, 1, -3]} intensity={0.6} color={dark ? '#7a8cff' : '#ffd2b8'} />
+        <directionalLight position={[-4, 1, -3]} intensity={0.6} color={dark ? '#7fd6d0' : '#ffd2b8'} />
         <Suspense fallback={null}>
           {kind === 'phone'
             ? <Phone dark={dark} input={input} screen={`/img/app/calendar-today-${dark ? 'dark' : 'light'}.webp`} />

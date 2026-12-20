@@ -1,5 +1,19 @@
 @import './tokens.css';
 
+/* The website's own palette (owner, 19 Dec 2026): a quiet Sage in light mode and a deep Teal
+   in dark, instead of Ink's violet — the same theme colours the site's app screenshots use.
+   Only the marketing pages load this file; the web app keeps the tokens as they are. */
+:root {
+  --accent: #3f8f5b; --accent-strong: #2f7a4a; --accent-text: #2b6e43;
+  --aura1: #bcd7c4; --aura2: #cfe2df; --aura3: #f2dcc0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: #5cd0cf; --accent-strong: #0b7476; --accent-text: #6fdada;
+    --aura1: #0f6f70; --aura2: #2c5e4f; --aura3: #1e6a86;
+  }
+}
+
 @font-face {
   font-family: 'Instrument Serif';
   font-style: normal;

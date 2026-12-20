@@ -70,7 +70,8 @@ export function Lock({ dark, input }: { dark: boolean; input: SceneInput }) {
     }
   });
 
-  const body = dark ? '#4551d3' : '#3441d5';
+  // Teal, as the site's dark palette (19 Dec 2026), not Ink's indigo.
+  const body = dark ? '#0e6f70' : '#0b6f71';
   return (
     <>
       <group ref={group}>
@@ -82,7 +83,7 @@ export function Lock({ dark, input }: { dark: boolean; input: SceneInput }) {
         </mesh>
         {parts.keyhole.map((geometry, i) => (
           <mesh key={i} geometry={geometry} position={[0, 0, 0.2806]}>
-            <meshBasicMaterial color="#0d0f2a" />
+            <meshBasicMaterial color="#06201f" />
           </mesh>
         ))}
         {/* The pivot sits on the left leg, so the shackle swings open the way a real one does. */}

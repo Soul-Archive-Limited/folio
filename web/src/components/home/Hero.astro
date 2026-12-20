@@ -81,18 +81,18 @@ const words = ['Your', 'days,'];
   /* The real web app behind the phone: same diary, two devices. */
   .hero-stage { position: relative; height: clamp(520px, 50vw, 680px); }
   .window { position: absolute; margin: 0; right: -6%; top: 6%; width: 112%; border-radius: 18px; overflow: hidden; background: var(--bg-elevated);
-    box-shadow: 0 0 0 1px var(--hairline), 0 40px 90px -40px rgb(23 22 60 / 0.4); transform: perspective(2200px) rotateY(-9deg) rotateX(3deg); transform-origin: left center; }
+    box-shadow: 0 0 0 1px var(--hairline), 0 40px 90px -40px rgb(16 28 26 / 0.4); transform: perspective(2200px) rotateY(-9deg) rotateX(3deg); transform-origin: left center; }
   .window .bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg-elevated) 80%, var(--bg)); }
   .window .bar i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 14%, transparent); }
   .window .bar span { margin: 0 auto; font: 12px var(--mono); color: var(--text-2); padding-right: 40px; }
   .window img { width: 100%; height: auto; }
   .phone-stage { position: absolute; left: -4%; bottom: -4%; width: 340px; height: 560px; display: grid; place-items: center; }
   .hero-poster { perspective: 1800px; transition: opacity 600ms ease, filter 600ms ease; }
-  .hero-poster .phone { transform: rotateY(-14deg) rotateX(5deg) rotateZ(2deg); box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 60px 90px -40px rgb(23 22 60 / 0.5); }
+  .hero-poster .phone { transform: rotateY(-14deg) rotateX(5deg) rotateZ(2deg); box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 60px 90px -40px rgb(16 28 26 / 0.5); }
   .phone-stage :global(canvas) { position: absolute !important; inset: 0; opacity: 0; transition: opacity 700ms ease; }
   .phone-stage.is-3d :global(canvas) { opacity: 1; }
   .phone-stage.is-3d .hero-poster { opacity: 0; filter: blur(6px); }
-  .hero-floor { position: absolute; bottom: 4%; left: 50%; width: 52%; height: 26px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(23 22 60 / 0.24), transparent); transition: opacity 600ms ease; }
+  .hero-floor { position: absolute; bottom: 4%; left: 50%; width: 52%; height: 26px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(16 28 26 / 0.24), transparent); transition: opacity 600ms ease; }
   .phone-stage.is-3d .hero-floor { opacity: 0; }
 
   /* Load: the headline sharpens word by word like the app's greeting (SPEC §4.2), the ink stroke

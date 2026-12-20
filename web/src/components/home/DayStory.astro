@@ -54,8 +54,8 @@ const steps = [
   .day-sky { position: absolute; inset: 0; z-index: -1; }
   .day-sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
   .day-sky .dawn { opacity: 1; background: radial-gradient(50% 60% at 75% 40%, color-mix(in srgb, #f2dcc0 70%, transparent), transparent 70%), radial-gradient(40% 50% at 15% 80%, color-mix(in srgb, #d9b8ff 40%, transparent), transparent 70%); }
-  .day-sky .noon { background: radial-gradient(55% 60% at 70% 30%, color-mix(in srgb, #f4e6c4 60%, transparent), transparent 70%), radial-gradient(45% 50% at 10% 70%, color-mix(in srgb, #a9c6ff 45%, transparent), transparent 70%); }
-  .day-sky .night { background: radial-gradient(40% 45% at 75% 45%, rgb(65 80 224 / 0.3), transparent 70%), radial-gradient(50% 60% at 15% 75%, rgb(61 123 255 / 0.3), transparent 70%), #0e0f18; }
+  .day-sky .noon { background: radial-gradient(55% 60% at 70% 30%, color-mix(in srgb, #f4e6c4 60%, transparent), transparent 70%), radial-gradient(45% 50% at 10% 70%, color-mix(in srgb, #b9d8d6 45%, transparent), transparent 70%); }
+  .day-sky .night { background: radial-gradient(40% 45% at 75% 45%, rgb(15 111 112 / 0.32), transparent 70%), radial-gradient(50% 60% at 15% 75%, rgb(30 106 134 / 0.3), transparent 70%), #0c1214; }
   @media (prefers-color-scheme: dark) { .day-sky .dawn, .day-sky .noon { filter: saturate(0.9); opacity: 0.35; } .day-sky .noon { opacity: 0; } }
 
   .day-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
@@ -87,7 +87,7 @@ const steps = [
   :global(.js-motion) .day.is-noon .day-sky .noon { opacity: 1; }
   :global(.js-motion) .day.is-noon .day-sky .dawn { opacity: 0; }
   :global(.js-motion) .day.is-night .day-sky .night { opacity: 1; }
-  :global(.js-motion) .day.is-night .day-stage { color: #f4f4f5; --text-2: rgb(244 244 245 / 0.68); --accent-text: #9ea8ff; }
+  :global(.js-motion) .day.is-night .day-stage { color: #f4f4f5; --text-2: rgb(244 244 245 / 0.68); --accent-text: #6fdada; }
 
   @media (max-width: 900px) {
     .day-grid { grid-template-columns: 1fr; }
