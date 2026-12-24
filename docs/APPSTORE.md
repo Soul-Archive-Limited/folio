@@ -18,7 +18,7 @@ What to type into App Store Connect, field by field. Brought up to date on 24 De
 | Copyright | © 2026 Soul Archive Ltd | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
-| Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); no date yet. Choose **Manually release this version** | |
+| Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); first as a **pre-order** (plan below, DECISIONS 350); no date yet. Choose **Manually release this version** | |
 | Availability | Every country and region **except France** (owner, Batch O) and **China mainland** (needs an ICP Filing Number we don't have) | |
 
 **Promotional text** (170 max, can change any time without a new build):
@@ -164,6 +164,52 @@ External testing needs TestFlight App Review for the first build only; up to 10,
 ## Accessibility (App Store accessibility labels — optional)
 
 Evidence so far (DECISIONS 211): Dark Interface ✔, Larger Text ✔ (to AX5; the calendar becomes a list), Reduced Motion ✔, Differentiate Without Color Alone ✔ (states also use checkmarks, rings and words), Sufficient Contrast ✔ (AA measured). **Don't declare VoiceOver or Voice Control yet:** every control has a label, but nobody has done the common tasks end to end with VoiceOver on a real iPhone. Leave this section empty for TestFlight.
+
+## Pre-order plan (DECISIONS 350)
+
+People can find Folio in App Store search and pre-order it before release day; it then downloads by itself. Apple's rules, read 24 Dec 2026: [Offering apps for pre-order](https://developer.apple.com/app-store/pre-orders/) and [Publish for pre-order](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order/).
+
+**Release date:** not chosen yet (owner). It must be 2 to 180 days after the pre-order goes up.
+
+### Stage 1 — Ready to submit
+
+| Who | What |
+|---|---|
+| Owner | Add build 178 to Friends and Owner; test it on both iPhones (colour wheel, three designs, photos, sign out and back in) |
+| Owner | Save the review code in the Keychain, so the live sync test can run |
+| Owner | Listing, screenshots, age rating, App Privacy and review notes in App Store Connect (all in this file) |
+| Owner | Sign in with Apple notification address; Google consent screen |
+| Builder | Tap-everything sweeps clean; live sync test; Hono update from 26 Dec; look into any GitHub iOS failure |
+
+### Stage 2 — Before the page is public
+
+The product page is public during a pre-order, so these come before it, not before release day: ICO fee, EU trader declaration, lawyer's review of the privacy policy and terms, EU representative decision (COMPLIANCE §11). If only the EU items are late, leave the EU countries out of the pre-order and add them afterwards.
+
+### Stage 3 — Set it up, then submit (owner, App Store Connect)
+
+1. Folio → **Pricing and Availability** → App Availability → **Set Up Availability**.
+2. Choose **Publish as Pre-Order** → Next.
+3. Pick the release date → Next.
+4. Select every country and region except **France** and **China mainland** → Next → **Confirm**. Nothing shows on the App Store yet.
+5. Open version 1.0, choose build 178 (or the newest tested one) and **Manually release this version**, then submit for review.
+
+### Stage 4 — Publish the pre-order (owner, after approval)
+
+1. **Check first:** every selected country is listed under **Pre-Orders**, and the release date still suits. A country set to plain "Available" would get Folio **for download immediately**, and a country where it has been released can't go back to pre-order.
+2. Version 1.0 → **Release This Version** → **Confirm**. It can take up to 24 hours to show for everyone.
+3. Send the builder the App Store link. The website button becomes "Pre-order on the App Store"; the TestFlight link stays for testers.
+
+### While it's on pre-order
+
+- Updates can still go through review; people get the newest released version on release day.
+- The date can move, up to 180 days after the pre-order first went up, but not once it has passed. Apple doesn't tell people who pre-ordered, so keep the date off the website.
+- Apple shows the expected date on the product page.
+- Removing the pre-order means the people who ordered don't get the app.
+- Keep the App Review sign-in on (`REVIEW_ENABLED`) while updates are being reviewed.
+
+### Release day
+
+Folio goes live by itself on the date and downloads to the phones that pre-ordered. To go earlier: Pricing and Availability → Manage → Edit → **Release your app to customers immediately**. The builder changes the website button to "Download on the App Store" and checks sign-in and sync on the live server.
 
 ## Before a public App Store release
 
