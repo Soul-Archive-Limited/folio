@@ -18,7 +18,7 @@ What to type into App Store Connect, field by field. Brought up to date on 24 De
 | Copyright | © 2026 Soul Archive Ltd | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
-| Distribution | **Owner to decide: public or unlisted.** Unlisted needs a request to Apple after submitting (and the extra review note below) | |
+| Distribution | **Public** (owner, 24 Dec 2026, DECISIONS 349): anyone can find it on the App Store | |
 | Availability | Every country and region **except France** (owner, Batch O) and **China mainland** (needs an ICP Filing Number we don't have) | |
 
 **Promotional text** (170 max, can change any time without a new build):
@@ -138,9 +138,7 @@ Expected result: **4+**.
 >
 > Folio has three designs (Profile → Design): Classic, Daylight and Atlas. They show the same diary; Daylight and Atlas add a Tonight tab for an evening check-in.
 
-**Only if you choose unlisted**, add: "This app is intended for UNLISTED distribution. We will request unlisted distribution after submitting."
-
-**After approval:** set `REVIEW_ENABLED` to `"false"` in `api/wrangler.jsonc` and deploy, or keep it on until the app is approved for the App Store as well (it's needed again for that review).
+**After approval:** set `REVIEW_ENABLED` to `"false"` in `api/wrangler.jsonc` and deploy, and turn it on again before submitting an update: App Review signs in with it each time.
 
 ### The review code (you choose the 6 digits)
 

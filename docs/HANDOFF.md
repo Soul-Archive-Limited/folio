@@ -8,7 +8,7 @@ _Last updated: 2026-12-24: launch preparation done on the builder's side; the ow
 - **Done:** App Store text and screenshots (`docs/APPSTORE.md`, `docs/appstore/`), invite wording, Astro 7.4.9 and svgo parser overrides, the date-proof celebrations test, iPad To-do beside the sidebar.
 - **TestFlight 1.0.0 (178)** uploaded 24 Dec from this Mac (`scripts/testflight.sh`, commit 13aa358; no Xcode Cloud hours used): 173 plus the iPad To-do fix. Submit this one. Not yet added to Owner / Friends: the owner adds it in App Store Connect with a What to Test note. The GitHub iOS check on that commit never got a Mac runner (re-run asked for); 297 unit tests and the To-do UI tests passed locally. On 19 Dec both iOS runs were cancelled at about 46 minutes, so the last green one is 10 Dec.
 - **Builder, next:** Hono 4.13.26 from 26 Dec, then deploy the API; the live sync matrix once the owner has saved the review code (`security add-generic-password -a folio -s folio-review-code -w`).
-- **Owner:** public or unlisted; test the build on an iPhone; App Store Connect listing, age rating, countries and EU trader declaration; Sign in with Apple notification URL; Google consent screen; ICO fee; lawyer review; EU representative.
+- **Owner** (the App Store release is **public**, DECISIONS 349)**:** test the build on an iPhone; App Store Connect listing, age rating, countries and EU trader declaration; Sign in with Apple notification URL; Google consent screen; ICO fee; lawyer review; EU representative.
 - **Node on this Mac:** Homebrew's `node` is linked by hand (`/opt/homebrew/bin/node`), because a separately installed `npm` stops `brew link node`. After a Homebrew upgrade of Node, link it again if `node` goes missing.
 
 ## After 168 (18–19 Dec) — in 1.0.0 (173)
@@ -44,7 +44,7 @@ Version **1.0.0**. Done and pushed: App Store screenshots retaken at Apple's req
 - **Day-panel pages open in the half sheet** and grow full screen when typing (DECISIONS 318); **moods** are Rough · Low · Okay · Good · Great with a cloud-and-sun button (DECISIONS 320); **no page is called "Untitled"** (DECISIONS 321).
 - **TestFlight 1.0.0 (149)** (14 Nov, 0 warnings) has all of the above plus the privacy fix: in **Owner** now. Apple allows one 1.0.0 build in Beta App Review at a time — **add 149 to Friends once 145 is approved** (TestFlight → Friends → Builds → +).
 - **API deployed 61c26b91** (14 Nov): Hono 4.13.16 security update (DECISIONS 319). Astro 7.4.7 for the website can follow after 19 Nov (two-week rule).
-- **Still to do (Part 4):** EU trader declaration, listing/age rating/review notes/screenshots in App Store Connect, availability (all but France and China mainland), live production sync test (review code in Keychain), submit 1.0 for App Review, unlisted request.
+- **Still to do (Part 4):** EU trader declaration, listing/age rating/review notes/screenshots in App Store Connect, availability (all but France and China mainland), live production sync test (review code in Keychain), submit 1.0 for App Review.
 
 ### Batch O tools
 - `scripts/appstore-shots.sh <udid> iphone|ipad [out]` — App Store JPEGs (iPhone 17 Pro = 1206 × 2622; iPad Pro 13" landscape = 2752 × 2064; rotate the iPad with the Simulator tool first).
