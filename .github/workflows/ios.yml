@@ -14,11 +14,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  # One long run hit the 45-minute limit (19 Dec 2026), so the tests run in parts side by side.
+  # Each part builds for itself. New UI test classes land in "ui" by themselves.
+  test:
+    name: ${{ matrix.part }}
     runs-on: macos-26
-    # The full run (unit + UI tests, then a Release device build) takes ~30 min on the hosted
-    # macOS runner; 30 was cut at 30m20s in Batch M.
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: unit
+            tests: -only-testing:FolioTests -only-testing:FolioCryptoTests
+          - part: ui
+            tests: >-
+              -only-testing:FolioUITests
+              -skip-testing:FolioUITests/TapEverythingClassicLightUITests
+              -skip-testing:FolioUITests/TapEverythingClassicDarkUITests
+              -skip-testing:FolioUITests/TapEverythingDaylightLightUITests
+              -skip-testing:FolioUITests/TapEverythingDaylightDarkUITests
+              -skip-testing:FolioUITests/TapEverythingAtlasUITests
+          - part: sweep classic light
+            tests: -only-testing:FolioUITests/TapEverythingClassicLightUITests
+          - part: sweep classic dark
+            tests: -only-testing:FolioUITests/TapEverythingClassicDarkUITests
+          - part: sweep daylight light
+            tests: -only-testing:FolioUITests/TapEverythingDaylightLightUITests
+          - part: sweep daylight dark
+            tests: -only-testing:FolioUITests/TapEverythingDaylightDarkUITests
+          - part: sweep atlas
+            tests: -only-testing:FolioUITests/TapEverythingAtlasUITests
     defaults:
       run:
         working-directory: ios
@@ -33,14 +58,45 @@ jobs:
       - name: Generate project
         run: xcodegen generate
       - name: Build and test (simulator, unsigned)
+        # Shorter than the job, so a run that's too slow still keeps its results below.
+        timeout-minutes: 40
+        env:
+          TESTS: ${{ matrix.tests }}
         run: |
           set -o pipefail
           DEST_ID=$(xcrun simctl list devices available -j \
             | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          # $TESTS is several arguments, so it isn't quoted.
           xcodebuild test \
             -project Folio.xcodeproj -scheme Folio \
             -destination "id=$DEST_ID" \
+            -resultBundlePath build/test.xcresult \
+            $TESTS \
             CODE_SIGNING_ALLOWED=NO
+      # Screenshots and recordings of what a failing test saw (sample data only).
+      - name: Keep the results of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.part }} xcresult
+          path: ios/build/test.xcresult
+          retention-days: 7
+
+  release:
+    name: release build
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
       - name: Build Release for iOS devices (what Archive builds, unsigned)
         run: |
           set -o pipefail

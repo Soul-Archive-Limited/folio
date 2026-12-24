@@ -52,8 +52,10 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     /// Diagnostics (Batch L): every hittable element under 44 pt on the calendar, with its type.
+    /// Prints only, and takes 15 minutes on GitHub's Mac, so it's on demand like the audits.
     @MainActor
     func testListSmallTargets() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["FOLIO_A11Y_AUDIT"] == "1", "Slow; run on demand")
         let app = XCUIApplication()
         app.launchArguments = ["-hasOnboarded", "YES", "-FolioSkipGreeting", "YES", "-com.apple.TipKit.HideAllTips", "1",
                                "-FolioResetData", "YES", "-FolioSampleData", "YES", "-FolioNow", "2026-10-27T09:30", "-FolioSelectDay", "2026-10-22"]

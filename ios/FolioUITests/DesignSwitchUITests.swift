@@ -62,6 +62,26 @@ final class DesignSwitchUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Buy flowers"].waitForExistence(timeout: 5))
     }
 
+    /// Right after the switch to Daylight, its to-do field can be tapped with the day scrolled up,
+    /// not only at rest.
+    @MainActor
+    func testDaylightTodoFieldAfterScrolling() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-FolioNow", "2026-12-08T20:30", "-hasOnboarded", "YES", "-FolioResetData", "YES", "-FolioSkipGreeting", "YES",
+                               "-FolioNoTour", "YES", "-com.apple.TipKit.HideAllTips", "1", "-designGuideSeen", "YES",
+                               "-FolioSeedEntry", "Lighthouse at dusk", "-AppleLocale", "en_GB", "-AppleLanguages", "(en-GB)"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.calendar"].waitForExistence(timeout: 20))
+        choose("daylight", in: app)
+        app.buttons["tab.calendar"].tap()
+        let field = app.textFields["daylight.addTask"]
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        app.swipeUp()
+        field.tap()
+        field.typeText("Buy flowers\n")
+        XCTAssertTrue(app.staticTexts["Buy flowers"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     private func choose(_ design: String, in app: XCUIApplication) {
         // Classic has a Profile tab; Daylight and Atlas open Profile from the calendar's header.
