@@ -18,7 +18,7 @@ What to type into App Store Connect, field by field. Brought up to date on 24 De
 | Copyright | © 2026 Soul Archive Ltd | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
-| Distribution | **Public** (owner, 24 Dec 2026, DECISIONS 349): anyone can find it on the App Store | |
+| Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); no date yet. Choose **Manually release this version** | |
 | Availability | Every country and region **except France** (owner, Batch O) and **China mainland** (needs an ICP Filing Number we don't have) | |
 
 **Promotional text** (170 max, can change any time without a new build):
