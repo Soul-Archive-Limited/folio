@@ -42,7 +42,7 @@ struct ProfileList<Content: View>: View {
             .tint(.accentStrong)
             .background { AuraBackground() }
             .contentMargins(.bottom, Spacing.xxl, for: .scrollContent)
-            .readableWidth()
+            .readableWidth(isList: true)
     }
 }
 

@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import { site } from '../config/site';
-const updated = '11 November 2026';
+const updated = '24 December 2026';
 ---
 <Page title="Privacy Policy" heading="Privacy" updated={updated}
   description="How Folio handles personal data: nothing leaves your iPhone without an account; with one, your diary is end-to-end encrypted so we can't read it. Plain English, accurate to what the code does."
@@ -29,7 +29,7 @@ const updated = '11 November 2026';
       <tr><td>A copy of your diary key, locked with your recovery key (which we never see)</td><td>So you can unlock a new device with your recovery key</td><td>Until you delete your account</td></tr>
       <tr><td>Short-lived sign-in data: the email address a code was sent to with a keyed hash of the code, sign-in “state” values, a one-time hand-off code, a device-link request (with the requesting device’s model)</td><td>To complete a sign-in or link a device safely</td><td>Valid for 10 minutes or less (link requests 5 minutes); deleted when used, or at the nightly clean-up after they expire</td></tr>
       <tr><td>Abuse counters: per network address and per email address (both as keyed hashes, never the address itself), and per account for uploads, device links, invites and account deletion</td><td>To stop abuse and code guessing (legitimate interests)</td><td>Up to three days</td></tr>
-      <tr><td>If you make or use an invite: a keyed hash of the code, its last two characters, who made it and who used it</td><td>Invite-only sign-up</td><td>Until the account that made it is deleted</td></tr>
+      <tr><td>If you make or use an invite: a keyed hash of the code, its last two characters, who made it and who used it</td><td>To check an invite when sign-up needs one (today it doesn’t)</td><td>Until the account that made it is deleted</td></tr>
       <tr><td>After you delete your account: a one-way hash of your former user ID and the time</td><td>To show the deletion happened</td><td>Kept as a record; it can’t be turned back into your ID or email</td></tr>
     </tbody>
   </table>

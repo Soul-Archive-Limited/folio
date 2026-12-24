@@ -5,6 +5,13 @@ import { go, openDiary, synced, watchConsole } from './helpers.ts';
 // tasks fills its ring with a sparkle; no streaks or counters; off switch in Appearance.
 const cell = (page: Page, day: string) => page.locator(`.cell[data-day="${day}"]`).first();
 
+/** Selects a day of this month with no pages or tasks (its label is the date alone). Never a fixed
+    date: the seed, other tests and a retry all leave something on days of their own. */
+async function selectEmptyDay(page: Page, n: number): Promise<string> {
+  await page.locator('.cell:not(.out, .today, [aria-label*=","])').nth(n).click();
+  return (await page.locator('.cell.selected').first().getAttribute('data-day'))!;
+}
+
 async function writePage(page: Page, title: string) {
   await page.keyboard.press('n');
   await page.getByLabel('Title').first().fill(title);
@@ -13,17 +20,18 @@ async function writePage(page: Page, title: string) {
 }
 
 test.describe.serial('Celebrations', () => {
-  test('first page of the day: a quiet line and a bloom; the second page is a plain save', async ({ page }, info) => {
+  test('first page of the day: a quiet line and a small celebration; the second page is a plain save', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'keyboard shortcuts');
     const problems = watchConsole(page);
     await openDiary(page);
-    // A day with nothing on it yet: the seed wrote today's page, so never today (on the 20th, nth(19) was today).
-    await page.locator('.cell:not(.out, .today)').nth(19).click();
-    const day = (await page.locator('.cell.selected').first().getAttribute('data-day'))!;
+    const day = await selectEmptyDay(page, 12);
+    // A day that has passed settles; today and days ahead bloom.
+    const today = (await page.locator('.cell.today').first().getAttribute('data-day'))!;
+    const kind = day < today ? /celebrate-settle/ : /celebrate-bloom/;
     await writePage(page, 'First light');
     await expect(page.getByText(/^(Today's page is kept\.|Kept on .+\.|Saved for .+\.)$/)).toBeVisible();
-    await expect(cell(page, day)).toHaveClass(/celebrate-bloom/);
-    await expect(cell(page, day)).not.toHaveClass(/celebrate-bloom/, { timeout: 3_000 });
+    await expect(cell(page, day)).toHaveClass(kind);
+    await expect(cell(page, day)).not.toHaveClass(kind, { timeout: 3_000 });
     await writePage(page, 'Second thought');
     await expect(page.getByText(/^Saved to /)).toBeVisible();
     expect(problems).toEqual([]);
@@ -32,9 +40,7 @@ test.describe.serial('Celebrations', () => {
   test("ticking a day's last task fills the ring with a sparkle", async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'keyboard shortcuts');
     await openDiary(page);
-    // A day with no tasks yet: the seed put two open ones on today, so never today.
-    await page.locator('.cell:not(.out, .today)').nth(20).click();
-    const day = (await page.locator('.cell.selected').first().getAttribute('data-day'))!;
+    const day = await selectEmptyDay(page, 12);
     for (const title of ['Post the letter', 'Water the herbs']) {
       await page.keyboard.press('t');
       await page.getByLabel('Title').last().fill(title);
@@ -69,11 +75,10 @@ test.describe.serial('Celebrations', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce', storageState: '.auth/state.json', baseURL: info.project.use.baseURL });
     const page = await context.newPage();
     await openDiary(page);
-    await page.locator('.cell:not(.out, .today)').nth(4).click();
-    const day = await page.locator('.cell.selected').first().getAttribute('data-day');
+    const day = await selectEmptyDay(page, 4);
     await writePage(page, 'Gentle');
-    await expect(cell(page, day!)).toHaveClass(/celebrate-/);
-    const animation = await cell(page, day!).evaluate((el) => getComputedStyle(el, '::after').animationName);
+    await expect(cell(page, day)).toHaveClass(/celebrate-/);
+    const animation = await cell(page, day).evaluate((el) => getComputedStyle(el, '::after').animationName);
     expect(animation).toBe('cell-fade');
     await context.close();
   });

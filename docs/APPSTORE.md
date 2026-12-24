@@ -1,6 +1,6 @@
 # Folio — App Store notes
 
-What to type into App Store Connect, field by field. Final for the TestFlight external beta (Batch G, Phase 14); re-check the items marked **before public release** when the final name and icon arrive. Sources and reasoning: DECISIONS 143, 209–211. Apple's rules were checked on 2026-10-29.
+What to type into App Store Connect, field by field. Brought up to date on 24 Dec 2026 for the three designs and public sign-up; re-check the items marked **before public release**. Sources and reasoning: DECISIONS 143, 209–211. Apple's rules were checked on 2026-10-29.
 
 ## Listing (version 1.0, Batch O)
 
@@ -18,14 +18,14 @@ What to type into App Store Connect, field by field. Final for the TestFlight ex
 | Copyright | © 2026 Soul Archive Ltd | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
-| Distribution | Public App Store record, then **Unlisted** after Apple approves the request | |
+| Distribution | **Owner to decide: public or unlisted.** Unlisted needs a request to Apple after submitting (and the extra review note below) | |
 | Availability | Every country and region **except France** (owner, Batch O) and **China mainland** (needs an ICP Filing Number we don't have) | |
 
 **Promotional text** (170 max, can change any time without a new build):
 
-> Your days on a calendar. Write for any day, add photos, places and tasks, and keep it private — encrypted on your iPhone before anything syncs.
+> A private diary on a calendar, in three designs. Write for any day, add photos, places and tasks — encrypted on your iPhone before anything syncs.
 
-(145 characters)
+(146 characters)
 
 **Keywords** (100 max, commas, no spaces; words in the name and subtitle — Folio, Calendar, diary, encrypted — are indexed anyway and left out):
 
@@ -46,6 +46,12 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 > PLACES, ONLY WHEN YOU ADD THEM
 > Search Apple Maps, use where you are once, or type a name. A photo taken somewhere offers its place, and nothing is kept unless you say Add. See every place on a map in the Journal.
 >
+> THREE DESIGNS, ONE DIARY
+> Classic keeps the calendar calm. Daylight opens the day beneath a photo sky. Atlas is dark, with a cover for every month. Switch whenever you like — your pages stay the same — and choose a theme colour or mix your own.
+>
+> TONIGHT
+> In Daylight and Atlas, an evening check-in: how today was, one line, and anything to move to tomorrow.
+>
 > TASKS THAT STAY ON THEIR DAY
 > A simple to-do list feeds the same calendar, with reminders, repeats and subtasks. Tick a task and it stays on its day, shown as done. No streaks. No nagging — just a small glow when a day's first page is kept.
 >
@@ -54,7 +60,7 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 >
 > PRIVATE BY DESIGN
 > • Use everything without an account. Your diary stays on your iPhone.
-> • Turn on sync with Apple, Google or email to use Folio on another iPhone, iPad and on the web. Everything is encrypted on your device before it leaves; we can't read it. Accounts are for adults and by invitation.
+> • Turn on sync with Apple, Google or email to use Folio on another iPhone, iPad and on the web. Everything is encrypted on your device before it leaves; we can't read it. Accounts are free, for people aged 18 and over.
 > • A recovery key lets you open your diary on a new device. We never see it.
 > • Lock Folio with Face ID.
 > • No ads. No tracking. No analytics.
@@ -71,9 +77,9 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 >
 > Made by Soul Archive Ltd, London.
 
-**Screenshots** (`docs/appstore/`, JPEG, no alpha, sample data; retaken in Batch O with `scripts/appstore-shots.sh`). Apple's screenshot page (read 11 Nov 2026) requires only **iPhone with Dynamic Island (medium display)** and **iPad 13-inch**:
-- iPhone, 1206 × 2622: `iphone-01-calendar` · `02-composer` · `03-entry-place` · `04-journal` · `05-places` · `06-todo` · `07-profile` · `08-calendar-dark`.
-- iPad 13", 2752 × 2064 landscape: `ipad-01-calendar` · `02-entry` · `03-journal` · `04-places` · `05-year` · `06-todo`.
+**Screenshots** (`docs/appstore/`, JPEG, no alpha, sample diary with real photos (`docs/PHOTO_CREDITS.md`); retaken on 24 Dec 2026 with `scripts/appstore-shots.sh`, in Sage and, for Atlas, Teal). Apple's screenshot page (read 11 Nov 2026) requires only **iPhone with Dynamic Island (medium display)** and **iPad 13-inch**; upload in this order:
+- iPhone, 1206 × 2622: `iphone-01-calendar` · `02-daylight` · `03-atlas` · `04-entry-place` · `05-journal` · `06-tonight` · `07-places` · `08-todo` · `09-design` · `10-composer`.
+- iPad 13", 2752 × 2064 landscape: `ipad-01-calendar` · `02-daylight` · `03-atlas` · `04-entry` · `05-journal` · `06-places` · `07-year` · `08-todo`.
 
 ## App Privacy (the "nutrition label")
 
@@ -122,7 +128,7 @@ Expected result: **4+**.
 >
 > To test sync (optional): Profile → Account & Sync → tick "I'm 18 or older and agree to the Terms and Privacy Policy" → Continue with email → enter review@devilsense.com → enter the code ______ (no email is sent for this address). On a new account Folio shows a recovery key: tap Copy or Save, type its last 4 characters, Continue.
 >
-> Accounts are for adults (18+) and new accounts are by invitation from an existing user. The review address above needs no invitation. Where the law requires an age check (Apple reports this through requiredRegulatoryFeatures, e.g. Texas), ticking the 18+ box asks Apple's Declared Age Range API for the age range; an under-18 answer stops the account from being created and the app stays usable without an account. In other regions no age request is shown. The answer is used on the device only.
+> Accounts are for adults (18+); anyone can make one, and no invitation is needed. Where the law requires an age check (Apple reports this through requiredRegulatoryFeatures, e.g. Texas), ticking the 18+ box asks Apple's Declared Age Range API for the age range; an under-18 answer stops the account from being created and the app stays usable without an account. In other regions no age request is shown. The answer is used on the device only.
 >
 > Account deletion: Profile → Account & Sync → Delete account → confirm with the same email code → type DELETE. This deletes the account and everything stored on our servers, and revokes Sign in with Apple when used.
 >
@@ -130,7 +136,9 @@ Expected result: **4+**.
 >
 > Diary content is end-to-end encrypted on the device (Apple CryptoKit); our server stores only ciphertext. Linking a web browser uses a QR code scanned from a signed-in iPhone (Profile → Account & Sync → Link a browser or device) and needs a second device. Dictation uses on-device speech recognition; the ✦ writing tools appear only on devices with Apple Intelligence turned on.
 >
-> This app is intended for UNLISTED distribution: a private diary for the developer and invited friends. We will request unlisted distribution after submitting.
+> Folio has three designs (Profile → Design): Classic, Daylight and Atlas. They show the same diary; Daylight and Atlas add a Tonight tab for an evening check-in.
+
+**Only if you choose unlisted**, add: "This app is intended for UNLISTED distribution. We will request unlisted distribution after submitting."
 
 **After approval:** set `REVIEW_ENABLED` to `"false"` in `api/wrangler.jsonc` and deploy, or keep it on until the app is approved for the App Store as well (it's needed again for that review).
 

@@ -2,7 +2,13 @@
 
 The next session starts here. Read this, then `CLAUDE.md`, `docs/SPEC.md`, `docs/PHASES.md` and the last entries of `docs/DECISIONS.md`. Updated at the end of every batch.
 
-_Last updated: 2026-12-19, after build 168: crash fix, look follows the account, sign-out like new, web designs; App Store submission still to do._
+_Last updated: 2026-12-24: launch preparation done on the builder's side; the owner's steps and the App Store submission are left._
+
+## Launch list (24 Dec, DECISIONS 347)
+- **Done:** App Store text and screenshots (`docs/APPSTORE.md`, `docs/appstore/`), invite wording, Astro 7.4.9 and svgo parser overrides, the date-proof celebrations test, iPad To-do beside the sidebar.
+- **Builder, next:** a TestFlight build after 173 with the iPad To-do fix (ask the owner first); Hono 4.13.26 from 26 Dec, then deploy the API; the live sync matrix once the owner has saved the review code (`security add-generic-password -a folio -s folio-review-code -w`).
+- **Owner:** public or unlisted; test the build on an iPhone; App Store Connect listing, age rating, countries and EU trader declaration; Sign in with Apple notification URL; Google consent screen; ICO fee; lawyer review; EU representative.
+- **Node on this Mac:** Homebrew's `node` is linked by hand (`/opt/homebrew/bin/node`), because a separately installed `npm` stops `brew link node`. After a Homebrew upgrade of Node, link it again if `node` goes missing.
 
 ## After 168 (18–19 Dec) — in 1.0.0 (173)
 - **Crash fix (DECISIONS 342):** picking a colour on the colour wheel crashed (a theme colour worked out off the main thread); fixed, plus `CrashLoopGuard` (two crashed launches in a row clear the look settings) and a tap-everything UI sweep.
