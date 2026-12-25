@@ -12,7 +12,7 @@ const Invites = lazy(() => import('./Invites.tsx'));
 const RecentlyDeleted = lazy(() => import('./RecentlyDeleted.tsx'));
 
 const PAGE_ICONS: Record<ProfilePage, string> = {
-  account: 'sync', categories: 'tag', design: 'grid', appearance: 'appearance', writing: 'mic', notifications: 'memories',
+  account: 'sync', categories: 'tag', design: 'grid', appearance: 'appearance', writing: 'mic', todo: 'todo', notifications: 'memories',
   widgets: 'widgets', privacy: 'lock', data: 'export', help: 'help',
 };
 
@@ -71,7 +71,8 @@ function Root({ active }: { active?: ProfilePage }) {
     const first = entries.map((e) => e.data.dayKey).sort()[0];
     return { entries: entries.length, photos, days, done, first };
   }, [store.revision]);
-  const tiles: [string, number, string][] = [['Pages', stats.entries, '/app/journal'], ['Days written on', stats.days, '/app'], ['Photos', stats.photos, '/app/journal'], ['Tasks done', stats.done, '/app/todo']];
+  const tiles: [string, number, string][] = [['Pages', stats.entries, '/app/journal'], ['Days written on', stats.days, '/app'], ['Photos', stats.photos, '/app/journal']];
+  if (store.showsTodo) tiles.push(['Tasks done', stats.done, '/app/todo']);
   const results = searchSettings(query, !!me.canInvite);
   const trash = Object.values(store.trashed()).reduce((n, l) => n + l.length, 0);
   const detailOf = (p: ProfilePage) => (p === 'categories' ? String(store.categories().length) : p === 'data' && trash > 0 ? `${trash} deleted` : undefined);

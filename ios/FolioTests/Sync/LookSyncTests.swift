@@ -4,7 +4,7 @@ import SwiftData
 import Testing
 @testable import Folio
 
-/// Design, theme colour, season effect and celebrations follow the account (18 Dec 2026).
+/// Design, theme colour, season effect, celebrations and the to-do switch follow the account (18 Dec 2026).
 /// They live in the app's `UserDefaults`, so each test puts back what was there.
 @MainActor
 @Suite("Sync: the look follows the account", .serialized)
@@ -13,7 +13,7 @@ struct LookSyncTests {
     let store: DiaryStore
     let saved = LookSettings.current()
     static let pink = LookSettings(design: "atlas", themeColor: "custom", themeCustomColor: "E0407A",
-                                   seasonEffect: "winter", celebrations: false)
+                                   seasonEffect: "winter", celebrations: false, showsTodo: false)
 
     init() throws {
         LookSettings.remove()

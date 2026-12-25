@@ -85,6 +85,8 @@ export interface LookData {
   themeCustomColor?: string;
   seasonEffect?: string;
   celebrations?: boolean;
+  /** False hides to-dos everywhere (Profile → To-do); nothing is deleted. */
+  showsTodo?: boolean;
 }
 
 export type SyncType = 'entry' | 'entryPhoto' | 'task' | 'category' | 'settings';

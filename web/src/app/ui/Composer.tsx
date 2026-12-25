@@ -7,7 +7,7 @@ import { CategoryChips, IPhoneOnly, Modal, PhotoImg, Sheet, useCloseSheet } from
 import { type ComposerRequest, useDiary } from './context.tsx';
 import { EditorBody, editorMarkdown, FormatPopover, useFolioEditor } from './Editor.tsx';
 import { Icon } from './Icons.tsx';
-import { MoodPicker, moodOf } from './Mood.tsx';
+import { MoodFaces, moodOf } from './Mood.tsx';
 import { cleanPlace } from '../lib/place.ts';
 import type { PlaceData } from '../lib/payloads.ts';
 import { PlaceField } from './Place.tsx';
@@ -214,7 +214,7 @@ function ComposerBody({ request, day, onDayChange, dirty }: { request: ComposerR
             )}
           </label>
           <PlaceField place={place} editing={placeEditing} onEditing={setPlaceEditing} onChange={touch(setPlace)} />
-          <MoodPicker value={mood} onChange={touch(setMood)} />
+          <MoodFaces value={mood} onChange={touch(setMood)} size={34} label="How did the day feel?" />
           {newCategory === null ? (
             <CategoryChips selected={categoryId} onSelect={touch(setCategoryId)} allLabel="None" onCreate={() => setNewCategory('')} />
           ) : (

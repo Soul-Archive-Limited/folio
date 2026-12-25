@@ -40,7 +40,7 @@ struct EntryCard: View {
                 }
                 HStack(spacing: Spacing.s) {
                     if let mood = entry.mood.flatMap(Mood.init(rawValue:)) {
-                        MoodGlyph(mood: mood, size: 12).accessibilityLabel(mood.title)
+                        MoodGlyph(mood: mood, size: 16).accessibilityLabel(mood.title)
                     }
                     if let category { CategoryTag(category: category) }
                     if let place = entry.place { PlaceLine(place: place).layoutPriority(-1) }

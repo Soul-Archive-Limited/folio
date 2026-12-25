@@ -203,7 +203,6 @@ svg.i.sm { width: 18px; height: 18px; }
   .tabbar button[aria-current='page'] { color: var(--accent-text); background: color-mix(in srgb, var(--ink) 7%, transparent); }
   .fab { display: grid; position: fixed; z-index: 31; right: 20px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--tab-h) + 14px); width: 56px; height: 56px; }
   .fab svg { width: 26px; height: 26px; }
-  .fab-menu { position: fixed; right: 20px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--tab-h) + 82px); }
 }
 
 /* MARK: Calendar (SPEC §6.2) */
@@ -639,9 +638,15 @@ body:has(.gate) .aura { opacity: 0.5; }
 .search mark { background: color-mix(in srgb, var(--accent) 26%, transparent); color: inherit; font-weight: 700; border-radius: 3px; }
 
 /* Mood, On this day, Year in Pixels (Batch J) */
-.mood-picker { display: flex; gap: 6px; flex-wrap: wrap; }
-.mood-picker button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg-elevated) 60%, transparent); border-radius: 999px; padding: 6px 12px 6px 8px; font: 600 13px/1 inherit; color: var(--ink); min-height: 40px; cursor: pointer; }
-.mood-picker button[aria-checked='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.mood-faces { display: flex; justify-content: center; gap: 4px; width: 100%; max-width: 440px; margin: 0 auto; }
+.mood-faces button { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 8px; padding: 8px 0; border: 0; border-radius: 16px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; }
+.mood-faces svg { transition: transform 0.3s var(--spring), opacity 0.2s; }
+.mood-faces button:active svg { transform: scale(0.92); }
+.mood-faces.chosen svg { opacity: 0.45; }
+.mood-faces button[aria-checked='true'] { color: var(--ink); }
+.mood-faces button[aria-checked='true'] svg { opacity: 1; transform: translateY(-3px) scale(1.14); }
+@media (hover: hover) { .mood-faces button:hover svg { opacity: 1; transform: translateY(-2px) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .mood-faces svg { transition: opacity 0.2s; transform: none !important; } }
 .on-this-day { border-radius: 18px; padding: 10px 12px; margin-bottom: 12px; background: color-mix(in srgb, var(--bg-elevated) 70%, transparent); border: 1px solid var(--hairline); }
 .on-this-day h3 { margin: 0 0 4px; }
 .on-this-day button { display: flex; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 6px 0; font: inherit; color: var(--ink); text-align: start; cursor: pointer; min-height: 36px; }
@@ -807,3 +812,7 @@ body.dropping .sheet { box-shadow: 0 0 0 2px var(--accent), var(--glass-shadow);
 @keyframes cell-fade { 0% { opacity: 0; } 30% { opacity: 0.5; } 100% { opacity: 0; } }
 .place-group .place-date { color: var(--ink-label); }
 .place-group li button { color: var(--ink); background: none; border: 0; border-top: 1px solid var(--hairline); border-radius: 0; cursor: pointer; }
+.welcome-switch { gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 18px; text-align: start; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.welcome-switch small { display: block; font-size: 13px; }
+/* Fields drawn without their own outline show focus on the box around them. */
+.quick-add:focus-within, .day-add:focus-within, .atlas-line:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }

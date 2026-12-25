@@ -4,18 +4,21 @@ import SwiftUI
 /// the floating +, so there's no second Write button here.
 struct DayPanelEmptyState: View {
     let day: DayKey
+    @Environment(DiaryStore.self) private var store
     @Environment(\.newItemRequest) private var request
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
             Text("Nothing written yet.")
                 .foregroundStyle(.inkSecondary)
-            Button("Add task") { request?.send(.task(day)) }
-                .buttonStyle(.plain)
-                .foregroundStyle(.accentText)
-                .fontWeight(.semibold)
-                .frame(minHeight: 44)
-                .contentShape(.rect)
+            if store.showsTodo {
+                Button("Add task") { request?.send(.task(day)) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.accentText)
+                    .fontWeight(.semibold)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
         }
         .folioFont(.callout)
         .frame(maxWidth: .infinity)

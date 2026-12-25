@@ -2,11 +2,14 @@
 
 The next session starts here. Read this, then `CLAUDE.md`, `docs/SPEC.md`, `docs/PHASES.md` and the last entries of `docs/DECISIONS.md`. Updated at the end of every batch.
 
-_Last updated: 2026-12-24: launch preparation done on the builder's side; the owner's steps and the App Store submission are left._
+_Last updated: 2026-12-25: + opens a page directly, mood faces, optional To-do (DECISIONS 354–356). These are **not in a TestFlight build yet**; 178 is the last one._
 
 ## Launch list (24 Dec, DECISIONS 347)
 - **Done:** App Store text and screenshots (`docs/APPSTORE.md`, `docs/appstore/`), invite wording, Astro 7.4.9 and svgo parser overrides, the date-proof celebrations test, iPad To-do beside the sidebar.
 - **TestFlight 1.0.0 (178)** uploaded 24 Dec from this Mac (`scripts/testflight.sh`, commit 13aa358; no Xcode Cloud hours used): 173 plus the iPad To-do fix. Submit this one. Not yet added to Owner / Friends: the owner adds it in App Store Connect with a What to Test note. The GitHub iOS check on that commit never got a Mac runner (re-run asked for); 297 unit tests and the To-do UI tests passed locally. On 19 Dec both iOS runs were cancelled at about 46 minutes, so the last green one is 10 Dec.
+- **After 178 (25 Dec, DECISIONS 354–356):** needs a new TestFlight build (ask the owner first), fresh App Store screenshots (the old ones show the mood ring), and the tap-everything sweeps on the final build.
+- **App Store Connect, seen 25 Dec (read-only):** agreements, tax, bank, trader status, App Privacy and age rating are done. Missing: screenshots, the new build (149 is attached), App Review sign-in details and contact, price, availability and pre-order, and "Manually release this version".
+- **Certificate (356):** check folio.devilsense.com's chain after it renews (from 27 Dec) and again on 1 March 2027.
 - **Builder, next:** Hono 4.13.26 from 26 Dec, then deploy the API; the live sync matrix once the owner has saved the review code (`security add-generic-password -a folio -s folio-review-code -w`).
 - **Owner** (the App Store release will be **public**, **pre-order from 1 Jan 2027, release 12 Jan**, so submit by 28 Dec; dated plan in `docs/APPSTORE.md`, DECISIONS 349–352; the EU is included, so the trader check comes first)**:** test the build on an iPhone; App Store Connect listing, age rating, countries and EU trader declaration; Sign in with Apple notification URL; Google consent screen; ICO fee; lawyer review; EU representative.
 - **Xcode on this Mac** updated itself to 27.3 on 25 Dec (178 was built before that, on 24 Dec). The Simulator needs the owner's password first: `sudo xcodebuild -runFirstLaunch`. A new TestFlight build from here would use the iOS 27 SDK, so check the designs by eye before uploading one.

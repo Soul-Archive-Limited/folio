@@ -25,7 +25,9 @@ struct NextTaskView: View {
         let showsTitle = entry.lockDetails && entry.snapshot?.showsDetails == true && next != nil
         switch family {
         case .accessoryInline:
-            if showsTitle, let next {
+            if !entry.showsTodo {
+                Label(entry.pagesTodayText, image: "folio.journal")
+            } else if showsTitle, let next {
                 Label(next.title, image: "folio.todo").privacySensitive()
             } else {
                 Label(entry.openCount == 0 ? String(localized: "All clear") : String(localized: "\(entry.openCount) to do today"), image: "folio.todo")
@@ -39,10 +41,12 @@ struct NextTaskView: View {
                     Text(next.title).font(.headline).lineLimit(2).privacySensitive()
                     if let time = next.timeText { Text(time).font(.caption) }
                 } else {
-                    Text(entry.openCount == 0 ? String(localized: "All clear") : (entry.openCount == 1 ? String(localized: "1 task to do") : String(localized: "\(entry.openCount) tasks to do")))
-                        .font(.headline)
-                    Text(entry.pagesToday == 0 ? String(localized: "No pages yet today") : (entry.pagesToday == 1 ? String(localized: "1 page today") : String(localized: "\(entry.pagesToday) pages today")))
-                        .font(.caption)
+                    if entry.showsTodo {
+                        Text(entry.openCount == 0 ? String(localized: "All clear") : (entry.openCount == 1 ? String(localized: "1 task to do") : String(localized: "\(entry.openCount) tasks to do")))
+                            .font(.headline)
+                    }
+                    Text(entry.pagesTodayText)
+                        .font(entry.showsTodo ? .caption : .headline)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,8 +71,21 @@ struct TodayCountView: View {
     let entry: SnapshotEntry
 
     var body: some View {
+        if entry.showsTodo { tasks } else { pages }
+    }
+
+    private var pages: some View {
+        VStack(spacing: 0) {
+            Image("folio.journal").font(.caption)
+            Text("\(entry.pagesToday)").font(.title2.weight(.semibold)).monospacedDigit()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.pagesTodayText)
+    }
+
+    private var tasks: some View {
         let total = entry.openCount + entry.doneToday
-        Gauge(value: Double(entry.doneToday), in: 0...Double(max(total, 1))) {
+        return Gauge(value: Double(entry.doneToday), in: 0...Double(max(total, 1))) {
             Image("folio.todo")
         } currentValueLabel: {
             Text("\(entry.openCount)").monospacedDigit()

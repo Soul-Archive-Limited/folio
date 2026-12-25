@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { indexByDay } from '../src/app/lib/markers.ts';
 import { hasPrefix, highlight, search, snippet, words } from '../src/app/lib/search.ts';
 import type { DiaryStore } from '../src/app/lib/store.ts';
 
@@ -9,6 +10,7 @@ import type { DiaryStore } from '../src/app/lib/store.ts';
 type Data = Record<string, unknown> & { trashedAt?: number; parentID?: string; entryID?: string };
 class FakeStore {
   revision = 0;
+  showsTodo = true;
   private recs: { type: string; id: string; data: Data }[] = [];
   put(type: string, data: Data, _id?: string, _o?: unknown) {
     const id = crypto.randomUUID();
@@ -78,4 +80,19 @@ test('10,000 entries: a query is fast once the documents are built', () => {
   const hits = search(store, 'harb bridge').length;
   assert.ok(hits > 0);
   assert.ok(performance.now() - t < 100, `query took ${performance.now() - t} ms`);
+});
+
+test('hidden to-dos are left out of search and days, and come back untouched', () => {
+  const store = newStore();
+  store.put('entry', { title: 'Garden day', bodyMarkdown: '', dayKey: '2026-12-25', createdAt: 1 });
+  store.put('task', { title: 'Water the garden', dayKey: '2026-12-25', isCompleted: false, sortIndex: 0 });
+  const seen = () => [search(store, 'garden', {}).length, indexByDay(store).get('2026-12-25')!.tasks.length];
+  assert.deepEqual(seen(), [2, 1]);
+  store.showsTodo = false;
+  store.emit();
+  assert.deepEqual(seen(), [1, 0]);
+  assert.equal(store.tasks().length, 1, 'nothing is deleted');
+  store.showsTodo = true;
+  store.emit();
+  assert.deepEqual(seen(), [2, 1]);
 });

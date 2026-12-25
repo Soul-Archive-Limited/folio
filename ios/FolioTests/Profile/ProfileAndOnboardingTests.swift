@@ -97,11 +97,11 @@ struct OnboardingTests {
         let model = OnboardingModel()
         model.name = "  Sam "
         model.avatar = FolioAvatar.key(7)
-        model.uses = [.travel, .tasks, .gratitude]
+        model.uses = [.travel, .gratitude]
         model.apply(to: store)
         #expect(store.settings().displayName == "Sam")
         #expect(store.settings().avatar == "folio:07")
-        #expect(store.categories().map(\.name).sorted() == ["Gratitude", "Travel"], "Tasks makes no category; Travel isn't duplicated")
+        #expect(store.categories().map(\.name).sorted() == ["Gratitude", "Travel"], "Travel isn't duplicated")
     }
 
     @Test("Going to a step twice doesn't stack it")

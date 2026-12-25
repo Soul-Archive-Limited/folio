@@ -19,9 +19,10 @@ final class SearchCenter {
         let target = store.revision
         guard target != builtRevision, pending == nil else { return }
         let container = store.context.container
+        let includesTasks = store.showsTodo
         isBuilding = builtRevision < 0
         pending = Task { [indexer] in
-            let index = await indexer.build(container: container)
+            let index = await indexer.build(container: container, includesTasks: includesTasks)
             self.index = index
             self.builtRevision = target
             self.generation += 1

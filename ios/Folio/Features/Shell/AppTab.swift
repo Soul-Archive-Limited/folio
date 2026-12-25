@@ -4,8 +4,8 @@ import SwiftUI
 /// (Batch P); Classic shows the other four (`AppDesign.tabs`).
 enum AppTab: Hashable, CaseIterable {
     case calendar, journal, todo, tonight, profile
-    /// Daylight and Atlas: the "+" circle beside the tab bar (Batch P polish). It's never the
-    /// selected tab — choosing it opens the Add sheet and the tab bar stays where it was.
+    /// The "+" circle beside the tab bar. It's never the selected tab — choosing it opens a new
+    /// page in the half sheet and the tab bar stays where it was.
     case add
 
     /// Journal and To-do minimise the tab bar on scroll (SPEC §2).

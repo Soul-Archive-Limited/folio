@@ -15,7 +15,7 @@ export default function Categories() {
   const [editing, setEditing] = useState<Rec<CategoryData> | 'new' | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const list = store.categories();
-  const count = (id: string) => store.entries().filter((e) => sameId(e.data.categoryID, id)).length + store.tasks().filter((t) => sameId(t.data.categoryID, id)).length;
+  const count = (id: string) => store.entries().filter((e) => sameId(e.data.categoryID, id)).length + (store.showsTodo ? store.tasks() : []).filter((t) => sameId(t.data.categoryID, id)).length;
 
   function move(from: number, to: number) {
     if (to < 0 || to >= list.length || from === to) return;

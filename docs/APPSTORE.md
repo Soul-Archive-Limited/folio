@@ -2,6 +2,8 @@
 
 What to type into App Store Connect, field by field. Brought up to date on 24 Dec 2026 for the three designs and public sign-up; re-check the items marked **before public release**. Sources and reasoning: DECISIONS 143, 209–211. Apple's rules were checked on 2026-10-29.
 
+The trader declaration is done (Business → Compliance; per app: Distribution → App Compliance, seen 25 Dec 2026).
+
 ## Listing (version 1.0, Batch O)
 
 | Field | Value | Limit |

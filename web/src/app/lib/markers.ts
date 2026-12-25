@@ -21,7 +21,7 @@ export interface DayMarker {
 export const byTimeInDay = (a: Rec<EntryData>, b: Rec<EntryData>) =>
   (a.data.minutesFromMidnight ?? -1) - (b.data.minutesFromMidnight ?? -1) || a.data.createdAt - b.data.createdAt;
 
-/** Every live entry and dated task by day, rebuilt when the store changes. */
+/** Every live entry and dated task (none while to-dos are hidden) by day, rebuilt when the store changes. */
 export function indexByDay(store: DiaryStore): Map<string, DayIndex> {
   const index = new Map<string, DayIndex>();
   const at = (day: string) => {
@@ -30,7 +30,7 @@ export function indexByDay(store: DiaryStore): Map<string, DayIndex> {
     return slot;
   };
   for (const e of store.entries()) at(e.data.dayKey).entries.push(e);
-  for (const t of store.tasks()) if (t.data.dayKey) at(t.data.dayKey).tasks.push(t);
+  if (store.showsTodo) for (const t of store.tasks()) if (t.data.dayKey) at(t.data.dayKey).tasks.push(t);
   for (const slot of index.values()) {
     slot.entries.sort(byTimeInDay);
     slot.tasks.sort((a, b) => (a.data.minutesFromMidnight ?? -1) - (b.data.minutesFromMidnight ?? -1) || a.data.sortIndex - b.data.sortIndex);

@@ -1,9 +1,8 @@
 import Foundation
-import os
 
 /// Bringing in a paper diary page (Batch J): pages from the document camera or Photos → text
-/// read on the device → a suggested date → a new entry with the scans as photos and the text
-/// to edit.
+/// read on the device → a suggested date → added to the page being written, the scans as photos
+/// and the text to edit.
 @Observable
 final class ScanModel {
     enum Phase: Equatable { case choosing, reading, review }
@@ -13,45 +12,38 @@ final class ScanModel {
     var text = ""
     var day: DayKey
     private(set) var suggestedDay: DayKey?
-    private(set) var isSaving = false
-    @ObservationIgnored private let logger = Logger(subsystem: "com.devilsense.folio", category: "scan")
+    private(set) var isAdding = false
+    private let composer: ComposerModel
 
-    init(today: DayKey) {
-        day = today
+    init(composer: ComposerModel) {
+        self.composer = composer
+        day = composer.day
     }
 
-    /// The 10-photo limit per entry applies (SPEC §5).
-    var droppedPages: Int { max(images.count - Entry.maximumPhotos, 0) }
+    /// The scans the page has room for: 10 photos in all (SPEC §5), counting its own.
+    private(set) var keptImages: [Data] = []
+    var droppedPages: Int { images.count - keptImages.count }
 
     func read(_ pages: [Data], today: DayKey) async {
         guard !pages.isEmpty else { return }
         images = pages
+        keptImages = Array(pages.prefix(composer.remainingPhotoSlots))
         phase = .reading
         let result = await PageReader.read(pages)
         text = result.text
         suggestedDay = PageDateFinder.suggest(in: result.pages.first ?? "", today: today)
             ?? PageDateFinder.suggest(in: result.text, today: today)
-        if let suggestedDay { day = suggestedDay }
+        // An empty new page takes the date on the paper; one with writing keeps its day unless asked.
+        if let suggestedDay, composer.isNew, !composer.hasContent { day = suggestedDay }
         phase = .review
     }
 
-    /// Creates the entry: the text as plain paragraphs, the scans as photos (GPS stripped and
-    /// resized like any photo).
-    func save(to store: DiaryStore) async -> Entry? {
-        isSaving = true
-        defer { isSaving = false }
-        let lines = text.components(separatedBy: .newlines)
-        let document = RichDocument(blocks: lines.map { RichDocument.Block(.paragraph, runs: $0.isEmpty ? [] : [RichDocument.Run($0)]) })
-        guard let entry = try? store.createEntry(title: "", body: MarkdownCodec.markdown(from: document), day: day,
-                                                 categoryID: store.settings().defaultCategoryID) else { return nil }
-        let processor = PhotoProcessor()
-        for image in images.prefix(Entry.maximumPhotos) {
-            do {
-                _ = try store.addPhoto(try await processor.process(image), to: entry)
-            } catch {
-                logger.error("Scan page couldn't be added: \(String(describing: type(of: error)), privacy: .public)")
-            }
-        }
-        return entry
+    /// Adds the text and the scans (GPS stripped and resized like any photo) to the page.
+    func add() async {
+        isAdding = true
+        defer { isAdding = false }
+        composer.day = day
+        composer.insertScannedText(text)
+        for image in keptImages { await composer.addPhoto(data: image) }
     }
 }

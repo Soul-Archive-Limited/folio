@@ -97,10 +97,14 @@ enum AppDesign: String, CaseIterable, Identifiable, Sendable {
     /// Classic's floating "+" above the bar was the odd one out).
     var hasProfileTab: Bool { self == .classic }
 
-    /// The tabs in order, as the tab bar shows them (the tour measures them by index).
-    var tabs: [AppTab] {
-        // Daylight and Atlas: four tabs and the "+" circle; Profile opens from the calendar (Batch P polish).
-        hasTonightTab ? [.calendar, .journal, .todo, .tonight] : [.calendar, .journal, .todo, .profile]
+    /// The tabs in order, as the tab bar shows them (the tour measures them by index). To-do is
+    /// left out while it's turned off (`TodoSetting`).
+    var tabs: [AppTab] { tabs(showsTodo: TodoSetting.isOn()) }
+
+    func tabs(showsTodo: Bool) -> [AppTab] {
+        // Daylight and Atlas: Tonight takes Profile's place, which opens from the calendar (Batch P polish).
+        let tabs: [AppTab] = [.calendar, .journal, .todo, hasTonightTab ? .tonight : .profile]
+        return showsTodo ? tabs : tabs.filter { $0 != .todo }
     }
 
     /// The design picked on this device; Classic until someone chooses.

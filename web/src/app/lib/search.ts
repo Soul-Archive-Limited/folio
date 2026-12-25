@@ -111,7 +111,7 @@ export function documents(store: DiaryStore) {
     }
     docs.push(doc);
   }
-  for (const t of store.tasks().sort((a, b) => (b.data.dayKey ?? '').localeCompare(a.data.dayKey ?? ''))) {
+  if (store.showsTodo) for (const t of store.tasks().sort((a, b) => (b.data.dayKey ?? '').localeCompare(a.data.dayKey ?? ''))) {
     docs.push(taskDoc(t, store.subtasksOf(t.id).map((s) => s.data.title)));
   }
   const categoryWords = new Map(store.categories().map((c) => [c.id.toLowerCase(), words(c.data.name)]));

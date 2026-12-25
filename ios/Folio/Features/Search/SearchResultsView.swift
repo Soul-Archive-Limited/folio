@@ -25,8 +25,7 @@ struct SearchResultsView: View {
                         .padding(.top, 60)
                 } else if !model.isActive {
                     EmptyStateView(systemImage: "magnifyingglass",
-                                   message: model.filters.scope == .tasksOnly ? "Search your tasks and subtasks."
-                                       : "Search titles, pages, categories and tasks. Everything stays on this iPhone.")
+                                   message: prompt)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                 } else if model.entries.isEmpty && model.tasks.isEmpty {
@@ -63,6 +62,12 @@ struct SearchResultsView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .accessibilityIdentifier("search-results")
+    }
+
+    private var prompt: LocalizedStringKey {
+        if model.filters.scope == .tasksOnly { return "Search your tasks and subtasks." }
+        return store.showsTodo ? "Search titles, pages, categories and tasks. Everything stays on this iPhone."
+            : "Search titles, pages and categories. Everything stays on this iPhone."
     }
 
     private var noMatchesMessage: String {

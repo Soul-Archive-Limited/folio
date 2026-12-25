@@ -25,14 +25,16 @@ struct DaylightDayPanel: View {
             title(day: day, today: today, tasks: tasks)
             VStack(alignment: .leading, spacing: Spacing.l) {
                 journal(day: day, today: today, entries: entries)
-                DaylightSection(title: "To-do") {
-                    VStack(spacing: 0) {
-                        ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
-                            DaylightTaskRow(task: task) { store.setCompleted(task, !task.isCompleted) }
-                                .staggeredAppear(index: entries.count + index)
+                if store.showsTodo {
+                    DaylightSection(title: "To-do") {
+                        VStack(spacing: 0) {
+                            ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+                                DaylightTaskRow(task: task) { store.setCompleted(task, !task.isCompleted) }
+                                    .staggeredAppear(index: entries.count + index)
+                            }
+                            DaylightTaskField(day: day)
+                                .padding(.top, Spacing.xs)
                         }
-                        DaylightTaskField(day: day)
-                            .padding(.top, Spacing.xs)
                     }
                 }
                 if !events.isEmpty {

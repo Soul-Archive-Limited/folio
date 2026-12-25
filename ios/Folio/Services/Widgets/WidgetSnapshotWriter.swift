@@ -72,7 +72,7 @@ final class WidgetSnapshotWriter {
         }
 
         let window = [today.rawValue, today.adding(days: 1).rawValue]
-        let tasks = store.allTasks()
+        let tasks = (store.showsTodo ? store.allTasks() : [])
             .filter { task in
                 guard let raw = task.dayKey else { return false }
                 return window.contains(raw) || (raw < today.rawValue && !task.isCompleted)
@@ -108,7 +108,7 @@ final class WidgetSnapshotWriter {
         if let year = store.greetingSummary().onThisDayYear { onThisDay[today.rawValue] = year }
 
         return WidgetSnapshot(writtenAt: .now, greetings: greetings, tasks: Array(tasks), months: months,
-                              showsDetails: details, onThisDayYears: onThisDay)
+                              showsDetails: details, onThisDayYears: onThisDay, showsTodo: store.showsTodo)
     }
 
     /// The month's photo tiles: the 240 px thumbnails already stored, nothing new is made.

@@ -82,6 +82,13 @@
       "dark": "#1E6A86"
     }
   },
+  "moods": {
+    "rough": { "light": "#7C93CC", "dark": "#8198D2" },
+    "low": { "light": "#8FBEDC", "dark": "#93C2E0" },
+    "okay": { "light": "#E6CA86", "dark": "#EACF8E" },
+    "good": { "light": "#F6B25A", "dark": "#F8B762" },
+    "great": { "light": "#FA8757", "dark": "#FC8E60" }
+  },
   "categories": {
     "indigo": {
       "light": "#4657D1",

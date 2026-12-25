@@ -24,7 +24,7 @@ export function EntryCard({ entry, style, showDate }: { entry: Rec<EntryData>; s
         <span className="t" style={{ display: 'block' }}>{title}</span>
         {preview && entry.data.title.trim() && <span className="p">{preview}</span>}
         <span className="meta">
-          {moodOf(entry.data.mood) && <span title={moodOf(entry.data.mood)!.title}><MoodGlyph mood={entry.data.mood} size={13} /></span>}
+          {moodOf(entry.data.mood) && <span title={moodOf(entry.data.mood)!.title}><MoodGlyph mood={entry.data.mood} size={17} /></span>}
           <CategoryChip id={entry.data.categoryID} />
           {place && <PlaceLine place={place} />}
           {(showDate || time) && <span className="caption ink3">{[showDate && formatShort(entry.data.dayKey), time].filter(Boolean).join(' · ')}</span>}

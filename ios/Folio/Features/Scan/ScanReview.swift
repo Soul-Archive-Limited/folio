@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Checking a scan before it's saved (Batch J): the pages, the date found on them, the text.
+/// Checking a scan before it's added to the page (Batch J): the pages, the date found on them, the text.
 struct ScanReview: View {
     @Bindable var model: ScanModel
     @Environment(DiaryStore.self) private var store
@@ -10,7 +10,7 @@ struct ScanReview: View {
             Section {
                 ScrollView(.horizontal) {
                     HStack(spacing: Spacing.s) {
-                        ForEach(Array(model.images.prefix(Entry.maximumPhotos).enumerated()), id: \.offset) { _, data in
+                        ForEach(Array(model.keptImages.enumerated()), id: \.offset) { _, data in
                             if let image = UIImage(data: data) {
                                 Image(uiImage: image).resizable().scaledToFill()
                                     .frame(width: 84, height: 112).clipShape(.rect(cornerRadius: 12))
@@ -21,14 +21,14 @@ struct ScanReview: View {
                 }
                 .scrollIndicators(.hidden)
                 if model.droppedPages > 0 {
-                    Text("An entry keeps 10 photos; the last \(model.droppedPages) pages are left out — their text is kept.")
+                    Text("A page keeps 10 photos, so ^[\(model.droppedPages) scan](inflect: true) won't be kept as a photo. The text is.")
                         .folioFont(.caption).foregroundStyle(.inkSecondary)
                 }
             } header: {
                 Text("^[\(model.images.count) page](inflect: true)")
             }
             Section {
-                DatePicker("Day", selection: dayBinding, in: ...store.today.adding(days: 1).utcDate, displayedComponents: .date)
+                DatePicker("Day", selection: dayBinding, in: ...max(store.today.adding(days: 1), model.day).utcDate, displayedComponents: .date)
                     .environment(\.timeZone, .gmt)
                 if let suggested = model.suggestedDay {
                     Label {

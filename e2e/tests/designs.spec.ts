@@ -53,13 +53,35 @@ test.describe.serial('Designs', () => {
 
     await go(page, '/app/tonight');
     await expect(page.getByRole('heading', { name: 'Tonight' })).toBeVisible();
+    await page.screenshot({ path: `test-results/designs/${info.project.name}-tonight-ask.png`, fullPage: true });
+    await noSeriousAxe();
     await page.getByRole('radio', { name: 'Good' }).click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/designs/${info.project.name}-tonight-chosen.png` });
     await page.getByLabel('One line about today (optional)').fill('A quiet evening.');
     await page.getByRole('button', { name: 'Keep today as Good' }).click();
     await expect(page.getByText('Today is kept').first()).toBeVisible();
     await expect(page.getByText('A good day').first()).toBeVisible();
     await page.screenshot({ path: `test-results/designs/${info.project.name}-tonight.png` });
     await noSeriousAxe();
+  });
+
+  test('To-do off hides the page and every task, and on brings them back', async ({}, info) => {
+    const todo = `Water the plants (${info.project.name})`;
+    const setting = page.getByLabel('Show To-do');
+    await go(page, '/app/profile/todo');
+    await setting.uncheck();
+    await page.screenshot({ path: `test-results/designs/${info.project.name}-todo-off.png` });
+    await noSeriousAxe();
+    await go(page, '/app');
+    await expect(page.locator('.dl-sheet')).toBeVisible();
+    await expect(page.locator('.dl-sheet').getByRole('heading', { name: 'To-do' })).toHaveCount(0);
+    await expect(page.getByText(todo)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'To-do' })).toHaveCount(0);
+    await go(page, '/app/profile/todo');
+    await setting.check();
+    await go(page, '/app/todo');
+    await expect(page.getByText(todo).first()).toBeVisible();
   });
 
   test('Atlas: dark, the month as a cover, a day full screen with one more line', async ({}, info) => {

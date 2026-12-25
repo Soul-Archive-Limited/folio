@@ -9,9 +9,9 @@ enum OnboardingStep: Int, CaseIterable, Hashable, Identifiable {
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
 }
 
-/// What you'll keep in Folio (step 3). Each makes a matching category, except Tasks.
+/// What you'll keep in Folio (step 3). Each makes a matching category.
 enum OnboardingUse: String, CaseIterable, Identifiable {
-    case memories, travel, tasks, oldDiaries, gratitude, work
+    case memories, travel, oldDiaries, gratitude, work, ideas
 
     var id: Self { self }
 
@@ -19,10 +19,10 @@ enum OnboardingUse: String, CaseIterable, Identifiable {
         switch self {
         case .memories: "Memories"
         case .travel: "Travel"
-        case .tasks: "Tasks"
         case .oldDiaries: "Old diaries"
         case .gratitude: "Gratitude"
         case .work: "Work"
+        case .ideas: "Ideas"
         }
     }
 
@@ -30,22 +30,22 @@ enum OnboardingUse: String, CaseIterable, Identifiable {
         switch self {
         case .memories: "heart"
         case .travel: "airplane"
-        case .tasks: "checklist"
         case .oldDiaries: "book.closed"
         case .gratitude: "sun.max"
         case .work: "briefcase"
+        case .ideas: "lightbulb"
         }
     }
 
     /// The category it creates: name, colour, symbol.
-    var category: (name: String, color: CategoryColor, symbol: String)? {
+    var category: (name: String, color: CategoryColor, symbol: String) {
         switch self {
         case .memories: (String(localized: "Memories"), .rose, "heart")
         case .travel: (String(localized: "Travel"), .ocean, "airplane")
-        case .tasks: nil
         case .oldDiaries: (String(localized: "Old diaries"), .sand, "book.closed")
         case .gratitude: (String(localized: "Gratitude"), .sage, "sun.max")
         case .work: (String(localized: "Work"), .graphite, "briefcase")
+        case .ideas: (String(localized: "Ideas"), .teal, "lightbulb")
         }
     }
 }
@@ -80,7 +80,8 @@ final class OnboardingModel {
         }
         let existing = Set(store.categories().map { $0.name.lowercased() })
         for use in OnboardingUse.allCases where uses.contains(use) {
-            guard let category = use.category, !existing.contains(category.name.lowercased()) else { continue }
+            let category = use.category
+            guard !existing.contains(category.name.lowercased()) else { continue }
             _ = try? store.createCategory(name: category.name, color: category.color, symbol: category.symbol)
         }
         UserDefaults.standard.set(uses.map(\.rawValue).sorted(), forKey: Self.usesKey)

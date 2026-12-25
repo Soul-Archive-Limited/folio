@@ -78,7 +78,7 @@ struct SearchIndexTests {
     private func day(_ raw: String) throws -> DayKey { try #require(DayKey(rawValue: raw)) }
 
     private func build() async -> SearchIndex {
-        await SearchIndexer().build(container: container)
+        await SearchIndexer().build(container: container, includesTasks: true)
     }
 
     @Test("Finds titles, body text, category names, tasks and subtasks; skips Recently Deleted")
@@ -130,13 +130,13 @@ struct SearchIndexTests {
     func incremental() async throws {
         let indexer = SearchIndexer()
         let entry = try store.createEntry(title: "Garden", body: "", day: day("2026-04-01"))
-        #expect(await indexer.build(container: container).search(SearchQuery(text: "garden")).count == 1)
+        #expect(await indexer.build(container: container, includesTasks: true).search(SearchQuery(text: "garden")).count == 1)
         try store.updateEntry(entry, title: "Allotment", body: "", categoryID: nil)
-        let second = await indexer.build(container: container)
+        let second = await indexer.build(container: container, includesTasks: true)
         #expect(second.search(SearchQuery(text: "garden")).isEmpty)
         #expect(second.search(SearchQuery(text: "allot")).count == 1)
         store.trash(entry)
-        #expect(await indexer.build(container: container).search(SearchQuery(text: "allot")).isEmpty)
+        #expect(await indexer.build(container: container, includesTasks: true).search(SearchQuery(text: "allot")).isEmpty)
     }
 
     @Test("10,000 entries: a query takes well under a frame budget's worth of work")

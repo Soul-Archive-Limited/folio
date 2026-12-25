@@ -24,6 +24,8 @@ final class DiaryStore {
     @ObservationIgnored var onLocalChange: (() -> Void)?
     /// The look as last sent or received, so only a change made here is sent.
     @ObservationIgnored var syncedLook = LookSettings.current()
+    /// Where the to-do switch lives; tests use their own.
+    @ObservationIgnored var preferences = UserDefaults.standard
     /// Called after "Erase data on this iPhone", so sync pulls the account's copy again.
     @ObservationIgnored var onErase: (() -> Void)?
     /// True while sync applies remote changes, which aren't local edits.
@@ -65,9 +67,17 @@ final class DiaryStore {
         return fetch(descriptor).sorted(by: Self.entryOrder)
     }
 
-    /// A day's tasks; subtasks live under their parent, not on their own (Batch I).
-    func tasks(on day: DayKey) -> [TaskItem] {
+    /// Whether to-dos show at all (`TodoSetting`). Changing it bumps `revision`
+    /// (`lookChanged()`), so everything that lists tasks redraws.
+    var showsTodo: Bool {
         _ = revision
+        return TodoSetting.isOn(in: preferences)
+    }
+
+    /// A day's tasks, none while to-dos are hidden; subtasks live under their parent, not on
+    /// their own (Batch I).
+    func tasks(on day: DayKey) -> [TaskItem] {
+        guard showsTodo else { return [] }
         let raw: String? = day.rawValue
         let descriptor = FetchDescriptor<TaskItem>(predicate: #Predicate {
             $0.dayKey == raw && !$0.isTombstone && $0.trashedAt == nil && $0.parentID == nil
@@ -158,7 +168,7 @@ final class DiaryStore {
         let entries = fetch(FetchDescriptor<Entry>(predicate: #Predicate { keys.contains($0.dayKey) && !$0.isTombstone && $0.trashedAt == nil }))
         // `??` inside #Predicate compiles but crashes in SQL generation; compare optionals instead.
         let optionalKeys: [String?] = keys
-        let tasks = fetch(FetchDescriptor<TaskItem>(predicate: #Predicate {
+        let tasks = !showsTodo ? [] : fetch(FetchDescriptor<TaskItem>(predicate: #Predicate {
             optionalKeys.contains($0.dayKey) && !$0.isTombstone && $0.trashedAt == nil && $0.parentID == nil
         }))
 
@@ -190,7 +200,7 @@ final class DiaryStore {
     func greetingSummary() -> GreetingSummary {
         let today = today
         let todayRaw = today.rawValue
-        let open = fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isCompleted && !$0.isTombstone && $0.trashedAt == nil && $0.dayKey != nil }))
+        let open = !showsTodo ? [] : fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isCompleted && !$0.isTombstone && $0.trashedAt == nil && $0.dayKey != nil && $0.parentID == nil }))
         let tasksToday = open.count { $0.dayKey == todayRaw }
         let overdue = open.count { ($0.dayKey ?? todayRaw) < todayRaw }
 
@@ -579,7 +589,8 @@ final class DiaryStore {
         commit()
     }
 
-    /// Design, theme colour, season effect or celebrations changed on this device: sync them.
+    /// Design, theme colour, season effect, celebrations or the to-do switch changed on this
+    /// device: sync them.
     func lookChanged() {
         // A look being written in from the account posts this too; it's recorded once applied.
         guard !isApplyingRemote else { return }

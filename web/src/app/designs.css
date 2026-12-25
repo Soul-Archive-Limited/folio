@@ -126,7 +126,7 @@ html:root[data-design='atlas'] { --bg: var(--atlas-base); --ink: var(--atlas-ink
 /* MARK: Tonight (Daylight and Atlas) */
 .tonight { position: relative; }
 .tonight-backdrop { position: absolute; inset: 0 0 auto; height: 520px; z-index: 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 30%, transparent); }
-.tonight-backdrop img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.tonight-backdrop img { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; filter: blur(44px) saturate(1.2); transform: scale(1.2); }
 :root[data-design='atlas'] .tonight-backdrop img { opacity: 1; filter: blur(24px) brightness(0.5); transform: scale(1.1); }
 .tonight-page { position: relative; z-index: 1; display: grid; gap: 20px; max-width: 760px; margin: 0 auto; }
 .tonight-head p { margin: 2px 0 0; }
@@ -136,33 +136,28 @@ html:root[data-design='atlas'] { --bg: var(--atlas-base); --ink: var(--atlas-ink
 :root[data-design='daylight'][data-theme='dark'] .tonight-card { border-color: rgb(255 255 255 / 0.12); }
 @media (prefers-color-scheme: dark) { :root[data-design='daylight']:not([data-theme='light']) .tonight-card { border-color: rgb(255 255 255 / 0.12); } }
 :root[data-design='atlas'] .tonight-card { border-color: rgb(255 255 255 / 0.1); background: rgb(255 255 255 / 0.06); box-shadow: none; }
-:root[data-design='atlas'] .tonight-card.checkin { justify-items: center; text-align: center; }
+.tonight-card.checkin { justify-items: center; text-align: center; }
 .tonight-card > p, .tonight-row h2 { margin: 0; }
-.tonight-ask { font-weight: 600; color: var(--ink-secondary); }
-:root[data-design='atlas'] .tonight-ask { font-size: 17px; color: var(--ink); }
-.tonight-word { margin-top: -8px !important; font-size: 56px; font-weight: 700; letter-spacing: -2px; line-height: 1.05; color: var(--daylight-ink); }
-.tonight-word.none { color: var(--ink-tertiary); }
-.tonight-moods { display: flex; gap: 6px; width: 100%; }
-.tonight-moods button { flex: 1; display: grid; justify-items: center; gap: 6px; padding: 8px 0; border: 0; border-radius: 16px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; }
-.tonight-moods button[aria-checked='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+.tonight-ask { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
+.tonight-card.checkin > p { margin-top: -8px; }
+.tonight-more { display: grid; gap: 14px; width: 100%; animation: fade 0.25s; }
 .tonight-line { width: 100%; min-height: 52px; padding: 14px 16px; resize: vertical; border: 0; border-radius: 16px; font: inherit; font-size: 16px; color: var(--ink);
   background: color-mix(in srgb, var(--daylight-sheet) 60%, transparent); }
 :root[data-design='atlas'] .tonight-line { background: rgb(255 255 255 / 0.08); }
 .tonight-keep { width: 100%; min-height: 52px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; background: var(--daylight-ink); color: var(--daylight-page); cursor: pointer; }
 :root[data-design='atlas'] .tonight-keep { background: var(--atlas-ink); color: var(--atlas-base); }
-.tonight-keep:disabled { opacity: 0.35; cursor: default; }
 .tonight-foot { text-align: center; font-size: 13px; }
 .tonight-kept { color: var(--done); }
 .tonight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tonight-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; }
-.tonight-day { position: relative; aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; border: 0; border-radius: 10px; cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 7%, transparent); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
-.tonight-day.written { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
-.tonight-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
-.tonight-day img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tonight-day img + span { position: relative; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6); }
+.tonight-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px 0; justify-items: center; }
+.tonight-day { display: grid; justify-items: center; gap: 4px; min-width: 44px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; }
+.tonight-day i { width: 34px; height: 34px; overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.tonight-day.written i { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.tonight-day.today { color: var(--accent-text); }
+.tonight-day.today i { box-shadow: 0 0 0 2px var(--daylight-sheet), 0 0 0 4px var(--accent); }
+.tonight-day img { width: 100%; height: 100%; object-fit: cover; }
 
-/* MARK: Profile → Design, and "Add to <day>" */
+/* MARK: Profile → Design */
 .design-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
 .design-option { display: grid; justify-items: center; gap: 10px; padding: 14px 10px; border-radius: 22px; color: var(--ink); font: inherit; cursor: pointer; }
 .design-option[aria-checked='true'] { box-shadow: 0 0 0 2.5px var(--accent); }
@@ -178,7 +173,6 @@ html:root[data-design='atlas'] { --bg: var(--atlas-base); --ink: var(--atlas-ink
 .design-detail { display: grid; gap: 6px; padding: 18px; }
 .design-detail p { margin: 0; }
 .design-detail ul { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 1.2em; }
-.menu-title { margin: 6px 12px 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   .atlas-day, .atlas-cover { animation: fade 0.2s; }

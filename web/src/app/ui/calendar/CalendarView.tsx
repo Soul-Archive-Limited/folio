@@ -132,7 +132,7 @@ export default function CalendarView({ selected, onSelect, composing, design }: 
         <div className="modal-host" style={{ background: 'none', display: 'block' }} onClick={() => setMenu(null)}>
           <div className="menu glass" role="menu" style={{ position: 'fixed', left: Math.min(menu.x, innerWidth - 240), top: Math.min(menu.y, innerHeight - 120) }}>
             <button role="menuitem" onClick={() => { onSelect(menu.day); openComposer({ dayKey: menu.day }); }}><Icon name="edit" small />New entry for this day</button>
-            <button role="menuitem" onClick={() => { onSelect(menu.day); openTask({ dayKey: menu.day }); }}><Icon name="todo" small />New task for this day</button>
+            {store.showsTodo && <button role="menuitem" onClick={() => { onSelect(menu.day); openTask({ dayKey: menu.day }); }}><Icon name="todo" small />New task for this day</button>}
           </div>
         </div>
       )}

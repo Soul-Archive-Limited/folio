@@ -19,9 +19,9 @@ struct MarkersKeyView: View {
             DayCellState(day: day, marker: marker, isToday: today, isSelected: selected, isInMonth: true,
                          matchesFilter: true, showsPhotoTiles: true)
         }
-        return [
+        let rows = [
             Row(id: 0, state: state(nil, today: true), title: "Today", detail: "An accent number in a thin accent outline."),
-            Row(id: 1, state: state(nil, selected: true), title: "Selected day", detail: "Filled accent. Its pages and tasks show below."),
+            Row(id: 1, state: state(nil, selected: true), title: "Selected day", detail: "Filled accent. What's on it shows below."),
             Row(id: 2, state: state(DayMarker(entryCount: 2, dotCategoryIDs: [nil, nil])), title: "Pages",
                 detail: "A dot under the number for each page, in its category's colour (up to three)."),
             Row(id: 3, state: state(DayMarker(entryCount: 1, thumbnailPhotoID: photoID)), title: "Photo",
@@ -29,6 +29,7 @@ struct MarkersKeyView: View {
             Row(id: 4, state: state(DayMarker(openTaskCount: 1)), title: "Tasks to do", detail: "A small ring in the corner."),
             Row(id: 5, state: state(DayMarker(doneTaskCount: 2)), title: "All tasks done", detail: "A green tick in the same corner."),
         ]
+        return store.showsTodo ? rows : rows.filter { !($0.state.marker?.hasTasks ?? false) }
     }
 
     /// One of the diary's own photos, or an empty tile when there are none.

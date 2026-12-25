@@ -55,7 +55,7 @@ struct PDFExportSheet: View {
             .environment(\.timeZone, .gmt)
             Section {
                 Toggle("Photos", isOn: $options.includesPhotos)
-                Toggle("Tasks", isOn: $options.includesTasks)
+                if store.showsTodo { Toggle("Tasks", isOn: $options.includesTasks) }
             } footer: {
                 Text("A book of your pages: a cover, a page for each month, then every entry with its formatting. Made on this iPhone; it goes nowhere until you share it.")
             }
@@ -104,12 +104,13 @@ struct PDFExportSheet: View {
         problem = nil
         progress = 0
         let container = store.context.container
-        let options = options
+        var options = options
+        options.includesTasks = options.includesTasks && store.showsTodo
         // Keeps going briefly if Folio is sent to the background mid-way.
         let background = UIApplication.shared.beginBackgroundTask(withName: "Folio PDF")
-        work = Task {
+        work = Task { [options] in
             defer { UIApplication.shared.endBackgroundTask(background) }
-            let made = await Task.detached(priority: .userInitiated) { () -> Swift.Result<DiaryPDF.Result, any Error> in
+            let made = await Task.detached(priority: .userInitiated) { [options] () -> Swift.Result<DiaryPDF.Result, any Error> in
                 Swift.Result {
                     try DiaryPDF.render(container: container, options: options) { value in
                         Task { @MainActor in if self.progress != nil { self.progress = value } }

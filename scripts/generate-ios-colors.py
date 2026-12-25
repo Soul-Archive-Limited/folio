@@ -53,6 +53,9 @@ for name, token in TOKENS["colors"].items():
     write(INK.get(name, name), token)
 for name, token in TOKENS["categories"].items():
     write("category" + name[0].upper() + name[1:], token)
+# Moods, Rough to Great (December 2026): the faces and Year in Pixels, on iOS and the web.
+for name, token in TOKENS["moods"].items():
+    write("mood" + name[0].upper() + name[1:], token)
 # Daylight and Atlas (Batch P): their own colours, iOS only.
 for name, token in TOKENS.get("designs", {}).items():
     write(name, token)
@@ -63,4 +66,4 @@ for name, token in TOKENS.get("themes", {}).items():
 accent = ROOT / "ios/Folio/Resources/Assets.xcassets/AppTint.colorset"
 accent.mkdir(parents=True, exist_ok=True)
 (accent / "Contents.json").write_text(json.dumps(colorset(TOKENS["colors"]["accentText"]), indent=2) + "\n")
-print(f"Wrote {len(TOKENS['colors']) + len(TOKENS['categories']) + len(TOKENS.get('designs', {})) + len(TOKENS.get('themes', {}))} colour sets to {OUT.relative_to(ROOT)}")
+print(f"Wrote {len(TOKENS['colors']) + len(TOKENS['categories']) + len(TOKENS['moods']) + len(TOKENS.get('designs', {})) + len(TOKENS.get('themes', {}))} colour sets to {OUT.relative_to(ROOT)}")

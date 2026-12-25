@@ -54,7 +54,7 @@ struct AtlasPageCard: View {
             HStack(spacing: Spacing.xxs) {
                 if let time { Text(time, format: .dateTime.hour().minute()) }
                 if let mood {
-                    MoodGlyph(mood: mood, size: 11)
+                    MoodGlyph(mood: mood, size: 16)
                     Text(mood.title)
                 }
             }

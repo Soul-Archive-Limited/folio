@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// The composer's glass tool row (SPEC §6.4): Aa · Photo · Camera · Category · Mood · Place · Mic · ✦.
+/// The composer's glass tool row (SPEC §6.4): Aa · Photo · Camera and scan · Category · Mood · Place · Mic · ✦.
 /// It sits in the bottom safe-area inset, so it rests at the bottom of the sheet and rides
 /// above the keyboard when one is up: the tools are reachable with or without typing.
 struct ComposerToolRow: View {
@@ -9,6 +9,7 @@ struct ComposerToolRow: View {
     /// Nil when dictation isn't available for the chosen language: the mic is hidden, and
     /// Profile points to the keyboard's own mic instead (SPEC §8).
     var onDictate: (() -> Void)?
+    let onScan: () -> Void
     /// Nil when Apple's on-device model isn't available: ✦ is hidden (SPEC §9).
     var onWritingTool: ((WritingTool) -> Void)?
 
@@ -38,7 +39,7 @@ struct ComposerToolRow: View {
         HStack(spacing: spacing) {
             FormatButton(model: model)
             ComposerPhotoPickerButton(model: model)
-            ComposerCameraButton(model: model)
+            ComposerCameraButton(model: model, onScan: onScan)
             ComposerCategoryMenu(selection: $model.categoryID)
             ComposerMoodButton(mood: $model.mood)
             ComposerPlaceButton(model: model)

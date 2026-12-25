@@ -19,6 +19,7 @@ extension FocusedValues {
 
 struct FolioCommands: Commands {
     @FocusedValue(\.folioCommands) private var handler
+    @AppStorage(TodoSetting.key) private var showsTodo = true
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -26,11 +27,12 @@ struct FolioCommands: Commands {
                 .keyboardShortcut("n")
             Button("New Task") { handler?.perform(.newTask) }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(!showsTodo)
         }
         CommandMenu("Go") {
             Button("Calendar") { handler?.perform(.tab(.calendar)) }.keyboardShortcut("1")
             Button("Journal") { handler?.perform(.tab(.journal)) }.keyboardShortcut("2")
-            Button("To-do") { handler?.perform(.tab(.todo)) }.keyboardShortcut("3")
+            Button("To-do") { handler?.perform(.tab(.todo)) }.keyboardShortcut("3").disabled(!showsTodo)
             Button("Profile") { handler?.perform(.tab(.profile)) }.keyboardShortcut("4")
             // Daylight and Atlas only (Batch P); Classic ignores it.
             Button("Tonight") { handler?.perform(.tab(.tonight)) }.keyboardShortcut("5")

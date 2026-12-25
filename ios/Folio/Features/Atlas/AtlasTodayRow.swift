@@ -38,6 +38,10 @@ struct AtlasTodayRow: View {
     }
 
     private func summary(open: Int, pages: Int) -> String {
+        guard store.showsTodo else {
+            return pages == 0 ? String(localized: "No pages yet")
+                : String(AttributedString(localized: "^[\(pages) page](inflect: true)").characters)
+        }
         let tasks = open == 0
             ? String(localized: "Nothing left to do")
             : String(AttributedString(localized: "^[\(open) to-do](inflect: true) left").characters)

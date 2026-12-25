@@ -112,7 +112,7 @@ struct TonightScreen: View {
                 .foregroundStyle(.inkSecondary)
         }
         .padding(Spacing.m)
-        .folioGlass(in: .rect(cornerRadius: Radius.card))
+        .modifier(TonightCardSurface())
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
     }
 

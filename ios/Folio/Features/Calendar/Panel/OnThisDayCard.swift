@@ -24,7 +24,7 @@ struct OnThisDayCard: View {
                                 .foregroundStyle(.inkSecondary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
-                            if let mood = entry.mood.flatMap(Mood.init(rawValue:)) { MoodGlyph(mood: mood, size: 12) }
+                            if let mood = entry.mood.flatMap(Mood.init(rawValue:)) { MoodGlyph(mood: mood, size: 16) }
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.inkTertiary)
                         }
                         .frame(minHeight: 32)

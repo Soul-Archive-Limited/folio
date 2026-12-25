@@ -19,6 +19,9 @@ function block(mode) {
   for (const [name, t] of Object.entries(tokens.categories)) {
     lines.push(`  --cat-${name}: ${t[mode].toLowerCase()};`);
   }
+  for (const [name, t] of Object.entries(tokens.moods)) {
+    lines.push(`  --mood-${name}: ${t[mode].toLowerCase()};`);
+  }
   // Daylight and Atlas (Profile → Design), on the web as on the iPhone (DECISIONS 344).
   for (const [name, t] of Object.entries(tokens.designs)) {
     lines.push(`  --${kebab(name)}: ${t[mode].toLowerCase()};`);

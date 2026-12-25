@@ -66,8 +66,10 @@ struct ProfileStatsRow: View {
             stat("Days written on", value: stats.daysWrittenOn, to: .daysWrittenOn)
             divider
             stat("Photos", value: stats.photos, to: .photos)
-            divider
-            stat("Tasks done", value: stats.tasksDone, to: .tasksDone)
+            if store.showsTodo {
+                divider
+                stat("Tasks done", value: stats.tasksDone, to: .tasksDone)
+            }
         }
         .padding(.vertical, Spacing.xs)
         .folioGlass(in: .rect(cornerRadius: Radius.card))

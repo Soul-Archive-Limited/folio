@@ -28,7 +28,7 @@ struct TourModelTests {
     @Test("Six steps, each knows its number")
     func count() {
         #expect(TourStep.allCases.count == 6)
-        #expect(TourStep.tapDay.rawValue == 2 && TourStep.profile.isLast)
+        #expect(TourStep.tapDay.rawValue == 2 && makeTour(FakeApp()).steps == TourStep.allCases)
     }
 
     @Test("Next from the composer step closes an empty composer and switches to To-do")
@@ -45,6 +45,19 @@ struct TourModelTests {
         #expect(app.tab == .profile)
         tour.next()
         #expect(!tour.isRunning)
+    }
+
+    @Test("With To-do turned off the tour has five steps and goes from the composer to Profile")
+    func withoutTodo() {
+        defaults.set(false, forKey: TodoSetting.key)
+        let app = FakeApp()
+        let tour = makeTour(app)
+        #expect(tour.steps.count == 5 && !tour.steps.contains(.todo))
+        tour.go(to: .composerTools)
+        tour.next()
+        #expect(tour.current == .profile && app.tab == .profile)
+        tour.back()
+        #expect(tour.current == .composerTools)
     }
 
     @Test("A composer with writing in it is never closed for the user")

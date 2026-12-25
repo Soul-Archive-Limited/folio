@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useS
 import { celebrate, setCelebrations } from './celebrate.ts';
 import type { Me } from '../lib/api.ts';
 import type { DataKey } from '../lib/crypto.ts';
-import { formatDayMonth, todayKey } from '../lib/days.ts';
+import { todayKey } from '../lib/days.ts';
 import { designOf } from '../lib/design.ts';
 import { seasonOf } from '../lib/season.ts';
 import { clearPhotoCache } from '../lib/photos.ts';
@@ -106,6 +106,7 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
       if (typing || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('.sheet:not(.closing), .modal, .menu, .print-book, .welcome')) return;
       const paths: Record<string, string> = { '1': '/app', '2': '/app/journal', '3': '/app/todo', '4': designOf(store.settings?.look) === 'classic' ? '/app/profile' : '/app/tonight' };
       const key = event.key;
+      if (!store.showsTodo && ['3', 't', 'T'].includes(key)) return;
       if (paths[key]) navigate(paths[key]);
       else if (key === 'n' || key === 'N') shortcut.current?.entry();
       else if (key === 't' || key === 'T') shortcut.current?.task();
@@ -166,8 +167,9 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
   // Day selection lives here so the composer can move an entry by tapping another day.
   const selectDay = (day: string) => setSelectedDay(day);
 
-  const tab = tabOf(route);
-  const tabs = design === 'classic' ? CLASSIC_TABS : DESIGN_TABS;
+  // An old link to To-do while it's hidden shows the calendar.
+  const tab = tabOf(route) === 'todo' && !store.showsTodo ? 'calendar' : tabOf(route);
+  const tabs = (design === 'classic' ? CLASSIC_TABS : DESIGN_TABS).filter((t) => t.tab !== 'todo' || store.showsTodo);
   const name = settings?.displayName?.trim();
   const addDay = tab === 'calendar' ? selectedDay : undefined;
   const season = seasonOf(settings?.look?.seasonEffect);
@@ -218,10 +220,10 @@ export default function Shell({ me, dataKey, onSignOut, onSessionEnded }: { me: 
         <button onClick={() => setSearching(true)}><Icon name="search" />Search</button>
       </nav>
       {tab !== 'profile' && !composer && !entry && !task && (
-        // On To-do the quick-add bar has its own + (as on the iPhone), so phones show one button.
-        // Daylight and Atlas: + asks "Add to <day>" — a page or a to-do (SPEC §6.23).
-        <FloatingAdd tab={tab} hideOnPhone={tab === 'todo' && design === 'classic'} asks={design === 'classic' ? undefined : formatDayMonth(addDay ?? todayKey())}
-          onEntry={() => diary.openComposer({ dayKey: addDay })} onTask={() => diary.openTask({ dayKey: addDay ?? todayKey() })} />
+        // The floating +: straight to a new page for the day, in every design; on To-do, a new task
+        // (Classic's phone layout has its own + in the quick-add bar there).
+        <button className={`fab icon-btn accent${tab === 'todo' && design === 'classic' ? ' hide-phone' : ''}`} aria-label={tab === 'todo' ? 'New task' : 'New page'}
+          onClick={() => tab === 'todo' ? diary.openTask({}) : diary.openComposer({ dayKey: addDay })}><Icon name="plus" /></button>
       )}
       <Suspense fallback={null}>
         {composer && <Composer request={composer} day={selectedDay} onDayChange={selectDay} onClose={() => setComposer(null)} />}
@@ -243,36 +245,4 @@ function SyncLine() {
   const { engine } = useDiary();
   const text = SYNC_TEXT[engine.status];
   return <span className="ink3" style={{ display: 'block', fontSize: 12 }}>{text}</span>;
-}
-
-/** The floating + (SPEC §2): tap = new entry (To-do: new task); long-press or right-click = both (Batch K). */
-function FloatingAdd({ tab, onEntry, onTask, hideOnPhone, asks }: { tab: string; onEntry: () => void; onTask: () => void; hideOnPhone?: boolean; asks?: string }) {
-  const [menu, setMenu] = useState(false);
-  const press = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const held = useRef(false);
-  const primary = asks ? () => setMenu(true) : tab === 'todo' ? onTask : onEntry;
-  return (
-    <>
-      <button className={`fab icon-btn accent${hideOnPhone ? ' hide-phone' : ''}`} aria-label={asks ? `Add to ${asks}` : tab === 'todo' ? 'New task' : 'New entry'} aria-haspopup="menu"
-        onClick={() => { if (held.current) { held.current = false; return; } primary(); }}
-        onContextMenu={(e) => { e.preventDefault(); setMenu(true); }}
-        onPointerDown={(e) => {
-          if (e.pointerType === 'mouse') return;
-          held.current = false;
-          press.current = setTimeout(() => { held.current = true; setMenu(true); }, 450);
-        }}
-        onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)} onPointerCancel={() => clearTimeout(press.current)}>
-        <Icon name="plus" />
-      </button>
-      {menu && (
-        <div className="modal-host" style={{ background: 'none', display: 'block' }} onClick={() => setMenu(false)}>
-          <div className="menu glass fab-menu" role="menu" aria-label={asks ? `Add to ${asks}` : undefined}>
-            {asks && <p className="caption ink3 menu-title">Add to {asks}</p>}
-            <button role="menuitem" autoFocus onClick={onEntry}><Icon name="edit" small />{asks ? 'A page' : 'New entry'}</button>
-            <button role="menuitem" onClick={onTask}><Icon name="todo" small />{asks ? 'A to-do' : 'New task'}</button>
-          </div>
-        </div>
-      )}
-    </>
-  );
 }

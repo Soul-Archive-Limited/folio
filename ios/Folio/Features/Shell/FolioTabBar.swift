@@ -48,9 +48,9 @@ struct FolioTabBar: View {
                 .buttonStyle(.plain)
                 .glassEffect(.regular.tint(.accentStrong).interactive(), in: .circle)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { layout.add = $0 }
-                .accessibilityLabel("Add")
-                .accessibilityHint("A page, a to-do, a dictated page or a scanned page")
-                .accessibilityInputLabels(["Add", "Plus", "New entry"])
+                .accessibilityLabel("New page")
+                .accessibilityHint("Opens a page to write, dictate or scan")
+                .accessibilityInputLabels(["New page", "Add", "Plus", "New entry"])
                 .accessibilityIdentifier("tab.add")
             }
         }

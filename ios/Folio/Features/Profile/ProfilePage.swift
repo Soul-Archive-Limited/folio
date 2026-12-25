@@ -3,7 +3,7 @@ import SwiftUI
 /// The pages Profile opens, iPhone-Settings style (Batch N): the root is a profile card, one
 /// row of stats and these rows; each opens its own page.
 enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
-    case account, categories, design, appearance, writing, notifications, widgets, privacy, data, help
+    case account, categories, design, appearance, writing, todo, notifications, widgets, privacy, data, help
 
     var id: Self { self }
 
@@ -14,6 +14,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         case .design: "Design"
         case .appearance: "Appearance"
         case .writing: "Writing & Dictation"
+        case .todo: "To-do"
         case .notifications: "Reminders & Notifications"
         case .widgets: "Widgets"
         case .privacy: "Privacy & Security"
@@ -30,6 +31,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         case .design: String(localized: "Design")
         case .appearance: String(localized: "Appearance")
         case .writing: String(localized: "Writing & Dictation")
+        case .todo: String(localized: "To-do")
         case .notifications: String(localized: "Reminders & Notifications")
         case .widgets: String(localized: "Widgets")
         case .privacy: String(localized: "Privacy & Security")
@@ -45,6 +47,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
         case .design: Image(systemName: "square.stack.3d.up")
         case .appearance: Image(.folioAppearance)
         case .writing: Image(.folioDictate)
+        case .todo: Image(.folioTodo)
         case .notifications: Image(.folioMemories)
         case .widgets: Image(.folioWidgets)
         case .privacy: Image(.folioLock)
@@ -56,7 +59,7 @@ enum ProfilePage: String, CaseIterable, Hashable, Identifiable {
     /// Root groups, in order.
     static let groups: [[ProfilePage]] = [
         [.account, .categories],
-        [.design, .appearance, .writing, .notifications, .widgets],
+        [.design, .appearance, .writing, .todo, .notifications, .widgets],
         [.privacy, .data, .help],
     ]
 }
@@ -100,6 +103,7 @@ nonisolated struct ProfileSetting: Identifiable, Hashable, Sendable {
         make(String(localized: "Photo tiles on calendar"), "writing", "photo tiles calendar pictures"),
         make(String(localized: "Dictation language"), "writing", "dictation voice microphone language speech"),
         make(String(localized: "Writing tools"), "writing", "writing tools intelligence sparkle apple model"),
+        make(String(localized: "Show To-do"), "todo", "todo to-do tasks list hide show turn off page tab simple"),
         make(String(localized: "On this day notification"), "notifications", "memories on this day notification morning"),
         make(String(localized: "Task reminders"), "notifications", "reminders remind notifications tasks alerts"),
         make(String(localized: "Apple Calendar events"), "notifications", "calendar events apple"),

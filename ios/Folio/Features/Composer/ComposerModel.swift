@@ -251,14 +251,7 @@ final class ComposerModel {
     /// Inserts a committed dictation phrase at the cursor (SPEC §6.11), spaced from the text
     /// before it and in the same font. Without a cursor it goes at the end.
     func insertDictation(_ phrase: String) {
-        if !hasPlacedCursor {
-            selection = AttributedTextSelection(insertionPoint: body.endIndex)
-            hasPlacedCursor = true
-        }
-        let point: AttributedString.Index = switch selection.indices(in: body) {
-        case .insertionPoint(let index): index
-        case .ranges(let ranges): ranges.ranges.first?.lowerBound ?? body.endIndex
-        }
+        let point = insertionPoint()
         let previous = point > body.startIndex ? body.characters[body.characters.index(before: point)] : nil
         let text = DictationRules.insertion(phrase, after: previous)
         guard !text.isEmpty else { return }
@@ -270,6 +263,31 @@ final class ComposerModel {
             styled.font = RichTextBridge.baseFont(writingFont)
         }
         body.replaceSelection(&selection, with: styled)
+    }
+
+    /// Puts a scanned page's text where the cursor is (at the end without one), starting on its
+    /// own line, in the plain writing font.
+    func insertScannedText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let point = insertionPoint()
+        let startsLine = point == body.startIndex || body.characters[body.characters.index(before: point)].isNewline
+        let endsLine = point == body.endIndex || body.characters[point].isNewline
+        var styled = AttributedString((startsLine ? "" : "\n") + trimmed + (endsLine ? "" : "\n"))
+        styled.font = RichTextBridge.baseFont(writingFont)
+        body.replaceSelection(&selection, with: styled)
+    }
+
+    /// The cursor, or the end of the text when the page hasn't been touched yet.
+    private func insertionPoint() -> AttributedString.Index {
+        if !hasPlacedCursor {
+            selection = AttributedTextSelection(insertionPoint: body.endIndex)
+            hasPlacedCursor = true
+        }
+        return switch selection.indices(in: body) {
+        case .insertionPoint(let index): index
+        case .ranges(let ranges): ranges.ranges.first?.lowerBound ?? body.endIndex
+        }
     }
 
     /// Swaps the most recent copy of `original` in the text for `replacement` (the dictation

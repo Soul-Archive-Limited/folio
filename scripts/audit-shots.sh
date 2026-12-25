@@ -54,7 +54,7 @@ shot avatars 5 "${base[@]}" -FolioTab profile -FolioOpen avatars
 shot category-edit 5 "${base[@]}" -FolioTab profile -FolioOpen categoryEdit
 shot deleted 5 "${base[@]}" -FolioTab profile -FolioOpen recentlyDeleted
 shot onthisday 4 "${base[@]}" -FolioNow "$(date +%F)T09:30" -FolioSelectDay "$(date +%F)"
-shot scan 7 "${base[@]}" -FolioOpen scan -FolioScanSample "$PWD/ios/FolioTests/Resources/sample-diary-page.jpg"
+shot scan 7 "${base[@]}" -FolioOpen composer -FolioOpenTool scan -FolioScanSample "$PWD/ios/FolioTests/Resources/sample-diary-page.jpg"
 rm -f "$out/$label-seed.png"
 xcrun simctl ui "$dev" content_size large
 xcrun simctl ui "$dev" appearance light

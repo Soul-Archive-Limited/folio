@@ -69,7 +69,7 @@ const steps = [
 
   /* With motion: the stage pins; scroll moves the day from morning to night. */
   :global(.js-motion) .day { height: 330vh; }
-  :global(.js-motion) .day-stage { position: sticky; top: 0; height: 100vh; padding: 0; display: grid; align-items: center; transition: background-color 900ms ease, color 900ms ease; }
+  :global(.js-motion) .day-stage { position: sticky; top: 0; height: 100svh; padding: 0; display: grid; align-items: center; transition: background-color 900ms ease, color 900ms ease; }
   :global(.js-motion) .day-steps { position: relative; display: block; min-height: 300px; }
   :global(.js-motion) .day-steps li { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 500ms ease, transform 700ms var(--ease), filter 500ms ease; pointer-events: none; }
   :global(.js-motion) .day-steps li.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }

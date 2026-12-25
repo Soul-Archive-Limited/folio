@@ -14,6 +14,7 @@ const screens: Screen[] = [
   { name: 'calendar', open: async () => {} },
   { name: 'day-panel', open: async (page) => { await page.locator('.cell.today').first().click(); } },
   { name: 'entry', open: async (page) => { await go(page, '/app/journal'); await page.getByRole('button', { name: /Harbour walk/ }).first().click(); } },
+  // The floating + (phones) and the sidebar's New entry both open the page itself.
   { name: 'composer', open: async (page) => { await page.getByRole('button', { name: /New entry|New page|Write/ }).first().click().catch(() => page.keyboard.press('n')); } },
   { name: 'journal', open: async (page) => { await go(page, '/app/journal'); } },
   { name: 'journal-photos', open: async (page) => { await go(page, '/app/journal'); await page.getByRole('button', { name: 'Photos' }).click(); } },

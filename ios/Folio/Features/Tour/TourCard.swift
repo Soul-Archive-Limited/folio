@@ -9,13 +9,15 @@ struct TourCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress = 0.0
 
+    private var number: Int { (tour.steps.firstIndex(of: step) ?? 0) + 1 }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack {
-                Text("\(step.rawValue) of \(TourStep.allCases.count)")
+                Text("\(number) of \(tour.steps.count)")
                     .folioFont(.caption)
                     .foregroundStyle(.accentText)
-                    .accessibilityLabel("Step \(step.rawValue) of \(TourStep.allCases.count)")
+                    .accessibilityLabel("Step \(number) of \(tour.steps.count)")
                     .accessibilityIdentifier("tour.count")
                 Spacer()
                 Button("Skip tour", action: tour.skip)
@@ -27,7 +29,7 @@ struct TourCard: View {
                 .folioFont(.headline)
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(step.message)
+            Text(step.message(showsTodo: tour.showsTodo))
                 .folioFont(.callout)
                 .foregroundStyle(.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -44,12 +46,12 @@ struct TourCard: View {
             }
             GlassEffectContainer(spacing: Spacing.s) {
                 HStack(spacing: Spacing.s) {
-                    if step.previous != nil {
+                    if number > 1 {
                         Button("Back", action: tour.back)
                             .buttonStyle(.glass)
                     }
                     Spacer()
-                    Button(step.isLast ? "Done" : "Next", action: tour.nextTapped)
+                    Button(number == tour.steps.count ? "Done" : "Next", action: tour.nextTapped)
                         .buttonStyle(.glassProminent)
                         .tint(.accentStrong)
                 }

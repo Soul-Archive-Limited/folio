@@ -4,8 +4,8 @@ import WidgetKit
 /// Quick add (Batch J): task, entry and dictate, one tap each.
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "FolioQuickAdd", provider: SnapshotProvider()) { _ in
-            QuickAddView()
+        StaticConfiguration(kind: "FolioQuickAdd", provider: SnapshotProvider()) { entry in
+            QuickAddView(showsTodo: entry.showsTodo)
                 .containerBackground(for: .widget) { WidgetBackground() }
                 .widgetURL(FolioRoute.newEntry.url)
         }
@@ -16,10 +16,12 @@ struct QuickAddWidget: Widget {
 }
 
 struct QuickAddView: View {
+    let showsTodo: Bool
+
     var body: some View {
         VStack(spacing: 6) {
             button("New page", image: "folio.page.new", route: .newEntry, prominent: true)
-            button("Add task", image: "folio.task.add", route: .newTask)
+            if showsTodo { button("Add task", image: "folio.task.add", route: .newTask) }
             button("Dictate", image: "folio.dictate", route: .dictate)
         }
     }

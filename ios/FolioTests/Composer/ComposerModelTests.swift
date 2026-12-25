@@ -32,6 +32,20 @@ struct ComposerModelTests {
         #expect(model.hasContent)
     }
 
+    @Test("A scanned page's text goes on its own line at the cursor, or at the end")
+    func scannedText() {
+        let model = ComposerModel(day: store.today, categoryID: nil, writingFont: .newYork, drafts: drafts)
+        model.insertScannedText("  Dear diary,\nit rained.\n")
+        #expect(String(model.body.characters) == "Dear diary,\nit rained.")
+        model.insertScannedText("Page two")
+        #expect(String(model.body.characters) == "Dear diary,\nit rained.\nPage two")
+        model.selection = AttributedTextSelection(insertionPoint: model.body.startIndex)
+        model.insertScannedText("Before")
+        #expect(String(model.body.characters) == "Before\nDear diary,\nit rained.\nPage two")
+        model.insertScannedText("   ")
+        #expect(String(model.body.characters).hasPrefix("Before\nDear"), "an empty scan adds nothing")
+    }
+
     @Test("Saving a new entry stores title, Markdown body, day, category and photos in order")
     func saveNew() throws {
         let model = ComposerModel(day: try #require(DayKey(rawValue: "1931-05-04")), categoryID: nil, writingFont: .newYork, drafts: drafts)

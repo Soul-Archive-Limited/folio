@@ -29,7 +29,7 @@ struct DaylightJournalCard: View {
             }
             Spacer(minLength: 0)
             if let mood = entry.mood.flatMap(Mood.init(rawValue:)) {
-                MoodGlyph(mood: mood, size: 14).accessibilityLabel(mood.title)
+                MoodGlyph(mood: mood, size: 17).accessibilityLabel(mood.title)
             }
         }
         .padding(Spacing.xs)

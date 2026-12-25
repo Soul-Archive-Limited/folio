@@ -66,14 +66,18 @@ export default function Welcome({ onDone }: { onDone: () => void }) {
                   </button>
                 ))}
               </div>
-              <p className="sub">You can change it any time in Profile.</p>
+              <label className="row welcome-switch"><Icon name="todo" />
+                <span className="grow"><b>To-do page</b><small className="ink2">{store.showsTodo ? 'Tasks beside your diary. Turn off for a simpler app.' : 'Hidden. Turn it on any time in Profile.'}</small></span>
+                <input type="checkbox" className="toggle" checked={store.showsTodo} onChange={(e) => update({ look: { ...store.settings?.look, showsTodo: e.target.checked } })} />
+              </label>
+              <p className="sub">You can change both any time in Profile.</p>
             </>
           )}
           {current === 'tips' && (
             <>
               <h1 id="welcome-title">Find your way</h1>
               <ul className="welcome-tips">
-                <li><Icon name="calendar" /><span><b>Your month.</b> Days you write on get a photo or a dot. Click a day to see its pages and tasks.</span></li>
+                <li><Icon name="calendar" /><span><b>Your month.</b> Days you write on get a photo or a dot. Click a day to see {store.showsTodo ? 'its pages and tasks' : 'its pages'}.</span></li>
                 <li><Icon name="plus" /><span><b>New entry</b> writes for the selected day. Press <kbd>N</kbd>, or drop photos on a day.</span></li>
                 <li><Icon name="search" /><span><b>Search</b> with <kbd>/</kbd>. It runs in this tab only. <kbd>?</kbd> lists every shortcut.</span></li>
                 <li><Icon name="mic" /><span><b>Dictation and ✦</b> stay on your iPhone, where they run privately.</span></li>

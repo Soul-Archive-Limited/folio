@@ -41,20 +41,22 @@ struct AtlasDayView: View {
                 .scrollIndicators(.hidden)
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     OnThisDayCard(day: day)
-                    DaylightSection(title: "To-do") {
-                        VStack(spacing: 0) {
-                            ForEach(tasks) { task in
-                                DayTaskRow(task: task, tint: task.categoryID.flatMap { categories[$0]?.color.color } ?? .ink) {
-                                    store.setCompleted(task, !task.isCompleted)
+                    if store.showsTodo {
+                        DaylightSection(title: "To-do") {
+                            VStack(spacing: 0) {
+                                ForEach(tasks) { task in
+                                    DayTaskRow(task: task, tint: task.categoryID.flatMap { categories[$0]?.color.color } ?? .ink) {
+                                        store.setCompleted(task, !task.isCompleted)
+                                    }
+                                    .frame(minHeight: Spacing.minHitTarget)
+                                    Divider().overlay(.hairline)
                                 }
-                                .frame(minHeight: Spacing.minHitTarget)
-                                Divider().overlay(.hairline)
+                                DaylightTaskField(day: day)
                             }
-                            DaylightTaskField(day: day)
+                            .padding(.horizontal, Spacing.s)
+                            .padding(.vertical, Spacing.xxs)
+                            .folioGlass(in: .rect(cornerRadius: Radius.card))
                         }
-                        .padding(.horizontal, Spacing.s)
-                        .padding(.vertical, Spacing.xxs)
-                        .folioGlass(in: .rect(cornerRadius: Radius.card))
                     }
                     if !events.isEmpty {
                         DayEventsSection(events: events, day: day, calendar: store.calendar)

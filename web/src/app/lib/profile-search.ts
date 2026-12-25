@@ -1,15 +1,15 @@
 import { words } from './search.ts';
 
 /** Profile's pages (Batch N), as `ProfilePage.swift`. */
-export const PROFILE_PAGES = ['account', 'categories', 'design', 'appearance', 'writing', 'notifications', 'widgets', 'privacy', 'data', 'help'] as const;
+export const PROFILE_PAGES = ['account', 'categories', 'design', 'appearance', 'writing', 'todo', 'notifications', 'widgets', 'privacy', 'data', 'help'] as const;
 export type ProfilePage = (typeof PROFILE_PAGES)[number];
 
 export const PAGE_TITLES: Record<ProfilePage, string> = {
-  account: 'Account & Sync', categories: 'Categories', design: 'Design', appearance: 'Appearance', writing: 'Writing & Dictation',
+  account: 'Account & Sync', categories: 'Categories', design: 'Design', appearance: 'Appearance', writing: 'Writing & Dictation', todo: 'To-do',
   notifications: 'Reminders & Notifications', widgets: 'Widgets', privacy: 'Privacy & Security', data: 'Your data', help: 'Help & About',
 };
 
-export const PAGE_GROUPS: ProfilePage[][] = [['account', 'categories'], ['design', 'appearance', 'writing', 'notifications', 'widgets'], ['privacy', 'data', 'help']];
+export const PAGE_GROUPS: ProfilePage[][] = [['account', 'categories'], ['design', 'appearance', 'writing', 'todo', 'notifications', 'widgets'], ['privacy', 'data', 'help']];
 
 export interface ProfileSetting { title: string; page: ProfilePage | 'profile'; keywords: string; ownerOnly?: boolean }
 
@@ -34,6 +34,7 @@ export const PROFILE_SETTINGS: ProfileSetting[] = [
   { title: 'Default category', page: 'writing', keywords: 'default category new entries tasks' },
   { title: 'Photo tiles on calendar', page: 'writing', keywords: 'photo tiles calendar pictures' },
   { title: 'Dictation and writing tools', page: 'writing', keywords: 'dictation voice microphone writing tools intelligence' },
+  { title: 'Show To-do', page: 'todo', keywords: 'todo to-do tasks list hide show turn off page tab simple' },
   { title: 'Task reminders', page: 'notifications', keywords: 'reminders remind notifications tasks alerts memories on this day' },
   { title: 'Widgets', page: 'widgets', keywords: 'widgets home screen lock screen' },
   { title: 'Trusted browser', page: 'privacy', keywords: 'trust browser forget unlock lock privacy security' },

@@ -63,7 +63,8 @@ final class ReminderScheduler: NSObject, UNUserNotificationCenterDelegate {
         guard let store else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
-        let wanted = Self.plan(tasks: store.allTasks(includingSubtasks: true), now: AppClock.now, calendar: .current)
+        // Hidden to-dos don't remind; turning them on again schedules everything still ahead.
+        let wanted = Self.plan(tasks: store.showsTodo ? store.allTasks(includingSubtasks: true) : [], now: AppClock.now, calendar: .current)
         let existing = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
         center.removePendingNotificationRequests(withIdentifiers: existing)
         for item in wanted {

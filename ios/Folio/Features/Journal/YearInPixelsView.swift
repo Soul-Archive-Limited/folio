@@ -155,7 +155,7 @@ struct PixelLegend: View {
                 if byMood {
                     ForEach(Mood.allCases) { mood in
                         HStack(spacing: Spacing.xxs) {
-                            MoodGlyph(mood: mood, size: 14)
+                            MoodGlyph(mood: mood, size: 17)
                             Text(mood.title).folioFont(.caption).foregroundStyle(.inkSecondary)
                         }
                     }

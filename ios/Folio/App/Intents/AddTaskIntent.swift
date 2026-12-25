@@ -22,6 +22,7 @@ struct AddTaskIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let store = AppServices.store else { throw AddTaskError.unavailable }
+        guard store.showsTodo else { throw AddTaskError.todoOff }
         let calendar = Calendar.current
         let day = date.map { DayKey(date: $0, calendar: calendar) }
         // Midnight means "a day, no time" (Siri resolves "tomorrow" that way).
@@ -43,12 +44,13 @@ struct AddTaskIntent: AppIntent {
 }
 
 enum AddTaskError: Error, CustomLocalizedStringResourceConvertible {
-    case unavailable, empty
+    case unavailable, empty, todoOff
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .unavailable: "Folio isn't ready yet. Try again in a moment."
         case .empty: "The task needs a title."
+        case .todoOff: "To-do is turned off in Folio. Turn it on in Profile, under To-do."
         }
     }
 }

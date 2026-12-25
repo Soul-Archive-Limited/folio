@@ -23,13 +23,13 @@ struct DesignTests {
     @Test("Onboarding answers suggest a design; nothing picked suggests nothing")
     func suggestion() {
         #expect(DesignRecommendation.suggest(for: []) == nil)
-        #expect(DesignRecommendation.suggest(for: [.tasks]) == .daylight)
+        #expect(DesignRecommendation.suggest(for: [.ideas]) == .daylight)
         #expect(DesignRecommendation.suggest(for: [.work]) == .daylight)
         #expect(DesignRecommendation.suggest(for: [.memories, .travel]) == .atlas)
         #expect(DesignRecommendation.suggest(for: [.gratitude]) == .classic)
         #expect(DesignRecommendation.suggest(for: [.oldDiaries, .gratitude, .work]) == .classic)
         // A tie goes to the calendar-first Daylight.
-        #expect(DesignRecommendation.suggest(for: [.tasks, .memories]) == .daylight)
+        #expect(DesignRecommendation.suggest(for: [.work, .ideas, .memories]) == .daylight)
         for design in AppDesign.allCases {
             #expect(!DesignRecommendation.reason(for: design).isEmpty)
         }
@@ -43,6 +43,8 @@ struct DesignTests {
         #expect(AppDesign.daylight.tabs == [.calendar, .journal, .todo, .tonight])
         #expect(AppDesign.classic.hasProfileTab && !AppDesign.daylight.hasProfileTab && !AppDesign.atlas.hasProfileTab)
         #expect(AppDesign.atlas.tabs == AppDesign.daylight.tabs)
+        #expect(AppDesign.classic.tabs(showsTodo: false) == [.calendar, .journal, .profile])
+        #expect(AppDesign.daylight.tabs(showsTodo: false) == [.calendar, .journal, .tonight])
         #expect(AppDesign.atlas.forcesDark && !AppDesign.daylight.forcesDark && !AppDesign.classic.forcesDark)
         #expect(AppDesign.allCases.allSatisfy { design in design.tabs.allSatisfy { !String(localized: $0.title).isEmpty } })
     }

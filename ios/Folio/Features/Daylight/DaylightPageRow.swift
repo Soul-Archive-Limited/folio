@@ -23,7 +23,7 @@ struct DaylightPageRow: View {
             Spacer(minLength: 0)
             if let mood = entry.mood.flatMap(Mood.init(rawValue:)) {
                 HStack(spacing: 4) {
-                    MoodGlyph(mood: mood, size: 13)
+                    MoodGlyph(mood: mood, size: 16)
                     Text(mood.title).font(.caption2.weight(.bold))
                 }
                 .foregroundStyle(.accentText)

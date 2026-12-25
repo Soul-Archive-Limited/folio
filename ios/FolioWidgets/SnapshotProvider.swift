@@ -27,6 +27,16 @@ struct SnapshotEntry: TimelineEntry {
         return overdue + today
     }
 
+    /// To-dos hidden in Folio (Profile → To-do): widgets show pages only.
+    var showsTodo: Bool { snapshot?.showsTodo ?? true }
+    var pagesTodayText: String {
+        switch pagesToday {
+        case 0: String(localized: "No pages yet today")
+        case 1: String(localized: "1 page today")
+        default: String(localized: "\(pagesToday) pages today")
+        }
+    }
+
     var openCount: Int { tasks.count { !$0.isDone } }
     var doneToday: Int { tasks.count { $0.isDone && $0.dayKey == dayKey } }
     var pagesToday: Int { month?.days[dayKey]?.entries ?? 0 }

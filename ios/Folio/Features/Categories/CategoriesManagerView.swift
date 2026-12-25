@@ -17,7 +17,7 @@ struct CategoriesManagerView: View {
             }
             ForEach(categories) { category in
                 Button { editing = .existing(category) } label: {
-                    CategoryManagerRow(category: category, usage: store.usage(of: category))
+                    CategoryManagerRow(category: category, usage: store.usage(of: category), showsTodo: store.showsTodo)
                 }
                 .buttonStyle(.plain)
                 .swipeActions(edge: .trailing) {

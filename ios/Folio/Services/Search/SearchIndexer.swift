@@ -12,7 +12,7 @@ actor SearchIndexer {
 
     private var entryCache: [UUID: CachedEntry] = [:]
 
-    func build(container: ModelContainer) -> SearchIndex {
+    func build(container: ModelContainer, includesTasks: Bool) -> SearchIndex {
         let context = ModelContext(container)
         var index = SearchIndex()
 
@@ -59,7 +59,7 @@ actor SearchIndexer {
         entryCache = fresh
 
         // Tasks are short; they're re-read every time (subtask edits don't touch the parent).
-        let tasks = (try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isTombstone && $0.trashedAt == nil }))) ?? []
+        let tasks = !includesTasks ? [] : (try? context.fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isTombstone && $0.trashedAt == nil }))) ?? []
         let subtasks = Dictionary(grouping: tasks.filter { $0.parentID != nil }) { $0.parentID ?? UUID() }
         let parents = tasks.filter { $0.parentID == nil }.sorted { ($0.dayKey ?? "", $0.sortIndex) > ($1.dayKey ?? "", $1.sortIndex) }
         for task in parents {

@@ -62,9 +62,13 @@ export function AtlasDay({ day, label, onClose }: { day: string; label: string; 
           </button>
         </div>
         <OnThisDay day={day} />
-        <h3 className="caption ink2 atlas-label">To-do</h3>
-        {tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => store.setTaskDone(t.id, !t.data.isCompleted)} />)}
-        <DayTaskAdd day={day} />
+        {store.showsTodo && (
+          <>
+            <h3 className="caption ink2 atlas-label">To-do</h3>
+            {tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => store.setTaskDone(t.id, !t.data.isCompleted)} />)}
+            <DayTaskAdd day={day} />
+          </>
+        )}
       </div>
       <form className="atlas-line glass" onSubmit={saveLine}>
         <input aria-label="One more line about this day" placeholder="One more line about this day…" value={line} maxLength={2000} onChange={(e) => setLine(e.target.value)} />

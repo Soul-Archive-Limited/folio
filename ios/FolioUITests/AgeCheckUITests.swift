@@ -8,7 +8,7 @@ final class AgeCheckUITests: XCTestCase {
     @MainActor
     private func launch(answer: String) -> (XCUIApplication, XCUIElement) {
         let app = XCUIApplication()
-        app.launchArguments = ["-hasOnboarded", "YES", "-FolioResetAccount", "YES", "-FolioSkipGreeting", "YES", "-FolioNoTour", "YES",
+        app.launchArguments = ["-hasOnboarded", "YES", "-FolioResetAccount", "YES", "-FolioSkipGreeting", "YES", "-FolioNoTour", "YES", "-FolioDesign", "classic",
                                "-FolioTab", "profile", "-FolioProfilePage", "account", "-FolioAgeCheck", answer, "-FolioToastSeconds", "15"]
         app.launch()
         let consent = app.descendants(matching: .any)[Self.consentLabel].firstMatch

@@ -4,6 +4,9 @@ import SwiftUI
 struct CategoryManagerRow: View {
     let category: Category
     let usage: CategoryUsage
+    let showsTodo: Bool
+
+    private var count: Int { usage.entries + (showsTodo ? usage.tasks : 0) }
 
     var body: some View {
         HStack(spacing: Spacing.s) {
@@ -14,11 +17,11 @@ struct CategoryManagerRow: View {
                 .accessibilityHidden(true)
             Text(category.name).folioFont(.body).foregroundStyle(.ink)
             Spacer()
-            Text("\(usage.entries + usage.tasks)")
+            Text("\(count)")
                 .folioFont(.callout)
                 .monospacedDigit()
                 .foregroundStyle(.inkSecondary)
-                .accessibilityLabel("^[\(usage.entries + usage.tasks) item](inflect: true)")
+                .accessibilityLabel("^[\(count) item](inflect: true)")
         }
         .frame(minHeight: Spacing.minHitTarget)
         .contentShape(.rect)

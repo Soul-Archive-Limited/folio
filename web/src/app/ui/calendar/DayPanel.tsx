@@ -25,9 +25,13 @@ export function DayPanel({ day, index, hidden, design = 'classic' }: { day: stri
           {entries.length ? entries.map((e, i) => <EntryCard key={e.id} entry={e} style={{ animationDelay: `${i * 30}ms` }} />) : (
             <button className="dl-write" onClick={() => openComposer({ dayKey: day })}>{day === todayKey() ? "Write today's page" : 'Write a page for this day'}</button>
           )}
-          <div className="dl-section-head"><h3 className="caption">To-do</h3></div>
-          {tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => store.setTaskDone(t.id, !t.data.isCompleted)} />)}
-          <DayTaskAdd day={day} />
+          {store.showsTodo && (
+            <>
+              <div className="dl-section-head"><h3 className="caption">To-do</h3></div>
+              {tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => store.setTaskDone(t.id, !t.data.isCompleted)} />)}
+              <DayTaskAdd day={day} />
+            </>
+          )}
         </div>
       </section>
     );
@@ -42,7 +46,7 @@ export function DayPanel({ day, index, hidden, design = 'classic' }: { day: stri
         {entries.length === 0 && tasks.length === 0 ? (
           // One calm line (Batch K): a page comes from the floating +, so only "Add task" is here.
           <p className="day-empty callout ink2">
-            Nothing written yet. <button className="text-btn" onClick={() => openTask({ dayKey: day })}>Add task</button>
+            Nothing written yet. {store.showsTodo && <button className="text-btn" onClick={() => openTask({ dayKey: day })}>Add task</button>}
           </p>
         ) : (
           <>
@@ -71,7 +75,7 @@ export function OnThisDay({ day }: { day: string }) {
       <h3 className="caption" style={{ color: 'var(--accent-text)' }}>On this day</h3>
       {earlier.slice(0, 3).map((e) => (
         <button key={e.id} onClick={() => openEntry(e.id)}>
-          <b>{e.data.dayKey.slice(0, 4)}</b><span>{pageTitle(e.data.title, e.data.bodyMarkdown)}</span>{e.data.mood ? <MoodGlyph mood={e.data.mood} size={12} /> : null}
+          <b>{e.data.dayKey.slice(0, 4)}</b><span>{pageTitle(e.data.title, e.data.bodyMarkdown)}</span>{e.data.mood ? <MoodGlyph mood={e.data.mood} size={16} /> : null}
         </button>
       ))}
       {earlier.length > 3 && <p className="caption ink3">and {earlier.length - 3} more</p>}

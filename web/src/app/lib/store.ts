@@ -159,6 +159,9 @@ export class DiaryStore {
     return c && !c.data.trashedAt ? c : undefined;
   }
   entries(): Rec<EntryData>[] { return [...this.maps.entry.values()].filter((e) => !e.data.trashedAt); }
+  /** Whether to-dos show at all, as `TodoSetting` on the iPhone. Off only hides them. */
+  get showsTodo(): boolean { return this.settings?.look?.showsTodo !== false; }
+
   /** Live tasks; subtasks show under their parent, not on their own (Batch I). */
   tasks(): Rec<TaskData>[] { return [...this.maps.task.values()].filter((t) => !t.data.trashedAt && !t.data.parentID); }
   subtasksOf(id: string): Rec<TaskData>[] {
@@ -173,7 +176,7 @@ export class DiaryStore {
     if (done && task && !task.parentID && task.dayKey) {
       const day = task.dayKey;
       const sameDay = this.tasks().filter((t) => t.data.dayKey === day);
-      if (sameDay.length > 0 && sameDay.every((t) => t.data.isCompleted)) this.onDayTasksDone?.(day);
+      if (this.showsTodo && sameDay.length > 0 && sameDay.every((t) => t.data.isCompleted)) this.onDayTasksDone?.(day);
     }
     const rule = done && task && !task.parentID ? parseRule(task.repeatRule) : undefined;
     if (!task || !rule) return;

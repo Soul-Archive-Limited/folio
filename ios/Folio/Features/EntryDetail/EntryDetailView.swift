@@ -57,7 +57,7 @@ struct EntryDetailView: View {
                         if let category { CategoryTag(category: category) }
                         if let mood {
                             HStack(spacing: Spacing.xxs) {
-                                MoodGlyph(mood: mood, size: 14)
+                                MoodGlyph(mood: mood, size: 18)
                                 Text(mood.title).folioFont(.caption).foregroundStyle(.inkSecondary)
                             }
                             .accessibilityElement(children: .combine)

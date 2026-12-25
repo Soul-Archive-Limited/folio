@@ -22,7 +22,7 @@ export function PageContent({ page }: { page: ProfilePage }) {
   return (
     <>
       <Back title={PAGE_TITLES[page]} />
-      {page === 'account' ? <Account /> : page === 'design' ? <Design /> : page === 'appearance' ? <Appearance /> : page === 'writing' ? <Writing />
+      {page === 'account' ? <Account /> : page === 'design' ? <Design /> : page === 'appearance' ? <Appearance /> : page === 'writing' ? <Writing /> : page === 'todo' ? <Todo />
         : page === 'notifications' ? <IPhoneOnlyPage icon="memories" text="Task reminders and the On this day note are set on your iPhone. Each device schedules its own, in its own time zone; nothing goes through a server." />
         : page === 'widgets' ? <IPhoneOnlyPage icon="widgets" text="Widgets live on your iPhone's Home Screen and Lock Screen. Choose what they show in the iPhone app: Profile → Widgets." />
         : page === 'privacy' ? <Privacy /> : page === 'data' ? <Data /> : <Help />}
@@ -168,6 +168,24 @@ function Writing() {
       </label>
       <div className="row"><Icon name="mic" /><span className="grow">Dictation and ✦ writing tools</span><span className="value">In the iPhone app</span></div>
     </div>
+  );
+}
+
+/** The To-do page on or off, as `ProfileTodoSection`. Off only hides it. */
+function Todo() {
+  const { store } = useDiary();
+  const [settings, update] = useSettings();
+  return (
+    <>
+      <div className="group glass">
+        <label className="row"><Icon name="todo" /><span className="grow">Show To-do</span>
+          <input type="checkbox" className="toggle" checked={store.showsTodo} onChange={(e) => update({ look: { ...settings.look, showsTodo: e.target.checked } })} />
+        </label>
+      </div>
+      <p className="group-foot">{store.showsTodo
+        ? 'Turn this off to keep Folio to your diary. It hides the To-do page and every task, and never deletes them.'
+        : 'To-do is hidden, and its reminders are paused. Every task is still saved and comes back when you turn this on.'} Your iPhone follows.</p>
+    </>
   );
 }
 

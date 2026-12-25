@@ -71,15 +71,19 @@ function SearchBody({ tasksOnly: initialTasksOnly }: { tasksOnly: boolean }) {
           <option value="year">This year</option>
           <option value="lastYear">Last year</option>
         </select>
-        <select className="chip" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Tasks">
-          <option value="any">Open or done</option>
-          <option value="open">Open tasks</option>
-          <option value="done">Done tasks</option>
-        </select>
-        <button className="chip" aria-pressed={tasksOnly} onClick={() => setTasksOnly(!tasksOnly)}>Tasks only</button>
+        {store.showsTodo && (
+          <>
+            <select className="chip" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Tasks">
+              <option value="any">Open or done</option>
+              <option value="open">Open tasks</option>
+              <option value="done">Done tasks</option>
+            </select>
+            <button className="chip" aria-pressed={tasksOnly} onClick={() => setTasksOnly(!tasksOnly)}>Tasks only</button>
+          </>
+        )}
       </div>
       {!active ? (
-        <Empty icon="search" text="Search titles, pages, categories and tasks. It runs in this tab only." />
+        <Empty icon="search" text={`Search titles, pages${store.showsTodo ? ', categories and tasks' : ' and categories'}. It runs in this tab only.`} />
       ) : !results.length ? (
         <Empty icon="search" text={query.trim() ? `No matches for “${query.trim()}”.` : 'Nothing matches these filters.'} />
       ) : (

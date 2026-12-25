@@ -51,18 +51,17 @@ export function YearPixels() {
             const d = days.get(key);
             const mood = moodOf(d?.mood);
             const background = !d ? undefined : byMood ? (mood?.color ?? undefined) : d.category ? categoryColor(store.get('category', d.category)?.data.colorKey) : undefined;
-            const opacity = d && byMood && mood ? mood.opacity : 1;
             return (
               <button key={key} className={`pixel${d ? ' written' : ''}${key > today ? ' future' : ''}${key === today ? ' today' : ''}`}
                 disabled={!d} aria-label={`${key}${d ? `, ${d.ids.length === 1 ? '1 page' : `${d.ids.length} pages`}${mood ? `, ${mood.title}` : ''}` : ', nothing written'}`}
-                style={background ? { background, opacity } : undefined}
+                style={background ? { background } : undefined}
                 onClick={() => d && (d.ids.length === 1 ? openEntry(d.ids[0]!) : showDay(key))} />
             );
           }),
         ])}
       </div>
       <div className="pixel-legend caption ink2">
-        {byMood ? MOODS.map((m) => <span key={m.value}><i style={{ background: m.color, opacity: m.opacity }} />{m.title}</span>)
+        {byMood ? MOODS.map((m) => <span key={m.value}><i style={{ background: m.color }} />{m.title}</span>)
           : store.categories().map((c) => <span key={c.id}><i style={{ background: categoryColor(c.data.colorKey) }} />{c.data.name}</span>)}
         <span><i className="none" />{byMood ? 'No mood' : 'No category'}</span>
       </div>

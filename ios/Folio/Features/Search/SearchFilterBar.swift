@@ -17,7 +17,7 @@ struct SearchFilterBar: View {
                         }
                     }
                     dateMenu
-                    statusMenu
+                    if store.showsTodo { statusMenu }
                     if model.filters.isActive {
                         Chip(title: String(localized: "Clear"), systemImage: "xmark") {
                             model.filters = SearchFilters(scope: model.filters.scope)

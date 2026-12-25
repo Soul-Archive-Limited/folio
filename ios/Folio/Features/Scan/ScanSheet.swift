@@ -2,8 +2,8 @@ import AVFoundation
 import PhotosUI
 import SwiftUI
 
-/// "Scan a page" (Batch J): scan paper diary pages or pick photos of them, check the text and
-/// the date found on the page, then save a new entry.
+/// "Scan a paper page" (Batch J), from the entry page's camera button: scan paper diary pages or
+/// pick photos of them, check the text and the date found on them, then add them to the page.
 struct ScanSheet: View {
     @State private var model: ScanModel
     @State private var showsCamera = false
@@ -11,13 +11,11 @@ struct ScanSheet: View {
     @State private var showsDenied = false
     @State private var picked: [PhotosPickerItem] = []
     @Environment(DiaryStore.self) private var store
-    @Environment(ToastCenter.self) private var toasts
-    @Environment(\.tabRouter) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
-    init(today: DayKey) {
-        _model = State(initialValue: ScanModel(today: today))
+    init(composer: ComposerModel) {
+        _model = State(initialValue: ScanModel(composer: composer))
     }
 
     var body: some View {
@@ -37,10 +35,10 @@ struct ScanSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 if model.phase == .review {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") { Task { await save() } }
+                        Button("Add") { Task { await model.add(); dismiss() } }
                             .buttonStyle(.glassProminent)
                             .tint(.accentStrong)
-                            .disabled(model.isSaving)
+                            .disabled(model.isAdding)
                     }
                 }
             }
@@ -121,12 +119,5 @@ struct ScanSheet: View {
         Task {
             if await AVCaptureDevice.requestAccess(for: .video) { showsCamera = true } else { showsDenied = true }
         }
-    }
-
-    private func save() async {
-        guard let entry = await model.save(to: store), let day = entry.day else { return }
-        dismiss()
-        let label = day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.abbreviated).day().month(.abbreviated).year())
-        toasts.show(ToastMessage(text: "Saved to \(label)", undo: ToastUndo(title: "Show") { router?.open(.day(day)) }))
     }
 }

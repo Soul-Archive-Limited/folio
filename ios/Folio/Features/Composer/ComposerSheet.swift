@@ -9,7 +9,7 @@ struct ComposerSheet: View {
     /// Batch O: opened from the day panel at half height; the keyboard takes it to full screen.
     var growsWhenTyping = false
     var opensDatePicker = false
-    /// "Dictate an entry" (long-press "+"): opens listening (SPEC §8).
+    /// The Dictate widget and shortcut: opens listening (SPEC §8).
     var startsDictation = false
     /// The saved entry, and whether it was the first page kept for its day (Batch N).
     let onSaved: (Entry, Bool) -> Void
@@ -28,6 +28,7 @@ struct ComposerSheet: View {
     @State private var dictation = DictationController()
     @State private var assistant = WritingAssistant()
     @State private var writingTool: WritingTool?
+    @State private var showsScan = false
     /// What was just dictated, while the "Tidy punctuation" offer shows (Batch I).
     @State private var tidyOffer: String?
     @Environment(TourModel.self) private var tour: TourModel?
@@ -130,6 +131,7 @@ struct ComposerSheet: View {
         .sheet(item: $writingTool) { tool in
             WritingToolsSheet(tool: tool, model: model, assistant: assistant)
         }
+        .sheet(isPresented: $showsScan) { ScanSheet(composer: model) }
         .onDisappear {
             model.writeDraftIfNeeded(context: fontContext)
             model.stopAutosave()
@@ -149,7 +151,7 @@ struct ComposerSheet: View {
                              onDismiss: { Task { await dictation.session.cancel() } })
                 .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {
-            ComposerToolRow(model: model, onDictate: dictateAction, onWritingTool: writingToolAction)
+            ComposerToolRow(model: model, onDictate: dictateAction, onScan: { showsScan = true }, onWritingTool: writingToolAction)
                 .transition(.opacity)
         }
     }
@@ -217,6 +219,7 @@ struct ComposerSheet: View {
         case "titles": writingTool = .titles
         case "polish": writingTool = .polish
         case "tasks": writingTool = .tasks
+        case "scan": showsScan = true
         default: break
         }
         // `-FolioComposerPlace chip|offer|sheet` (screenshots, Batch N).

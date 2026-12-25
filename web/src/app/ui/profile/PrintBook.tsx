@@ -47,12 +47,12 @@ export default function PrintBook({ onClose }: { onClose: () => void }) {
         <label className="row"><span className="grow">From</span><input type="date" value={range.from} max={range.until} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} /></label>
         <label className="row"><span className="grow">Until</span><input type="date" value={range.until} min={range.from} onChange={(e) => e.target.value && setRange({ ...range, until: e.target.value })} /></label>
         <label className="row"><span className="grow">Photos</span><input type="checkbox" className="toggle" checked={photos} onChange={(e) => setPhotos(e.target.checked)} /></label>
-        <label className="row"><span className="grow">Tasks</span><input type="checkbox" className="toggle" checked={tasks} onChange={(e) => setTasks(e.target.checked)} /></label>
+        {store.showsTodo && <label className="row"><span className="grow">Tasks</span><input type="checkbox" className="toggle" checked={tasks} onChange={(e) => setTasks(e.target.checked)} /></label>}
       </div>
       <button className="btn primary wide" style={{ marginTop: 16 }} disabled={count === 0 || printing} onClick={() => setPrinting(true)}>
         {printing ? 'Preparing…' : count === 0 ? 'No pages in these dates' : `Create PDF · ${count} ${count === 1 ? 'page' : 'pages'}`}
       </button>
-      {printing && <Book range={range} photos={photos} tasks={tasks} onDone={() => setPrinting(false)} />}
+      {printing && <Book range={range} photos={photos} tasks={tasks && store.showsTodo} onDone={() => setPrinting(false)} />}
     </Sheet>
   );
 }

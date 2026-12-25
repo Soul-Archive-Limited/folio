@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The guided tour's six steps (SPEC §6.15), in order. Look-only steps move on by themselves
+/// The guided tour's six steps (SPEC §6.15), in order; To-do is left out while it's turned off. Look-only steps move on by themselves
 /// after a few seconds; action steps move on when the user does the thing (or taps Next).
 enum TourStep: Int, CaseIterable, Identifiable, Sendable {
     case month = 1, tapDay, add, composerTools, todo, profile
@@ -34,18 +34,14 @@ enum TourStep: Int, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var message: LocalizedStringKey {
+    func message(showsTodo: Bool) -> LocalizedStringKey {
         switch self {
         case .month: "Days you write on get a photo or a dot."
-        case .tapDay: "Tap a day to see its pages and tasks."
+        case .tapDay: showsTodo ? "Tap a day to see its pages and tasks." : "Tap a day to see its pages."
         case .add: "Tap + to write. The calendar stays above while you type."
-        case .composerTools: "Add photos, a category, how the day felt (the cloud and sun) or a place — or dictate instead of typing."
+        case .composerTools: "Add photos, a category, how the day felt (the smiling face) or a place — or dictate instead of typing."
         case .todo: "Tasks you finish stay on their day, ticked."
         case .profile: "Make categories with your own colours. Turn on sync any time."
         }
     }
-
-    var next: TourStep? { TourStep(rawValue: rawValue + 1) }
-    var previous: TourStep? { TourStep(rawValue: rawValue - 1) }
-    var isLast: Bool { next == nil }
 }

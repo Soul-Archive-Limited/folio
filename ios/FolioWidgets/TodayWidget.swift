@@ -44,7 +44,11 @@ struct TodayWidgetView: View {
                         .lineLimit(2)
                 }
                 .frame(width: 112, alignment: .leading)
-                TaskList(entry: entry, limit: 4)
+                if entry.showsTodo {
+                    TaskList(entry: entry, limit: 4)
+                } else {
+                    PagesToday(entry: entry)
+                }
             }
         default:
             VStack(alignment: .leading, spacing: 10) {
@@ -56,7 +60,11 @@ struct TodayWidgetView: View {
                 Text(entry.greeting)
                     .font(.system(.title3, design: .serif))
                     .foregroundStyle(WidgetPalette.ink.opacity(0.8))
-                TaskList(entry: entry, limit: 7)
+                if entry.showsTodo {
+                    TaskList(entry: entry, limit: 7)
+                } else {
+                    PagesToday(entry: entry)
+                }
                 if let year = entry.onThisDayYear {
                     Link(destination: FolioRoute.onThisDay.url) {
                         Label("On this day in \(String(year)), you wrote something.", image: "folio.memories")
@@ -105,6 +113,30 @@ struct CountsLine: View {
         if entry.openCount > 0 { parts.append(String(localized: "\(entry.openCount) to do")) }
         if entry.pagesToday > 0 { parts.append(entry.pagesToday == 1 ? String(localized: "1 page") : String(localized: "\(entry.pagesToday) pages")) }
         return parts.isEmpty ? String(localized: "A clear day") : parts.joined(separator: " · ")
+    }
+}
+
+/// In place of the tasks while to-dos are hidden: today's pages, and a way to write one.
+struct PagesToday: View {
+    let entry: SnapshotEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Spacer(minLength: 0)
+            Text(entry.pagesTodayText)
+                .font(.headline)
+                .foregroundStyle(WidgetPalette.ink)
+            Link(destination: FolioRoute.newEntry.url) {
+                Label("New page", image: "folio.page.new")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(WidgetPalette.accentStrong, in: .capsule)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

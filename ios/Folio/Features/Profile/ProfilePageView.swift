@@ -5,6 +5,7 @@ import SwiftUI
 /// on one long Profile screen.
 struct ProfilePageView: View {
     let page: ProfilePage
+    @Environment(DiaryStore.self) private var store
 
     var body: some View {
         Group {
@@ -19,7 +20,13 @@ struct ProfilePageView: View {
                     ProfileAppearanceSection().id(ThemeStore.shared.choice.rawValue + ThemeStore.shared.custom.hex)
                 }
             case .writing: ProfileList { ProfileWritingSection(); ProfileIntelligenceSection() }
-            case .notifications: ProfileList { ProfileMemoriesSection(); ProfileTaskRemindersSection(); ProfileCalendarSection() }
+            case .todo: ProfileList { ProfileTodoSection() }
+            case .notifications:
+                ProfileList {
+                    ProfileMemoriesSection()
+                    if store.showsTodo { ProfileTaskRemindersSection() }
+                    ProfileCalendarSection()
+                }
             case .widgets: ProfileList { ProfileWidgetsSection() }
             case .privacy: ProfileList { ProfilePrivacySection() }
             case .data: ProfileDataPage()
@@ -76,6 +83,25 @@ struct ProfileDataPage: View {
             showsRecentlyDeleted = false
             navigation.push(.recentlyDeleted, regular: sizeClass == .regular)
         }
+    }
+}
+
+/// The To-do page on or off (owner request, December 2026). Off only hides it.
+struct ProfileTodoSection: View {
+    @AppStorage(TodoSetting.key) private var showsTodo = true
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $showsTodo) {
+                ProfileRowLabel(title: "Show To-do", image: "folio.todo")
+            }
+            .accessibilityIdentifier("profile.showsTodo")
+        } footer: {
+            Text(showsTodo
+                 ? "Turn this off to keep Folio to your diary. It hides the To-do page and every task, and never deletes them."
+                 : "To-do is hidden, and its reminders are paused. Every task is still saved and comes back when you turn this on.")
+        }
+        .listRowBackground(ProfileRowBackground())
     }
 }
 

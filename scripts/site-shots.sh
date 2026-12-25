@@ -56,7 +56,7 @@ for mode in light dark; do
   shot intelligence-$mode 6 "${base[@]}" -FolioDesign classic -FolioSelectDay "$(day -10)" -FolioOpen composerLarge -FolioDemo intelligence -FolioOpenTool titles
   shot greeting-$mode 3 -hasOnboarded YES -com.apple.TipKit.HideAllTips 1 -themeColor "$theme" -FolioNow "${today}T09:30" -displayName Sam -FolioScreen greeting -FolioGreetingHold YES
   reseed
-  shot scan-$mode 6 "${base[@]}" -FolioOpen scan -FolioScanSample "$PWD/ios/FolioTests/Resources/sample-diary-page.jpg"
+  shot scan-$mode 6 "${base[@]}" -FolioOpen composer -FolioOpenTool scan -FolioScanSample "$PWD/ios/FolioTests/Resources/sample-diary-page.jpg"
 done
 xcrun simctl ui "$dev" appearance light
 xcrun simctl status_bar "$dev" clear

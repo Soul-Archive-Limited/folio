@@ -38,15 +38,15 @@ final class BatchJRecordingUITests: XCTestCase {
     func testRecordScanToEntry() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["FOLIO_RECORDING"] == "1", "Only for screen recordings")
         let sample = try XCTUnwrap(ProcessInfo.processInfo.environment["FOLIO_SCAN_SAMPLE"])
-        let app = try launch(["-FolioOpen", "scan", "-FolioScanSample", sample])
-        let save = app.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        let app = try launch(["-FolioOpen", "composer", "-FolioOpenTool", "scan", "-FolioScanSample", sample])
+        let add = app.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
         sleep(3)
+        add.press(forDuration: 0.15)
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 8))
+        sleep(2)
         save.press(forDuration: 0.15)
-        let show = app.buttons["Show"]
-        XCTAssertTrue(show.waitForExistence(timeout: 8))
-        sleep(1)
-        show.press(forDuration: 0.15)
         sleep(2)
         let card = app.buttons["entry-card"].firstMatch
         if card.waitForExistence(timeout: 5) { card.tap() }

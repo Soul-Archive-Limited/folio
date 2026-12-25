@@ -48,7 +48,7 @@ export const faq = {
   },
   paper: {
     q: 'Can I bring in my old paper diary?',
-    a: 'Yes. Long-press + and choose Scan a paper page. Folio reads the page on your iPhone, suggests the date written on it, and keeps the scan as a photo with the text you can correct. You can also share photos, text and links into Folio from other apps.',
+    a: 'Yes. Tap +, then the camera button, and choose Scan a paper page. Folio reads the page on your iPhone, suggests the date written on it, and keeps the scan as a photo with the text you can correct. You can also share photos, text and links into Folio from other apps.',
   },
   designs: {
     q: 'Can I change how Folio looks?',

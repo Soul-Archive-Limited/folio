@@ -42,6 +42,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var showsDetails: Bool
     /// "On this day in 2025" for today, if any (no titles).
     var onThisDayYears: [String: Int] = [:]
+    /// False while to-dos are hidden in Folio; missing in snapshots from older builds.
+    var showsTodo: Bool? = true
 
     static let fileName = "widget-snapshot.json"
 

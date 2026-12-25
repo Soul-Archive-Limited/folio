@@ -21,7 +21,7 @@ enum DesignGuideStep: String, CaseIterable, Identifiable, Sendable {
         case .cover: "Every month has a cover"
         case .month: design == .atlas ? "A contact sheet of days" : "Your month at a glance"
         case .day: "Everything for one day"
-        case .add: "One + for everything"
+        case .add: "Tap + to write"
         case .tonight: "Tonight"
         case .profile: "Profile and designs"
         }
@@ -33,16 +33,18 @@ enum DesignGuideStep: String, CaseIterable, Identifiable, Sendable {
             "Your latest photo of the month. Swipe or use ‹ › to change month, and tap the year to jump."
         case .month:
             design == .atlas
-                ? "Each square is a day. Tap one to open it full screen, with its pages and to-dos."
-                : "A photo means you wrote that day. The dots under a day are pages, to-dos and events."
+                ? "Each square is a day. Tap one to open it full screen, with everything on it."
+                : "A photo means you wrote that day. The dots under a day show what else is on it."
         case .day:
-            "Tap any day: its pages, to-dos and events open here. Add a to-do right in the list."
+            TodoSetting.isOn()
+                ? "Tap any day: its pages, to-dos and events open here. Add a to-do right in the list."
+                : "Tap any day: its pages and events open here."
         case .add:
-            "Write a page, add a to-do, speak, or scan a paper page — for the day you've picked."
+            "A new page for the day you've picked. Type it, dictate it, or scan it from paper with the camera button."
         case .tonight:
             design == .atlas
                 ? "Which day of the year it is, how today felt, and one line about it."
-                : "Once a day: pick how it felt and add a line. Open to-dos can move to tomorrow."
+                : "Once a day: pick how it felt, and add a line if you like."
         case .profile:
             design == .atlas
                 ? "Settings, categories and sync. Switch to Classic or Daylight any time under Design."

@@ -78,7 +78,7 @@ export default function AtlasCalendar({ selected, onSelect }: { selected: string
         <button className="atlas-today glass" onClick={() => show(today)}>
           <span className="atlas-today-date" aria-hidden="true"><small>{new Date().toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()}</small>{Number(today.slice(8))}</span>
           <span className="grow"><b className="headline">Today</b><span className="callout ink2">
-            {openToday ? plural(openToday, 'to-do') + ' left' : 'Nothing left to do'} · {pagesToday ? plural(pagesToday, 'page') : 'no page yet'}</span></span>
+            {store.showsTodo && `${openToday ? `${plural(openToday, 'to-do')} left` : 'Nothing left to do'} · `}{pagesToday ? plural(pagesToday, 'page') : 'no page yet'}</span></span>
           <Icon name="chevronRight" small />
         </button>
         <OnThisDay day={today} />

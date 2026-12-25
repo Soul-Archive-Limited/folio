@@ -88,7 +88,7 @@ function Detail({ id }: { id: string }) {
         <p className="caption ink3">{formatLongYear(entry.data.dayKey)}{entry.data.minutesFromMidnight !== undefined && ` · ${formatTime(entry.data.minutesFromMidnight)}`}</p>
         <div style={{ margin: '8px 0', display: 'flex', gap: 10, alignItems: 'center' }}>
           <CategoryChip id={entry.data.categoryID} />
-          {moodOf(entry.data.mood) && <span className="caption ink2" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><MoodGlyph mood={entry.data.mood} size={15} />{moodOf(entry.data.mood)!.title}</span>}
+          {moodOf(entry.data.mood) && <span className="caption ink2" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><MoodGlyph mood={entry.data.mood} size={18} />{moodOf(entry.data.mood)!.title}</span>}
         </div>
         {entry.data.title && <h1 className="title2" style={{ fontSize: 28, margin: '6px 0 12px' }}>{entry.data.title}</h1>}
         <Prose markdown={entry.data.bodyMarkdown} />

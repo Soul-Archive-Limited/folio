@@ -202,12 +202,13 @@ enum PolishPreview {
 /// is available (SPEC §9).
 struct WritingToolsMenu: View {
     let onPick: (WritingTool) -> Void
+    @Environment(DiaryStore.self) private var store
 
     var body: some View {
         Menu {
             Button("Suggest a title", systemImage: "textformat.size") { onPick(.titles) }
             Button("Polish grammar", systemImage: "text.badge.checkmark") { onPick(.polish) }
-            Button("Find tasks", image: .folioTodo) { onPick(.tasks) }
+            if store.showsTodo { Button("Find tasks", image: .folioTodo) { onPick(.tasks) } }
         } label: {
             Label("Writing tools", image: "folio.sparkle")
                 .frame(width: Spacing.minHitTarget, height: Spacing.minHitTarget)

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { addDays, formatLong, monthName, monthOf, todayKey } from '../../lib/days.ts';
+import { addDays, formatLong, localeFirstWeekday, monthGrid, monthName, monthOf, todayKey, weekdayNames } from '../../lib/days.ts';
 import { designOf, TONIGHT_TITLES } from '../../lib/design.ts';
 import { escape } from '../../lib/markdown.ts';
 import { indexByDay, markerFor } from '../../lib/markers.ts';
 import { PhotoImg } from '../common.tsx';
 import { useDiary } from '../context.tsx';
 import { EntryCard } from '../EntryCard.tsx';
-import { MoodGlyph, MOODS } from '../Mood.tsx';
+import { MoodFaces, MoodGlyph, moodOf } from '../Mood.tsx';
 import { TaskRow } from '../todo/TaskRow.tsx';
 
 const KEPT = 'folio.tonightKept';
@@ -36,7 +36,9 @@ export default function TonightView() {
   const month = monthOf(today);
   const days = Array.from({ length: Number(today.slice(8)) }, (_, i) => `${today.slice(0, 8)}${String(i + 1).padStart(2, '0')}`);
   const written = days.filter((d) => index.get(d)?.entries.length).length;
-  const moodTitle = MOODS.find((m) => m.value === mood)?.title;
+  const moodTitle = moodOf(mood)?.title;
+  const firstWeekday = store.settings?.firstWeekday ?? localeFirstWeekday();
+  const leading = monthGrid(month, firstWeekday).indexOf(days[0]!);
 
   function keep() {
     if (!mood) return;
@@ -72,19 +74,17 @@ export default function TonightView() {
           </section>
         ) : (
           <section className="tonight-card checkin" aria-label="How was today?">
-            <p className="tonight-ask">How was today?</p>
-            {!atlas && <p className={`tonight-word${mood ? '' : ' none'}`} aria-hidden="true">{moodTitle ?? 'Pick one'}</p>}
-            <div className="tonight-moods" role="radiogroup" aria-label="How was today?">
-              {MOODS.map((m) => (
-                <button key={m.value} role="radio" aria-checked={mood === m.value} onClick={() => setMood(mood === m.value ? undefined : m.value)}>
-                  <MoodGlyph mood={m.value} size={34} /><span>{m.title}</span>
-                </button>
-              ))}
-            </div>
-            <textarea className="tonight-line" rows={1} placeholder="One line about today (optional)" aria-label="One line about today (optional)"
-              value={line} maxLength={2000} onChange={(e) => setLine(e.target.value)} />
-            <button className="tonight-keep" disabled={!mood} onClick={keep}>{moodTitle ? `Keep today as ${moodTitle}` : 'Pick how it felt'}</button>
-            <p className="tonight-foot ink2">It's saved as a page on today, like any other.</p>
+            <h2 className="tonight-ask">How was today?</h2>
+            <p className="callout ink2">{mood ? 'Add a line if you like.' : 'Pick the face that fits.'}</p>
+            <MoodFaces value={mood} onChange={setMood} size={52} label="How was today?" />
+            {mood && (
+              <div className="tonight-more">
+                <textarea className="tonight-line" rows={1} placeholder="One line about today (optional)" aria-label="One line about today (optional)"
+                  value={line} maxLength={2000} onChange={(e) => setLine(e.target.value)} />
+                <button className="tonight-keep" onClick={keep}>Keep today as {moodTitle}</button>
+                <p className="tonight-foot ink2">It's saved as a page on today, like any other.</p>
+              </div>
+            )}
           </section>
         )}
         {open.length > 0 && (
@@ -98,12 +98,15 @@ export default function TonightView() {
         <section className="tonight-card" aria-label={`${monthName(month)} so far`}>
           <div className="tonight-row"><h2 className="headline">{monthName(month)}</h2><span className="callout ink2">{written} of {days.length} days written</span></div>
           <div className="tonight-days">
-            {days.map((d) => {
+            {weekdayNames(firstWeekday).map((w) => <span key={w} className="caption ink3" aria-hidden="true">{w.slice(0, 1)}</span>)}
+            {days.map((d, i) => {
+              const felt = moodOf([...(index.get(d)?.entries ?? [])].reverse().find((e) => moodOf(e.data.mood))?.data.mood);
               const photo = markerFor(store, index.get(d)).thumbnailPhotoId;
               const has = !!index.get(d)?.entries.length;
               return (
-                <button key={d} className={`tonight-day${has ? ' written' : ''}${d === today ? ' today' : ''}`} aria-label={`${formatLong(d)}${has ? ', written' : ''}`} onClick={() => showDay(d)}>
-                  {photo && <PhotoImg id={photo} rendition="thumb" />}<span>{Number(d.slice(8))}</span>
+                <button key={d} className={`tonight-day${has ? ' written' : ''}${d === today ? ' today' : ''}`} style={i === 0 ? { gridColumnStart: leading + 1 } : undefined}
+                  aria-label={`${formatLong(d)}${has ? ', written' : ''}${felt ? `, ${felt.title}` : ''}`} onClick={() => showDay(d)}>
+                  <i>{felt ? <MoodGlyph mood={felt.value} size={34} /> : photo && <PhotoImg id={photo} rendition="thumb" />}</i><span>{Number(d.slice(8))}</span>
                 </button>
               );
             })}

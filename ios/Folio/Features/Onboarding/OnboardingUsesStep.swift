@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Step 3: "What will you keep here?" Pick any; each makes a matching category.
+/// Step 3: "What will you keep here?" Pick any; each makes a matching category. Below, whether
+/// Folio has a To-do page at all.
 struct OnboardingUsesStep: View {
     let onContinue: () -> Void
 
@@ -8,6 +9,7 @@ struct OnboardingUsesStep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(TodoSetting.key) private var showsTodo = true
 
     /// Two columns; one at accessibility sizes, where two split words letter by letter.
     private var columns: [GridItem] {
@@ -61,8 +63,28 @@ struct OnboardingUsesStep: View {
             }
             .padding(.horizontal, Spacing.sideMargin)
             .sensoryFeedback(.selection, trigger: model.uses)
+            Toggle(isOn: $showsTodo) {
+                HStack(spacing: Spacing.s) {
+                    Image(.folioTodo)
+                        .font(.title3)
+                        .foregroundStyle(.accent)
+                        .frame(width: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("To-do page").folioFont(.headline).foregroundStyle(.ink)
+                        Text(showsTodo ? "Tasks beside your diary. Turn off for a simpler app." : "Hidden. Turn it on any time in Profile.")
+                            .folioFont(.callout)
+                            .foregroundStyle(.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .tint(.accentStrong)
+            .padding(Spacing.m)
+            .folioGlass(in: .rect(cornerRadius: Radius.card))
+            .padding(.horizontal, Spacing.sideMargin)
+            .accessibilityIdentifier("onboarding.showsTodo")
             Spacer()
-            OnboardingPrimaryButton(title: model.uses.isEmpty ? "Skip" : "Continue", action: onContinue)
+            OnboardingPrimaryButton(title: model.uses.isEmpty && showsTodo ? "Skip" : "Continue", action: onContinue)
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.bottom, Spacing.l)
         }

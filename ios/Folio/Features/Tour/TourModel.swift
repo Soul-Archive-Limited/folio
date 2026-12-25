@@ -40,6 +40,17 @@ final class TourModel {
 
     var isRunning: Bool { current != nil }
 
+    var showsTodo: Bool { TodoSetting.isOn(in: defaults) }
+
+    /// The steps this person sees, in order.
+    var steps: [TourStep] { TourStep.allCases.filter { $0 != .todo || showsTodo } }
+
+    /// The step `offset` places from `step`, nil past either end.
+    func step(_ offset: Int, from step: TourStep) -> TourStep? {
+        guard let index = steps.firstIndex(of: step), steps.indices.contains(index + offset) else { return nil }
+        return steps[index + offset]
+    }
+
     /// Whether `visible` should move on by itself (look-only, and VoiceOver is off).
     var autoAdvances: Bool {
         guard let visible else { return false }
@@ -58,7 +69,8 @@ final class TourModel {
     /// composer it restarts from "+" instead, since the composer isn't open after a launch.
     func resumeIfNeeded() {
         guard current == nil, let step = TourStep(rawValue: defaults.integer(forKey: Self.stepKey)) else { return }
-        go(to: step == .composerTools ? .add : step)
+        if step == .composerTools { return go(to: .add) }
+        go(to: steps.contains(step) ? step : .profile)
     }
 
     func skip() { stop() }
@@ -75,7 +87,7 @@ final class TourModel {
 
     func next() {
         guard let current else { return }
-        if let step = current.next { go(to: step) } else { stop() }
+        if let step = step(1, from: current) { go(to: step) } else { stop() }
     }
 
     /// Next on the card. Batch O (independent review): a tap that lands just after a look-only
@@ -86,7 +98,7 @@ final class TourModel {
     }
 
     func back() {
-        guard let step = current?.previous else { return }
+        guard let current, let step = step(-1, from: current) else { return }
         go(to: step)
     }
 
@@ -107,7 +119,7 @@ final class TourModel {
     func didCloseComposer() {
         composerHasChanges = false
         guard current == .composerTools else { return }
-        let step = afterComposerCloses ?? .todo
+        let step = afterComposerCloses ?? step(1, from: .composerTools) ?? .profile
         afterComposerCloses = nil
         go(to: step)
     }
