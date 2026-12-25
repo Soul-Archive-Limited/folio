@@ -7,6 +7,8 @@
 
 :root {
   --ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  /* For codes: every face here draws 0 with a slash or dot, or can (`slashed-zero`), so it isn't read as O. */
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
   --writing: var(--serif);
   --r-cell: 12px;
@@ -34,6 +36,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow: hidden;
+  overflow-wrap: break-word; /* a long link or word wraps instead of leaving its card */
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -132,7 +135,7 @@ svg.i.sm { width: 18px; height: 18px; }
   font-size: 17px; outline: none;
 }
 .field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-.field.code { font: 600 26px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 10px; text-align: center; }
+.field.code { font: 600 26px/1 var(--mono); font-variant-numeric: slashed-zero; letter-spacing: 10px; text-align: center; }
 .check { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; min-height: 44px; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
 
@@ -369,6 +372,7 @@ svg.i.sm { width: 18px; height: 18px; }
     top: auto; left: 0; right: 0; bottom: 0; width: 100%; height: min(var(--drawer-h, 62dvh), 94dvh); border-radius: 28px 28px 0 0;
     animation: drawerIn 0.42s var(--spring); transition: height 0.3s var(--smooth);
   }
+  .sheet.wide { width: 100%; }
   .sheet.tall { --drawer-h: 94dvh; }
   .sheet.closing { animation: drawerOut 0.25s var(--smooth) forwards; }
   .grabber { display: block; width: 100%; padding: 8px 0 0; border: 0; background: none; touch-action: none; }
@@ -573,7 +577,7 @@ body:has(.gate) { overflow: auto; }
 .qr { width: 232px; height: 232px; margin: 4px auto; padding: 14px; border-radius: 22px; background: #fff; color: #000; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .steps { text-align: left; display: grid; gap: 6px; padding-left: 20px; margin: 0; font-size: 15px; color: var(--ink-secondary); }
-.recovery { font: 600 24px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1px; padding: 18px 10px; border-radius: 20px; user-select: none; }
+.recovery { font: 600 24px/1.5 var(--mono); font-variant-numeric: slashed-zero; letter-spacing: 1px; padding: 18px 10px; border-radius: 20px; user-select: none; }
 .turnstile { min-height: 65px; display: grid; place-items: center; }
 
 /* Batch H: the gate screens wear the website's look — warm aura, serif headline, pill buttons. */
@@ -632,7 +636,7 @@ body:has(.gate) .aura { opacity: 0.5; }
 .search .search-field .field { padding-left: 40px; }
 .search .search-filters { margin: 12px -4px 4px; }
 .search .search-filters select.chip { appearance: none; -webkit-appearance: none; padding-right: 14px; font: inherit; color: var(--ink); }
-.search .search-results { display: grid; gap: 10px; margin-top: 4px; }
+.search .search-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 4px; }
 .search .card { display: flex; gap: 12px; text-align: start; width: 100%; font: inherit; color: inherit; }
 .search .card .p { display: block; }
 .search mark { background: color-mix(in srgb, var(--accent) 26%, transparent); color: inherit; font-weight: 700; border-radius: 3px; }
@@ -738,7 +742,7 @@ body:has(.gate) .aura { opacity: 0.5; }
 .welcome-tips li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink-secondary); }
 .welcome-tips li b { color: var(--ink); }
 .welcome-tips svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
-kbd { font: 600 12px/1 ui-monospace, 'SF Mono', Menlo, monospace; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg-elevated) 80%, transparent); box-shadow: 0 1px 0 var(--hairline); color: var(--ink); }
+kbd { font: 600 12px/1 var(--mono); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg-elevated) 80%, transparent); box-shadow: 0 1px 0 var(--hairline); color: var(--ink); }
 .welcome-actions { display: flex; justify-content: space-between; align-items: center; }
 .welcome-mark { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font: 400 18px/1 'Instrument Serif', var(--serif); color: var(--ink-secondary); }
 .welcome-mark svg { width: 16px; height: 16px; }

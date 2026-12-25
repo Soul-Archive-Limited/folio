@@ -35,10 +35,13 @@ final class SettingsPagesUITests: XCTestCase {
         open("notifications", in: app)
         let events = app.switches["Show Apple Calendar events"]
         XCTAssertTrue(events.waitForExistence(timeout: 5))
+        let explainer = app.staticTexts["iOS will ask next."]
         events.switches.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["iOS will ask next."].waitForExistence(timeout: 5), "Folio explains before iOS asks")
+        // A busy Simulator (GitHub's) can miss a tap while the page is still sliding in.
+        if !explainer.waitForExistence(timeout: 5) { events.switches.firstMatch.tap() }
+        XCTAssertTrue(explainer.waitForExistence(timeout: 5), "Folio explains before iOS asks")
         app.buttons["Not now"].tap()
-        XCTAssertTrue(app.staticTexts["iOS will ask next."].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(explainer.waitForNonExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
 
         open("data", in: app)

@@ -147,7 +147,7 @@ function RecoveryUnlock({ me, onKey }: { me: Me; onKey: (raw: Uint8Array) => voi
       <label className="sr-only" htmlFor="recovery">Recovery key</label>
       <textarea id="recovery" className="field" rows={2} autoFocus spellCheck={false} autoCapitalize="characters" autoComplete="off"
         placeholder="XXXX-XXXXX-XXXX-XXXX-XXXXX-XXXX" value={text} onChange={(e) => setText(e.target.value)}
-        style={{ fontFamily: 'ui-monospace, SF Mono, Menlo, monospace', textAlign: 'center', resize: 'none' }} />
+        style={{ fontFamily: 'var(--mono)', fontVariantNumeric: 'slashed-zero', textAlign: 'center', resize: 'none' }} />
       {problem && <p className="error" role="alert">{problem}</p>}
       <button className="btn primary wide" disabled={busy || text.replace(/[\s-]/g, '').length < 26}>{busy ? 'Unlocking…' : 'Unlock'}</button>
     </form>
