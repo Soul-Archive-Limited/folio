@@ -12,7 +12,9 @@ class TapEverythingSweep: XCTestCase {
     private var app: XCUIApplication!
     private var visited = Set<String>()
     private var taps = 0
-    private var log: [String] = []
+    private var log: [String] = [] {
+        didSet { print("SWEEP", log.last ?? "") }
+    }
 
     static let skipped = ["delete", "erase", "remove", "reset", "sign out", "sign in", "log out", "export",
                           "share", "invite", "apple", "recovery", "lock", "face id", "passcode", "empty",
@@ -41,6 +43,7 @@ class TapEverythingSweep: XCTestCase {
             }
         }
         let summary = "\(design) \(dark ? "dark" : "light"): \(taps) taps\n" + log.joined(separator: "\n")
+        XCTAssertGreaterThan(taps, 50, "the sweep found the buttons")
         let attachment = XCTAttachment(string: summary)
         attachment.name = "sweep"
         attachment.lifetime = .keepAlways
@@ -140,17 +143,29 @@ class TapEverythingSweep: XCTestCase {
     }
 
     /// The buttons on screen, by identifier or label, minus the tab bar and anything destructive.
+    /// Read from one snapshot of the app: asking for each button by index took minutes on a screen
+    /// with hundreds of them, and no sweep finished in two hours on GitHub (25 Dec 2026).
     @MainActor
     private func keys() -> [String] {
+        guard let root = try? app.snapshot() else {
+            log.append("UNREAD the screen couldn't be read")
+            return []
+        }
         var seen = Set<String>()
-        return app.buttons.allElementsBoundByIndex.compactMap { button -> String? in
-            guard onScreen(button) else { return nil }
+        return buttons(in: root).compactMap { button -> String? in
+            let frame = button.frame
+            guard !frame.isEmpty, root.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else { return nil }
             let key = button.identifier.isEmpty ? button.label : button.identifier
             let words = (button.identifier + " " + button.label).lowercased()
             guard !key.isEmpty, !key.hasPrefix("tab."), seen.insert(key).inserted,
                   !Self.skipped.contains(where: words.contains) else { return nil }
             return key
         }
+    }
+
+    @MainActor
+    private func buttons(in element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        (element.elementType == .button ? [element] : []) + element.children.flatMap { buttons(in: $0) }
     }
 }
 
