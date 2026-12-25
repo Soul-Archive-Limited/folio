@@ -18,7 +18,7 @@ What to type into App Store Connect, field by field. Brought up to date on 24 De
 | Copyright | © 2026 Soul Archive Ltd | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
-| Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); first as a **pre-order** (plan below, DECISIONS 350); no date yet. Choose **Manually release this version** | |
+| Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); first as a **pre-order** (plan below, DECISIONS 350–351): from 1 January 2027, released 12 January. Choose **Manually release this version** | |
 | Availability | Every country and region **except France** (owner, Batch O) and **China mainland** (needs an ICP Filing Number we don't have) | |
 
 **Promotional text** (170 max, can change any time without a new build):
@@ -169,7 +169,20 @@ Evidence so far (DECISIONS 211): Dark Interface ✔, Larger Text ✔ (to AX5; th
 
 People can find Folio in App Store search and pre-order it before release day; it then downloads by itself. Apple's rules, read 24 Dec 2026: [Offering apps for pre-order](https://developer.apple.com/app-store/pre-orders/) and [Publish for pre-order](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/publish-for-pre-order/).
 
-**Release date:** not chosen yet (owner). It must be 2 to 180 days after the pre-order goes up.
+**Dates (owner, 25 Dec 2026):** pre-order from **Friday 1 January 2027**, release on **Tuesday 12 January 2027**. Apple allows 2 to 180 days between them.
+
+| When | Who | What |
+|---|---|---|
+| Fri 25 – Sat 26 Dec | Owner | Build 178 to Friends and Owner, tested on both iPhones; review code saved; EU trader declaration started (Apple verifies the phone, email and a business document); ICO fee paid; lawyer asked |
+| Sat 26 – Sun 27 Dec | Builder | Hono update and API deploy; live sync test; crash sweeps finished |
+| Sun 27 – Mon 28 Dec | Owner | App Store Connect filled in, pre-order set to 12 January (Stage 3), **submitted by Monday 28 December** |
+| Tue 29 – Wed 30 Dec | Apple | Review. Apple says 90% of submissions take under 48 hours; allow time for one rejection and a new submission |
+| Thu 31 Dec, evening | Owner | Check the countries, then **Release This Version** (Stage 4). It can take up to 24 hours to show |
+| Fri 1 Jan | Both | Pre-order page checked; the builder changes the website button |
+| Fri 8 Jan | Owner | Go or move the date: legal steps done, no open crash. The date can't be changed once it has passed |
+| Tue 12 Jan | — | Folio is released by itself |
+
+**If something is late:** without the trader check or the EU representative decision, leave the EU countries out and add them later as their own pre-order. If approval comes after 1 January, the pre-order starts a few days late; it must be up by 10 January to keep 12 January.
 
 ### Stage 1 — Ready to submit
 
@@ -189,7 +202,7 @@ The product page is public during a pre-order, so these come before it, not befo
 
 1. Folio → **Pricing and Availability** → App Availability → **Set Up Availability**.
 2. Choose **Publish as Pre-Order** → Next.
-3. Pick the release date → Next.
+3. Pick **12 January 2027** as the release date → Next.
 4. Select every country and region except **France** and **China mainland** → Next → **Confirm**. Nothing shows on the App Store yet.
 5. Open version 1.0, choose build 178 (or the newest tested one) and **Manually release this version**, then submit for review.
 
