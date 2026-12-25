@@ -132,7 +132,7 @@ enum PreviewData {
             // Most sample pages have a mood (Batch J), a few don't.
             if index % 6 != 5 { store.setMood(entry, Mood(rawValue: (index * 7 + 3) % 5 + 1)) }
             // The page in the App Store screenshots: a good day should look like one.
-            if title == "Weekend in Bath" { store.setMood(entry, .great) }
+            if title == "Weekend in Bath" { store.setMood(entry, .bright) }
             if let place = places[title] { store.setPlace(entry, place) }
             for photoIndex in 0..<photoCount {
                 let real = realPhotos.isEmpty ? nil : realPhotos[nextPhoto % realPhotos.count]
