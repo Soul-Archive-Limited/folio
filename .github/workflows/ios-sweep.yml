@@ -1,0 +1,62 @@
+name: iOS tap-everything sweep
+
+# Taps every button on every screen of each design and fails if Folio stops running.
+# Hours of work, so it's started by hand before a release: gh workflow run ios-sweep.yml
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    name: ${{ matrix.design }} ${{ matrix.screen }}
+    runs-on: macos-26
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      # GitHub gives up on a job that waits too long for a Mac, so few wait at once.
+      max-parallel: 3
+      matrix:
+        design: [ClassicLight, ClassicDark, DaylightLight, DaylightDark, Atlas]
+        screen: [Calendar, Journal, Todo, Tonight, Profile, Add]
+        exclude:
+          - { design: ClassicLight, screen: Tonight }
+          - { design: ClassicDark, screen: Tonight }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build and test (simulator, unsigned)
+        # Shorter than the job, so a run that's too slow still keeps its results below.
+        timeout-minutes: 170
+        env:
+          TESTS: -only-testing:FolioUITests/TapEverything${{ matrix.design }}UITests/test${{ matrix.screen }}
+        run: |
+          set -o pipefail
+          DEST_ID=$(xcrun simctl list devices available -j \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          # $TESTS is several arguments, so it isn't quoted.
+          xcodebuild test \
+            -project Folio.xcodeproj -scheme Folio \
+            -destination "id=$DEST_ID" \
+            -resultBundlePath build/test.xcresult \
+            $TESTS \
+            CODE_SIGNING_ALLOWED=NO
+      # What the sweep tapped, and what it saw if it failed (sample data only).
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.design }} ${{ matrix.screen }} xcresult
+          path: ios/build/test.xcresult
+          retention-days: 7

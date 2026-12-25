@@ -16,10 +16,11 @@ concurrency:
 jobs:
   # One long run hit the 45-minute limit (19 Dec 2026), so the tests run in parts side by side.
   # Each part builds for itself. New UI test classes land in "ui" by themselves.
+  # The tap-everything sweeps take hours, so they're in ios-sweep.yml: run it before a release.
   test:
     name: ${{ matrix.part }}
     runs-on: macos-26
-    timeout-minutes: ${{ matrix.sweep && 130 || 45 }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -34,21 +35,6 @@ jobs:
               -skip-testing:FolioUITests/TapEverythingDaylightLightUITests
               -skip-testing:FolioUITests/TapEverythingDaylightDarkUITests
               -skip-testing:FolioUITests/TapEverythingAtlasUITests
-          - part: sweep classic light
-            sweep: true
-            tests: -only-testing:FolioUITests/TapEverythingClassicLightUITests
-          - part: sweep classic dark
-            sweep: true
-            tests: -only-testing:FolioUITests/TapEverythingClassicDarkUITests
-          - part: sweep daylight light
-            sweep: true
-            tests: -only-testing:FolioUITests/TapEverythingDaylightLightUITests
-          - part: sweep daylight dark
-            sweep: true
-            tests: -only-testing:FolioUITests/TapEverythingDaylightDarkUITests
-          - part: sweep atlas
-            sweep: true
-            tests: -only-testing:FolioUITests/TapEverythingAtlasUITests
     defaults:
       run:
         working-directory: ios
@@ -64,8 +50,7 @@ jobs:
         run: xcodegen generate
       - name: Build and test (simulator, unsigned)
         # Shorter than the job, so a run that's too slow still keeps its results below.
-        # The sweeps relaunch the app for every path: 40 minutes cut Daylight's off (24 Dec 2026).
-        timeout-minutes: ${{ matrix.sweep && 120 || 40 }}
+        timeout-minutes: 40
         env:
           TESTS: ${{ matrix.tests }}
         run: |

@@ -25,25 +25,32 @@ class TapEverythingSweep: XCTestCase {
         continueAfterFailure = true
     }
 
-    @MainActor
-    func sweep() {
-        launch()
-        let tabs = app.buttons.allElementsBoundByIndex
-            .map(\.identifier).filter { $0.hasPrefix("tab.") && $0 != "tab.add" }
-        XCTAssertFalse(tabs.isEmpty, "the tab bar is there")
-        var screens: [(name: String, path: [String])] = tabs.map { ($0, [$0]) }
-        screens.append(("add", ["tab.add"]))
-        if design != "classic" { screens.append(("profile", ["tab.calendar", "calendar.profile"])) }
+    // One test per screen, so each can finish by itself: a whole design takes hours on GitHub.
+    @MainActor func testCalendar() throws { try sweep("calendar") }
+    @MainActor func testJournal() throws { try sweep("journal") }
+    @MainActor func testTodo() throws { try sweep("todo") }
+    @MainActor func testTonight() throws { try sweep("tonight") }
+    @MainActor func testProfile() throws { try sweep("profile") }
+    @MainActor func testAdd() throws { try sweep("add") }
 
-        for screen in screens {
-            guard reach(screen.path) else { continue }
-            let roots = keys().filter { !visited.contains($0) }.prefix(30)
-            for root in roots {
-                visit(screen.path + [root], depth: 1)
-            }
+    @MainActor
+    private func sweep(_ screen: String) throws {
+        try XCTSkipIf(type(of: self) == TapEverythingSweep.self, "The designs below run it")
+        try XCTSkipIf(design == "classic" && screen == "tonight", "Classic has no Tonight tab")
+        launch()
+        let tabs = Set(app.buttons.allElementsBoundByIndex.map(\.identifier).filter { $0.hasPrefix("tab.") })
+        let known = ["calendar", "journal", "todo", "tonight", "profile", "add"].map { "tab." + $0 }
+        XCTAssertTrue(tabs.isSubset(of: known), "a new tab needs its own test here: \(tabs)")
+
+        // Daylight and Atlas open Profile from the calendar's round button; its own test covers it.
+        let path = screen == "profile" && design != "classic" ? ["tab.calendar", "calendar.profile"] : ["tab." + screen]
+        visited = screen == "profile" ? [] : ["calendar.profile"]
+        guard reach(path) else { return XCTFail("\(screen) didn't open") }
+        for root in keys().prefix(30) {
+            visit(path + [root], depth: 1)
         }
-        let summary = "\(design) \(dark ? "dark" : "light"): \(taps) taps\n" + log.joined(separator: "\n")
-        XCTAssertGreaterThan(taps, 50, "the sweep found the buttons")
+        XCTAssertGreaterThan(taps, path.count, "\(screen) had buttons to tap")
+        let summary = "\(design) \(dark ? "dark" : "light") \(screen): \(taps) taps\n" + log.joined(separator: "\n")
         let attachment = XCTAttachment(string: summary)
         attachment.name = "sweep"
         attachment.lifetime = .keepAlways
@@ -169,28 +176,22 @@ class TapEverythingSweep: XCTestCase {
     }
 }
 
-final class TapEverythingClassicLightUITests: TapEverythingSweep {
-    @MainActor func testTapEverything() { sweep() }
-}
+final class TapEverythingClassicLightUITests: TapEverythingSweep {}
 
 final class TapEverythingClassicDarkUITests: TapEverythingSweep {
     override var dark: Bool { true }
-    @MainActor func testTapEverything() { sweep() }
 }
 
 final class TapEverythingDaylightLightUITests: TapEverythingSweep {
     override var design: String { "daylight" }
-    @MainActor func testTapEverything() { sweep() }
 }
 
 final class TapEverythingDaylightDarkUITests: TapEverythingSweep {
     override var design: String { "daylight" }
     override var dark: Bool { true }
-    @MainActor func testTapEverything() { sweep() }
 }
 
 final class TapEverythingAtlasUITests: TapEverythingSweep {
     override var design: String { "atlas" }
     override var dark: Bool { true }
-    @MainActor func testTapEverything() { sweep() }
 }
