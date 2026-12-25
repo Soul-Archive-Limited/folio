@@ -141,12 +141,14 @@ class TapEverythingSweep: XCTestCase {
         }
     }
 
-    /// Inside the window, judged by frame: `isHittable` throws for off-screen list rows.
+    /// Inside the window, judged by frame first: `isHittable` throws for off-screen list rows.
     @MainActor
     private func onScreen(_ element: XCUIElement) -> Bool {
         guard element.exists else { return false }
         let frame = element.frame
         return !frame.isEmpty && app.windows.firstMatch.frame.contains(CGPoint(x: frame.midX, y: frame.midY))
+            // On screen but behind a sheet (the calendar behind a new page) can't be tapped.
+            && element.isHittable
     }
 
     /// The buttons on screen, by identifier or label, minus the tab bar and anything destructive.

@@ -200,7 +200,9 @@ final class DiaryStore {
     func greetingSummary() -> GreetingSummary {
         let today = today
         let todayRaw = today.rawValue
-        let open = !showsTodo ? [] : fetch(FetchDescriptor<TaskItem>(predicate: #Predicate { !$0.isCompleted && !$0.isTombstone && $0.trashedAt == nil && $0.dayKey != nil && $0.parentID == nil }))
+        // A short predicate and the rest in Swift: Xcode 26's type checker gives up on the longer one.
+        let live = #Predicate<TaskItem> { !$0.isCompleted && !$0.isTombstone && $0.trashedAt == nil }
+        let open = showsTodo ? fetch(FetchDescriptor<TaskItem>(predicate: live)).filter { $0.dayKey != nil && $0.parentID == nil } : []
         let tasksToday = open.count { $0.dayKey == todayRaw }
         let overdue = open.count { ($0.dayKey ?? todayRaw) < todayRaw }
 

@@ -44,6 +44,7 @@ if [[ "$kind" == iphone ]]; then
   shot 06-tonight 6 "${daylight[@]}" "${evening[@]}" -FolioTab tonight
   shot 07-places 8 "${classic[@]}" -FolioTab journal -FolioJournalMode places
   shot 08-todo 5 "${classic[@]}" -FolioTab todo
+  shot 11-photos 5 "${classic[@]}" -FolioTab journal -FolioJournalMode photos
   shot 09-design 5 "${classic[@]}" -FolioTab profile -FolioProfilePage design
   # Last: the composer can leave a draft behind ("Continue your draft").
   shot 10-composer 6 "${classic[@]}" -FolioOpen composer
