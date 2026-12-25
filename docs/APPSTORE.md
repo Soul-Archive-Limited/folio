@@ -117,6 +117,14 @@ Expected result: **4+**.
 
 **Not done for TestFlight** — the owner does it for the public App Store launch. Then declare **trader: Soul Archive Ltd** (a company selling to the public is a trader). App Store Connect shows the D-U-N-S address automatically; enter phone and **support@devilsense.com**; both are verified by code. Apple may ask for a document showing the business name and address (e.g. the Companies House certificate for company 16186654), and you certify you only offer products that comply with EU law. This is an account-level step for the Account Holder or Admin.
 
+Steps ([Apple's page](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/), read 25 Dec 2026):
+
+1. App Store Connect → **Business** → **Agreements** tab → **Compliance** section → Digital Services Act → **Complete Compliance Requirements**.
+2. Choose **This is a trader account**, enter the phone number and email, and confirm each with a code. Both are shown publicly on the EU product page, with the D-U-N-S address.
+3. Upload a current document showing the business name and address, then **Confirm**.
+
+Apple also asks all traders for payment account details, if they aren't in App Store Connect yet.
+
 ## App Review information (used by both App Review and TestFlight App Review)
 
 - **Sign-in required:** No — an account is optional.
@@ -182,7 +190,9 @@ People can find Folio in App Store search and pre-order it before release day; i
 | Fri 8 Jan | Owner | Go or move the date: legal steps done, no open crash. The date can't be changed once it has passed |
 | Tue 12 Jan | — | Folio is released by itself |
 
-**If something is late:** without the trader check or the EU representative decision, leave the EU countries out and add them later as their own pre-order. If approval comes after 1 January, the pre-order starts a few days late; it must be up by 10 January to keep 12 January.
+**The EU is in the first pre-order** (owner, 25 Dec 2026, DECISIONS 352), except France. So the trader declaration has to be verified before **Release This Version**, and an EU representative should be appointed by then; the builder adds their name and address to the privacy policy. If either isn't done by 31 December, ask the owner again: start later, or start without the EU and add it as its own pre-order.
+
+**If approval is late:** when it comes after 1 January, the pre-order starts a few days late; it must be up by 10 January to keep 12 January.
 
 ### Stage 1 — Ready to submit
 
@@ -196,7 +206,7 @@ People can find Folio in App Store search and pre-order it before release day; i
 
 ### Stage 2 — Before the page is public
 
-The product page is public during a pre-order, so these come before it, not before release day: ICO fee, EU trader declaration, lawyer's review of the privacy policy and terms, EU representative decision (COMPLIANCE §11). If only the EU items are late, leave the EU countries out of the pre-order and add them afterwards.
+The product page is public during a pre-order, so these come before it, not before release day: ICO fee, EU trader declaration, lawyer's review of the privacy policy and terms, EU representative decision (COMPLIANCE §11).
 
 ### Stage 3 — Set it up, then submit (owner, App Store Connect)
 
