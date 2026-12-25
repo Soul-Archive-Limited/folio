@@ -20,6 +20,7 @@ struct CategoriesManagerView: View {
                     CategoryManagerRow(category: category, usage: store.usage(of: category), showsTodo: store.showsTodo)
                 }
                 .buttonStyle(.plain)
+                .profileListRow()
                 .swipeActions(edge: .trailing) {
                     Button("Delete", image: .folioTrash, role: .destructive) { delete(category) }
                 }
@@ -36,6 +37,8 @@ struct CategoriesManagerView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, Spacing.s, for: .scrollContent)
+        .environment(\.defaultMinListRowHeight, Spacing.minHitTarget)
         .background { AuraBackground() }
         .navigationTitle("Categories")
         .toolbar {

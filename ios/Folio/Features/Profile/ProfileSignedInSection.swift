@@ -15,16 +15,9 @@ struct ProfileSignedInSection: View {
     @State private var confirmsUnsyncedSignOut = false
 
     var body: some View {
-        Section("Account") {
+        Section {
             // Verbatim: an address is data, never a localization key or format string.
-            Label {
-                if let email = account.session?.email { Text(verbatim: email) } else { Text("Signed in") }
-            } icon: {
-                Image(systemName: providerSymbol).foregroundStyle(.accent)
-            }
-            .foregroundStyle(.ink)
-            .folioFont(.body)
-            .frame(minHeight: Spacing.minHitTarget)
+            ProfileRowLabel(title: account.session?.email.map { Text(verbatim: $0) } ?? Text("Signed in"), icon: Image(systemName: providerSymbol))
             if account.status == .ready {
                 SyncStatusRow()
                 Button { Task { await sync.syncNow() } } label: {
@@ -39,11 +32,11 @@ struct ProfileSignedInSection: View {
                 }
             }
             NavigationLink { DevicesView() } label: {
-                ProfileRowLabel(title: "Devices", image: "folio.devices")
+                ProfileRowLabel(title: "Devices", image: "folio.devices", accessory: .page)
             }
             if account.session?.canInvite == true {
                 NavigationLink { InvitesView() } label: {
-                    ProfileRowLabel(title: "Invite a friend", image: "folio.invite")
+                    ProfileRowLabel(title: "Invite a friend", image: "folio.invite", accessory: .page)
                 }
                 .accessibilityIdentifier("profile.invites")
             }
@@ -72,13 +65,9 @@ struct ProfileSignedInSection: View {
                 Text("Connect to the internet and they'll upload. Signing out now removes them from this iPhone for good.")
             }
             Button { routes.showsDelete = true } label: {
-                Label("Delete account", image: "folio.trash")
-                    .foregroundStyle(.danger)
-                    .folioFont(.body)
-                    .frame(minHeight: Spacing.minHitTarget)
+                ProfileRowLabel(title: "Delete account", image: "folio.trash", isDestructive: true)
             }
         }
-        .listRowBackground(ProfileRowBackground())
     }
 
     /// Like any app you sign in to: everything reaches the account first, then this iPhone is cleared.

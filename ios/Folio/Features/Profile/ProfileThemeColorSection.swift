@@ -7,17 +7,23 @@ struct ProfileThemeColorSection: View {
     private let store = ThemeStore.shared
     @State private var wheelColor: Color = ThemeStore.shared.customColor
 
-    private let columns = [GridItem(.adaptive(minimum: 52), spacing: Spacing.s)]
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    /// Ten circles: two full rows of five on iPhone, one row on iPad.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: sizeClass == .regular ? 10 : 5)
+    }
 
     var body: some View {
         Section {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.s) {
+            LazyVGrid(columns: columns, spacing: Spacing.s) {
                 ForEach(ThemeColor.presets) { color in
                     swatch(color)
                 }
                 wheel
             }
-            .padding(.vertical, Spacing.xs)
+            .padding(.vertical, Spacing.s)
+            .onChange(of: wheelColor) { _, color in store.chooseCustom(color) }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("profile.themeColors")
         } header: {
@@ -25,8 +31,6 @@ struct ProfileThemeColorSection: View {
         } footer: {
             Text("\(Text(store.choice.name).bold()). Buttons, highlights and a soft wash over the background take this colour, in every design.")
         }
-        .listRowBackground(ProfileRowBackground())
-        .onChange(of: wheelColor) { _, color in store.chooseCustom(color) }
     }
 
     private func swatch(_ color: ThemeColor) -> some View {

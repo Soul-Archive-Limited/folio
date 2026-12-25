@@ -284,52 +284,94 @@ struct ProfileSearchResults: View {
     }
 }
 
-/// A row inside a page: icon, title and an optional value or an "opens elsewhere" arrow.
+/// A row inside a page: icon, title, an optional value and what tapping it does.
 struct ProfileRowLabel: View {
-    let title: LocalizedStringKey
+    enum Accessory {
+        case none
+        /// Opens another page in Folio.
+        case page
+        /// Opens a menu of choices.
+        case menu
+        /// Opens outside Folio.
+        case external
+
+        var symbol: String? {
+            switch self {
+            case .none: nil
+            case .page: "chevron.right"
+            case .menu: "chevron.up.chevron.down"
+            case .external: "arrow.up.right"
+            }
+        }
+    }
+
+    let title: Text
     let icon: Image
     var detail: String?
-    var external = false
+    var accessory: Accessory = .none
+    var isDestructive = false
 
-    init(title: LocalizedStringKey, systemImage: String, detail: String? = nil, external: Bool = false) {
-        self.init(title: title, icon: Image(systemName: systemImage), detail: detail, external: external)
+    init(title: LocalizedStringKey, systemImage: String, detail: String? = nil, accessory: Accessory = .none) {
+        self.init(title: Text(title), icon: Image(systemName: systemImage), detail: detail, accessory: accessory)
     }
 
     /// A row with one of Folio's own symbols (Batch K), e.g. "folio.sync".
-    init(title: LocalizedStringKey, image: String, detail: String? = nil, external: Bool = false) {
-        self.init(title: title, icon: Image(image), detail: detail, external: external)
+    init(title: LocalizedStringKey, image: String, detail: String? = nil, accessory: Accessory = .none, isDestructive: Bool = false) {
+        self.init(title: Text(title), icon: Image(image), detail: detail, accessory: accessory, isDestructive: isDestructive)
     }
 
-    private init(title: LocalizedStringKey, icon: Image, detail: String?, external: Bool) {
+    init(title: Text, icon: Image, detail: String? = nil, accessory: Accessory = .none, isDestructive: Bool = false) {
         self.title = title
         self.icon = icon
         self.detail = detail
-        self.external = external
+        self.accessory = accessory
+        self.isDestructive = isDestructive
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // At the largest text sizes the value goes under the title instead of squeezing beside it.
+        let texts = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Spacing.xs))
         HStack(spacing: Spacing.s) {
             icon
-                .foregroundStyle(.accent)
+                .foregroundStyle(isDestructive ? .danger : .accent)
                 .frame(width: 26)
                 .accessibilityHidden(true)
-            Text(title).foregroundStyle(.ink)
-            Spacer(minLength: Spacing.xs)
-            if let detail {
-                Text(detail).foregroundStyle(.inkSecondary)
+            texts {
+                title
+                    .foregroundStyle(isDestructive ? .danger : .ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let detail {
+                    Text(detail)
+                        .foregroundStyle(.inkSecondary)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                }
             }
-            if external {
-                Image(systemName: "arrow.up.right")
+            if let symbol = accessory.symbol {
+                Image(systemName: symbol)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.inkSecondary)
+                    .foregroundStyle(.inkTertiary)
                     .accessibilityHidden(true)
             }
         }
         .folioFont(.body)
+        .padding(.vertical, Spacing.xxs)
         .frame(minHeight: Spacing.minHitTarget)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(external ? .isLink : [])
+        .accessibilityAddTraits(accessory == .external ? .isLink : [])
+    }
+}
+
+extension View {
+    /// A row in a Profile page that has to stay a `List` (swipe or drag to reorder), spaced like `ProfileList`.
+    func profileListRow() -> some View {
+        listRowBackground(ProfileRowBackground())
+            .listRowInsets(EdgeInsets(top: 0, leading: Spacing.s, bottom: 0, trailing: Spacing.s))
+            .listRowSeparatorTint(.hairline)
     }
 }
 

@@ -38,23 +38,24 @@ struct DevicesView: View {
                 } footer: {
                     Text("Tap a device to rename it; the name is encrypted like your diary. Swipe to sign it out — its copy of your diary stays on it until it's signed out there too.")
                 }
-                .listRowBackground(ProfileRowBackground())
+                .profileListRow()
                 if devices.count > 1 {
                     Section {
                         Button("Sign out other devices", role: .destructive) { confirmsOthers = true }
                     }
-                    .listRowBackground(ProfileRowBackground())
+                    .profileListRow()
                 }
             } else if let problem {
                 Text(problem.message).foregroundStyle(.inkSecondary)
-                    .listRowBackground(ProfileRowBackground())
+                    .profileListRow()
             } else {
                 ProgressView().frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }
         }
-        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, Spacing.s, for: .scrollContent)
+        .environment(\.defaultMinListRowHeight, Spacing.minHitTarget)
         .background { AuraBackground() }
         .navigationTitle("Devices")
         .refreshable { await load() }

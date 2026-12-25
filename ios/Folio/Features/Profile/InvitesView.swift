@@ -37,7 +37,7 @@ struct InvitesView: View {
             } footer: {
                 Text("Folio is invite-only for now. Each code makes one new account and lasts 7 days. People who already have an account don't need one.")
             }
-            .listRowBackground(ProfileRowBackground())
+            .profileListRow()
             if !invites.isEmpty {
                 Section("Your invites") {
                     ForEach(invites) { invite in
@@ -58,11 +58,13 @@ struct InvitesView: View {
                         }
                     }
                 }
-                .listRowBackground(ProfileRowBackground())
+                .profileListRow()
             }
             if let problem { Text(problem).foregroundStyle(.danger) }
         }
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, Spacing.s, for: .scrollContent)
+        .environment(\.defaultMinListRowHeight, Spacing.minHitTarget)
         .background { AuraBackground() }
         .navigationTitle("Invite a friend")
         .task { await load() }

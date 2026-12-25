@@ -11,7 +11,10 @@ struct ProfileIntelligenceSection: View {
 
     var body: some View {
         Section {
-            Picker(selection: $dictationLocale) {
+            ProfileMenuRow(label: ProfileRowLabel(title: "Dictation", image: "folio.dictate",
+                                                  detail: dictationLocale.isEmpty ? String(localized: "Same as iPhone") : Self.name(of: Locale(identifier: dictationLocale)),
+                                                  accessory: .menu),
+                           selection: $dictationLocale) {
                 Text("Same as iPhone").tag("")
                 ForEach(locales, id: \.identifier) { locale in
                     Text(Self.name(of: locale)).tag(locale.identifier)
@@ -20,14 +23,20 @@ struct ProfileIntelligenceSection: View {
                 if !dictationLocale.isEmpty, !locales.contains(where: { $0.identifier == dictationLocale }) {
                     Text(Self.name(of: Locale(identifier: dictationLocale))).tag(dictationLocale)
                 }
-            } label: {
-                ProfileRowLabel(title: "Dictation", image: "folio.dictate")
+            }
+            .task(id: dictationLocale) {
+                if locales.isEmpty {
+                    locales = await DictationTranscriber.supportedLocales.sorted { Self.name(of: $0) < Self.name(of: $1) }
+                }
+                isSupported = await DictationTranscriber.supportedLocale(equivalentTo: DictationController.preferredLocale) != nil
             }
             Text(isSupported
                  ? "Dictation runs on your iPhone. Audio is never stored or sent anywhere."
                  : "Dictation isn't available in \(Self.name(of: DictationController.preferredLocale)) yet. You can use the mic on the keyboard instead.")
                 .folioFont(.callout)
                 .foregroundStyle(.inkSecondary)
+                .padding(.vertical, Spacing.s)
+                .padding(.leading, 26 + Spacing.s)
             HStack(alignment: .top, spacing: Spacing.s) {
                 Image("folio.sparkle").foregroundStyle(.accent).frame(width: 26).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -37,17 +46,10 @@ struct ProfileIntelligenceSection: View {
                         .foregroundStyle(.inkSecondary)
                 }
             }
-            .padding(.vertical, Spacing.xxs)
+            .padding(.vertical, Spacing.s)
             .accessibilityElement(children: .combine)
         } header: {
             Text("Dictation & Intelligence")
-        }
-        .listRowBackground(ProfileRowBackground())
-        .task(id: dictationLocale) {
-            if locales.isEmpty {
-                locales = await DictationTranscriber.supportedLocales.sorted { Self.name(of: $0) < Self.name(of: $1) }
-            }
-            isSupported = await DictationTranscriber.supportedLocale(equivalentTo: DictationController.preferredLocale) != nil
         }
     }
 

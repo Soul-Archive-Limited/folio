@@ -8,6 +8,7 @@ final class TodoSwitchUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-FolioNow", "2026-10-27T09:30", "-hasOnboarded", "YES", "-FolioResetData", "YES", "-FolioSampleData", "YES",
                                "-FolioSkipGreeting", "YES", "-FolioNoTour", "YES", "-FolioDesign", design, "-designGuideSeen", "YES",
+                               "-todoFoldedGroups", "()",
                                "-com.apple.TipKit.HideAllTips", "1", "-AppleLocale", "en_GB", "-AppleLanguages", "(en-GB)"]
         app.launch()
         return app

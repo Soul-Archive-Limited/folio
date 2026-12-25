@@ -83,6 +83,18 @@ nonisolated enum SeasonEffectSetting: String, CaseIterable, Identifiable, Sendab
     static let key = "seasonEffect"
     var id: Self { self }
 
+    var name: String {
+        switch self {
+        case .auto: String(localized: "Auto")
+        case .spring: String(localized: "Spring")
+        case .summer: String(localized: "Summer")
+        case .monsoon: String(localized: "Monsoon")
+        case .autumn: String(localized: "Autumn")
+        case .winter: String(localized: "Winter")
+        case .off: String(localized: "Off")
+        }
+    }
+
     func season(month: Int, region: String? = Locale.current.region?.identifier) -> Season? {
         switch self {
         case .auto: Season.current(month: month, region: region)

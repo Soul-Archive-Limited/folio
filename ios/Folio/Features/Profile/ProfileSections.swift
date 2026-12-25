@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Theme, writing font and first day of the week (SPEC §6.9). These are synced settings.
+/// Theme, writing font, first day of the week and the season effect (SPEC §6.9), all synced,
+/// and this device's celebrations.
 struct ProfileAppearanceSection: View {
     @Environment(DiaryStore.self) private var store
     @AppStorage(SeasonEffectSetting.key) private var seasonEffect: SeasonEffectSetting = .auto
@@ -11,39 +12,29 @@ struct ProfileAppearanceSection: View {
     var body: some View {
         let settings = store.settings()
         Section {
-            Picker(selection: binding(settings.appearance) { $0.appearance = $1 }) {
-                Text("System").tag(AppearancePreference.system.rawValue)
-                Text("Light").tag(AppearancePreference.light.rawValue)
-                Text("Dark").tag(AppearancePreference.dark.rawValue)
-            } label: {
-                ProfileRowLabel(title: "Theme", image: "folio.appearance")
+            ProfileMenuRow(label: ProfileRowLabel(title: "Theme", image: "folio.appearance",
+                                                  detail: (AppearancePreference(rawValue: settings.appearance) ?? .system).name, accessory: .menu),
+                           selection: binding(settings.appearance) { $0.appearance = $1 }) {
+                ForEach(AppearancePreference.allCases, id: \.self) { Text($0.name).tag($0.rawValue) }
             }
-            Picker(selection: binding(settings.writingFont) { $0.writingFont = $1 }) {
-                ForEach(WritingFont.allCases) { font in
-                    Text(font.displayName).font(font.font()).tag(font.rawValue)
-                }
-            } label: {
-                ProfileRowLabel(title: "Writing font", systemImage: "textformat")
+            ProfileMenuRow(label: ProfileRowLabel(title: "Writing font", systemImage: "textformat",
+                                                  detail: WritingFont(rawValue: settings.writingFont).map { String(localized: $0.displayName) }, accessory: .menu),
+                           selection: binding(settings.writingFont) { $0.writingFont = $1 }) {
+                ForEach(WritingFont.allCases) { Text($0.displayName).tag($0.rawValue) }
             }
-            Picker(selection: binding(settings.firstWeekday) { $0.firstWeekday = $1 }) {
-                Text("Automatic").tag(Int?.none)
-                Text("Monday").tag(Int?.some(2))
-                Text("Sunday").tag(Int?.some(1))
-                Text("Saturday").tag(Int?.some(7))
-            } label: {
-                ProfileRowLabel(title: "First day of week", image: "folio.calendar")
+            ProfileMenuRow(label: ProfileRowLabel(title: "First day of week", image: "folio.calendar",
+                                                  detail: Self.weekdayName(settings.firstWeekday), accessory: .menu),
+                           selection: binding(settings.firstWeekday) { $0.firstWeekday = $1 }) {
+                ForEach([nil, 2, 1, 7], id: \.self) { Text(Self.weekdayName($0)).tag($0) }
             }
+        } footer: {
+            if design.forcesDark { Text("Atlas is always dark; Theme applies to Classic and Daylight.") }
+        }
+        Section {
             // The aura's barely-there seasonal layer (Batch I); synced with the account.
-            Picker(selection: $seasonEffect) {
-                Text("Auto").tag(SeasonEffectSetting.auto)
-                Text("Spring").tag(SeasonEffectSetting.spring)
-                Text("Summer").tag(SeasonEffectSetting.summer)
-                Text("Monsoon").tag(SeasonEffectSetting.monsoon)
-                Text("Autumn").tag(SeasonEffectSetting.autumn)
-                Text("Winter").tag(SeasonEffectSetting.winter)
-                Text("Off").tag(SeasonEffectSetting.off)
-            } label: {
-                ProfileRowLabel(title: "Season effect", systemImage: "leaf")
+            ProfileMenuRow(label: ProfileRowLabel(title: "Season effect", systemImage: "leaf", detail: seasonEffect.name, accessory: .menu),
+                           selection: $seasonEffect) {
+                ForEach(SeasonEffectSetting.allCases) { Text($0.name).tag($0) }
             }
             // Device-only (Batch N): small, quiet moments — never streaks or counters.
             Toggle(isOn: $celebrations) {
@@ -51,16 +42,18 @@ struct ProfileAppearanceSection: View {
             }
             .accessibilityHint("A soft bloom when you keep a day's page, and a small sparkle when a day's tasks are done")
             .accessibilityIdentifier("profile.celebrations")
-        } header: {
-            Text("Appearance")
         } footer: {
-            if design.forcesDark {
-                Text("Atlas is always dark; Theme applies to Classic and Daylight. \(seasonFooter)")
-            } else {
-                Text(seasonFooter)
-            }
+            Text(seasonFooter)
         }
-        .listRowBackground(ProfileRowBackground())
+    }
+
+    private static func weekdayName(_ weekday: Int?) -> String {
+        switch weekday {
+        case 2: String(localized: "Monday")
+        case 1: String(localized: "Sunday")
+        case 7: String(localized: "Saturday")
+        default: String(localized: "Automatic")
+        }
     }
 
     private var seasonFooter: String {
@@ -84,20 +77,18 @@ struct ProfileWritingSection: View {
 
     var body: some View {
         let defaultID = store.settings().defaultCategoryID
+        let categories = store.categories()
         Section("Writing") {
-            Picker(selection: Binding(get: { defaultID }, set: { id in store.updateSettings { $0.defaultCategoryID = id } })) {
+            ProfileMenuRow(label: ProfileRowLabel(title: "Default category", image: "folio.category",
+                                                  detail: categories.first { $0.id == defaultID }?.name ?? String(localized: "None"), accessory: .menu),
+                           selection: Binding(get: { defaultID }, set: { id in store.updateSettings { $0.defaultCategoryID = id } })) {
                 Text("None").tag(UUID?.none)
-                ForEach(store.categories()) { category in
-                    Text(category.name).tag(Optional(category.id))
-                }
-            } label: {
-                ProfileRowLabel(title: "Default category", image: "folio.category")
+                ForEach(categories) { Text($0.name).tag(Optional($0.id)) }
             }
             Toggle(isOn: $showsPhotoTiles) {
                 ProfileRowLabel(title: "Photo tiles on calendar", image: "folio.photo")
             }
         }
-        .listRowBackground(ProfileRowBackground())
     }
 }
 
@@ -117,22 +108,19 @@ struct ProfilePrivacySection: View {
             .disabled(changingLock)
             .accessibilityIdentifier("profile.lock")
             if lockEnabled {
-                Picker(selection: $lockAfter) {
+                ProfileMenuRow(label: ProfileRowLabel(title: "Lock", image: "folio.lock",
+                                                      detail: (LockAfter(rawValue: lockAfter) ?? .immediately).title, accessory: .menu),
+                               selection: $lockAfter) {
                     ForEach(LockAfter.allCases) { Text($0.title).tag($0.rawValue) }
-                } label: {
-                    ProfileRowLabel(title: "Lock", image: "folio.lock")
                 }
             }
             Toggle(isOn: $hidesInSwitcher) {
                 ProfileRowLabel(title: "Hide content in app switcher", systemImage: "eye.slash")
             }
             .disabled(lockEnabled)
-        } header: {
-            Text("Privacy & Security")
         } footer: {
             Text(footer)
         }
-        .listRowBackground(ProfileRowBackground())
     }
 
     private var footer: String {
@@ -165,6 +153,26 @@ struct ProfileMemoriesSection: View {
                 ProfileRowLabel(title: "On this day notification", image: "folio.memories")
             }
             .tint(.accentStrong)
+            .onChange(of: notifies) { OnThisDayNotifier.shared.reschedule() }
+            .onChange(of: minutes) { OnThisDayNotifier.shared.reschedule() }
+            .sheet(isPresented: $showsExplainer) {
+                PermissionExplainer(systemImage: "clock.arrow.circlepath",
+                                    message: "Folio can tell you in the morning when you wrote something on that date in an earlier year.",
+                                    footnote: "iOS will ask next.") {
+                    showsExplainer = false
+                    Task {
+                        if await ReminderScheduler.shared.requestAccess() { notifies = true } else { showsDenied = true }
+                    }
+                }
+            }
+            .alert("Notifications are off for Folio", isPresented: $showsDenied) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+                Button("Not now", role: .cancel) {}
+            } message: {
+                Text("Turn on notifications for Folio in Settings whenever you'd like them.")
+            }
             if notifies {
                 DatePicker(selection: time, displayedComponents: .hourAndMinute) {
                     ProfileRowLabel(title: "Time", systemImage: "sun.horizon")
@@ -174,27 +182,6 @@ struct ProfileMemoriesSection: View {
             Text("Memories")
         } footer: {
             Text("A note in the morning on days you wrote something in an earlier year. It names the year only, never your words.")
-        }
-        .listRowBackground(ProfileRowBackground())
-        .onChange(of: notifies) { OnThisDayNotifier.shared.reschedule() }
-        .onChange(of: minutes) { OnThisDayNotifier.shared.reschedule() }
-        .sheet(isPresented: $showsExplainer) {
-            PermissionExplainer(systemImage: "clock.arrow.circlepath",
-                                message: "Folio can tell you in the morning when you wrote something on that date in an earlier year.",
-                                footnote: "iOS will ask next.") {
-                showsExplainer = false
-                Task {
-                    if await ReminderScheduler.shared.requestAccess() { notifies = true } else { showsDenied = true }
-                }
-            }
-        }
-        .alert("Notifications are off for Folio", isPresented: $showsDenied) {
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
-            Button("Not now", role: .cancel) {}
-        } message: {
-            Text("Turn on notifications for Folio in Settings whenever you'd like them.")
         }
     }
 
@@ -232,24 +219,23 @@ struct ProfileCalendarSection: View {
                 ProfileRowLabel(title: "Show Apple Calendar events", image: "folio.calendar")
             }
             .tint(.accentStrong)
+            .onChange(of: shows) { events.invalidate() }
+            .sheet(isPresented: $showsExplainer) {
+                PermissionExplainer(systemImage: "calendar.badge.clock",
+                                    message: "Folio can show your calendar's events beside your diary. They stay on this iPhone.",
+                                    footnote: "iOS will ask next.") {
+                    showsExplainer = false
+                    Task { if await events.requestAccess() { shows = true } else { showsDenied = true } }
+                }
+            }
+            .alert("Calendar access is off for Folio", isPresented: $showsDenied) {
+                Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+                Button("Not now", role: .cancel) {}
+            }
         } header: {
             Text("Apple Calendar")
         } footer: {
             Text("Today's events in the day panel and a small mark on the calendar. Read on this iPhone only; never copied into Folio or synced.")
-        }
-        .listRowBackground(ProfileRowBackground())
-        .onChange(of: shows) { events.invalidate() }
-        .sheet(isPresented: $showsExplainer) {
-            PermissionExplainer(systemImage: "calendar.badge.clock",
-                                message: "Folio can show your calendar's events beside your diary. They stay on this iPhone.",
-                                footnote: "iOS will ask next.") {
-                showsExplainer = false
-                Task { if await events.requestAccess() { shows = true } else { showsDenied = true } }
-            }
-        }
-        .alert("Calendar access is off for Folio", isPresented: $showsDenied) {
-            Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
-            Button("Not now", role: .cancel) {}
         }
     }
 
@@ -272,17 +258,14 @@ struct ProfileWidgetsSection: View {
             Toggle(isOn: $homeDetails) {
                 ProfileRowLabel(title: "Show details on Home Screen", image: "folio.widgets")
             }
+            .onChange(of: homeDetails) { WidgetSnapshotWriter.shared.writeNow() }
             Toggle(isOn: $lockDetails) {
                 ProfileRowLabel(title: "Show details on Lock Screen", systemImage: "lock.rectangle")
             }
-        } header: {
-            Text("Widgets")
+            .onChange(of: lockDetails) { WidgetSnapshotWriter.shared.writeNow() }
         } footer: {
             Text("Details are task titles and photo tiles. Without them, widgets show counts only. Widgets read a small copy kept on this iPhone; it never syncs.")
         }
-        .listRowBackground(ProfileRowBackground())
-        .onChange(of: homeDetails) { WidgetSnapshotWriter.shared.writeNow() }
-        .onChange(of: lockDetails) { WidgetSnapshotWriter.shared.writeNow() }
     }
 }
 
@@ -308,7 +291,7 @@ struct ProfileDataSection: View {
     var body: some View {
         Section {
             Button { showsRecentlyDeleted = true } label: {
-                ProfileRowLabel(title: "Recently Deleted", image: "folio.trash", detail: "\(store.trashCount)")
+                ProfileRowLabel(title: "Recently Deleted", image: "folio.trash", detail: "\(store.trashCount)", accessory: .page)
             }
             .accessibilityIdentifier("profile-recently-deleted")
             Button(action: export) {
@@ -318,6 +301,10 @@ struct ProfileDataSection: View {
                 }
             }
             .disabled(exporting)
+            .sheet(item: $shareItems, onDismiss: { shareItems?.exporter.cleanUp() }) { items in
+                ShareSheet(items: items.urls) { items.exporter.cleanUp() }
+                    .presentationDetents([.medium, .large])
+            }
             Button { showsPDF = true } label: {
                 ProfileRowLabel(title: "Export PDF", image: "folio.export")
             }
@@ -328,33 +315,20 @@ struct ProfileDataSection: View {
             }
             .tint(.accentStrong)
             Button(role: .destructive) { confirmsErase = true } label: {
-                HStack(spacing: Spacing.s) {
-                    Image("folio.trash").frame(width: 26).accessibilityHidden(true)
-                    Text("Erase data on this iPhone")
-                }
-                .folioFont(.body)
-                .foregroundStyle(.danger)
-                .frame(minHeight: Spacing.minHitTarget)
+                ProfileRowLabel(title: "Erase data on this iPhone", image: "folio.trash", isDestructive: true)
             }
-        } header: {
-            Text("Your data")
+            .confirmationDialog("Erase everything on this iPhone?", isPresented: $confirmsErase, titleVisibility: .visible) {
+                Button("Erase data", role: .destructive) {
+                    store.eraseAll()
+                    toasts.show(ToastMessage(text: "Data erased", systemImage: "trash"))
+                }
+            } message: {
+                Text("Every entry, photo, task and category on this iPhone is removed, including Recently Deleted. This can't be undone.")
+            }
+            .folioHaptic(.warning, trigger: confirmsErase)
         } footer: {
             Text("Deleted items stay in Recently Deleted for 30 days. The export is made on your iPhone and isn't encrypted, so keep it somewhere safe.")
         }
-        .listRowBackground(ProfileRowBackground())
-        .sheet(item: $shareItems, onDismiss: { shareItems?.exporter.cleanUp() }) { items in
-            ShareSheet(items: items.urls) { items.exporter.cleanUp() }
-                .presentationDetents([.medium, .large])
-        }
-        .confirmationDialog("Erase everything on this iPhone?", isPresented: $confirmsErase, titleVisibility: .visible) {
-            Button("Erase data", role: .destructive) {
-                store.eraseAll()
-                toasts.show(ToastMessage(text: "Data erased", systemImage: "trash"))
-            }
-        } message: {
-            Text("Every entry, photo, task and category on this iPhone is removed, including Recently Deleted. This can't be undone.")
-        }
-        .folioHaptic(.warning, trigger: confirmsErase)
     }
 
     private func export() {
@@ -402,7 +376,6 @@ struct ProfileDeveloperSection: View {
             Button("Show onboarding again", systemImage: "arrow.counterclockwise") { hasOnboarded = false }
             Toggle("Fake “writing tools unavailable”", systemImage: "sparkles", isOn: $fakesUnavailable)
         }
-        .listRowBackground(ProfileRowBackground())
         .fullScreenCover(isPresented: $showsGallery) {
             DesignGalleryView()
                 .overlay(alignment: .topTrailing) {

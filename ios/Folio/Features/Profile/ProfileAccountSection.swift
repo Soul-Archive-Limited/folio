@@ -11,7 +11,7 @@ struct ProfileAccountSection: View {
         if account.isSignedIn {
             ProfileSignedInSection(routes: routes)
         } else {
-            Section("Account") {
+            Section {
                 VStack(alignment: .leading, spacing: Spacing.m) {
                     Label {
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -30,9 +30,8 @@ struct ProfileAccountSection: View {
                     LegalFooter()
                         .frame(maxWidth: .infinity)
                 }
-                .padding(.vertical, Spacing.xs)
+                .padding(.vertical, Spacing.m)
             }
-            .listRowBackground(ProfileRowBackground())
         }
     }
 }

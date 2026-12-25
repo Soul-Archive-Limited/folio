@@ -16,8 +16,7 @@ struct ProfilePageView: View {
             case .appearance:
                 ProfileList {
                     ProfileThemeColorSection()
-                    // Rebuilt on a new theme colour: the menu pickers keep the tint they were drawn with.
-                    ProfileAppearanceSection().id(ThemeStore.shared.choice.rawValue + ThemeStore.shared.custom.hex)
+                    ProfileAppearanceSection()
                 }
             case .writing: ProfileList { ProfileWritingSection(); ProfileIntelligenceSection() }
             case .todo: ProfileList { ProfileTodoSection() }
@@ -35,21 +34,6 @@ struct ProfilePageView: View {
         }
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// The list style every Profile page shares.
-struct ProfileList<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        List { content() }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .tint(.accentStrong)
-            .background { AuraBackground() }
-            .contentMargins(.bottom, Spacing.xxl, for: .scrollContent)
-            .readableWidth(isList: true)
     }
 }
 
@@ -101,7 +85,6 @@ struct ProfileTodoSection: View {
                  ? "Turn this off to keep Folio to your diary. It hides the To-do page and every task, and never deletes them."
                  : "To-do is hidden, and its reminders are paused. Every task is still saved and comes back when you turn this on.")
         }
-        .listRowBackground(ProfileRowBackground())
     }
 }
 
@@ -113,11 +96,12 @@ struct ProfileTaskRemindersSection: View {
     var body: some View {
         Section {
             ProfileRowLabel(title: "Task reminders", systemImage: "bell", detail: detail)
+                .task { access = await ReminderScheduler.shared.access() }
             if access == .denied {
                 Button {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 } label: {
-                    ProfileRowLabel(title: "Open Settings", systemImage: "gear", external: true)
+                    ProfileRowLabel(title: "Open Settings", systemImage: "gear", accessory: .external)
                 }
             }
         } header: {
@@ -125,8 +109,6 @@ struct ProfileTaskRemindersSection: View {
         } footer: {
             Text("Turn on Remind me in a task to get a reminder. Reminders are set on each device, in its own time zone; nothing goes through a server.")
         }
-        .listRowBackground(ProfileRowBackground())
-        .task { access = await ReminderScheduler.shared.access() }
     }
 
     private var detail: String {
@@ -158,58 +140,53 @@ struct ProfileHelpPage: View {
                     ProfileRowLabel(title: "What do the marks mean?", systemImage: "circle.grid.3x3")
                 }
                 Link(destination: Self.url("support")) {
-                    ProfileRowLabel(title: "Support & FAQ", systemImage: "questionmark.circle", external: true)
+                    ProfileRowLabel(title: "Support & FAQ", systemImage: "questionmark.circle", accessory: .external)
                 }
                 Link(destination: URL(string: "mailto:support@devilsense.com")!) {
-                    ProfileRowLabel(title: "Contact support", systemImage: "envelope", external: true)
+                    ProfileRowLabel(title: "Contact support", systemImage: "envelope", accessory: .external)
                 }
             }
-            .listRowBackground(ProfileRowBackground())
 
             Section("Legal") {
                 Link(destination: Self.url("privacy")) {
-                    ProfileRowLabel(title: "Privacy Policy", systemImage: "hand.raised", external: true)
+                    ProfileRowLabel(title: "Privacy Policy", systemImage: "hand.raised", accessory: .external)
                 }
                 Link(destination: Self.url("terms")) {
-                    ProfileRowLabel(title: "Terms of Use", systemImage: "doc.text", external: true)
+                    ProfileRowLabel(title: "Terms of Use", systemImage: "doc.text", accessory: .external)
                 }
                 Link(destination: Self.url("acceptable-use")) {
-                    ProfileRowLabel(title: "Acceptable use", systemImage: "checkmark.shield", external: true)
+                    ProfileRowLabel(title: "Acceptable use", systemImage: "checkmark.shield", accessory: .external)
                 }
                 Link(destination: Self.url("accessibility")) {
-                    ProfileRowLabel(title: "Accessibility", systemImage: "accessibility", external: true)
+                    ProfileRowLabel(title: "Accessibility", systemImage: "accessibility", accessory: .external)
                 }
                 Link(destination: Self.url("imprint")) {
-                    ProfileRowLabel(title: "Company details", systemImage: "building.2", external: true)
+                    ProfileRowLabel(title: "Company details", systemImage: "building.2", accessory: .external)
                 }
                 Link(destination: Self.url("open-source")) {
-                    ProfileRowLabel(title: "Open source licences", systemImage: "shippingbox", external: true)
+                    ProfileRowLabel(title: "Open source licences", systemImage: "shippingbox", accessory: .external)
                 }
                 Link(destination: URL(string: "https://github.com/Soul-Archive-Limited/folio")!) {
-                    ProfileRowLabel(title: "Source code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right", external: true)
+                    ProfileRowLabel(title: "Source code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right", accessory: .external)
                 }
             }
-            .listRowBackground(ProfileRowBackground())
 
-            Section("About") {
+            Section {
                 Link(destination: URL(string: "https://folio.devilsense.com")!) {
-                    ProfileRowLabel(title: "Website", systemImage: "globe", external: true)
+                    ProfileRowLabel(title: "Website", systemImage: "globe", accessory: .external)
                 }
                 // The only place Folio asks for a rating (SPEC §6.9).
                 Button { requestReview() } label: {
                     ProfileRowLabel(title: "Rate Folio", systemImage: "star")
                 }
                 ProfileRowLabel(title: "Version", systemImage: "info.circle", detail: Self.version)
-            }
-            .listRowBackground(ProfileRowBackground())
-
-            Section {
+            } header: {
+                Text("About")
+            } footer: {
                 Text("Made by Soul Archive Ltd · registered in England and Wales, no. 16186654\n© 2026 Soul Archive Ltd")
                     .multilineTextAlignment(.center)
-                    .folioFont(.caption)
-                    .foregroundStyle(.inkSecondary)
                     .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                    .padding(.top, Spacing.s)
             }
 
             #if DEBUG
