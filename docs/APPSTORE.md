@@ -82,7 +82,8 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 **Screenshots** (`docs/appstore/`, JPEG, no alpha; 27 Dec 2026, DECISIONS 360 and 362). Each version is one continuous 3D scene per device, cut into pictures by `scripts/appstore/render.mjs` from real app screens (`scripts/appstore-shots.sh`) and real photos (`docs/PHOTO_CREDITS.md`). Keep the number order: the scene runs on from one picture to the next.
 - **V2 (`v2/`, chosen by the owner on 27 Dec 2026; use this set):** The diary you'll keep · Your month, in photos · Only you can read it · How did today feel? · This day, a year ago · One tap to write · Every place, remembered · Make it yours. 8 for iPhone, 8 for iPad.
 - **V1 (`v1/`, kept aside at the owner's request, don't delete):** the playful set, 8 for iPhone, 7 for iPad.
-- Sizes: iPhone 6.9" 1320 × 2868 (`iphone-N`) and 6.3" 1206 × 2622 (`iphone-6.3/N`); iPad 13" 2064 × 2752 upright (`ipad-N`).
+- Sizes: iPhone 6.3" 1206 × 2622 (`iphone-6.3/N`, the size Apple requires, checked 27 Dec 2026), iPhone 6.9" 1320 × 2868 (`iphone-N`, optional, in Media Manager); iPad 13" 2064 × 2752 upright (`ipad-N`, required).
+- V2 is in App Store Connect (27 Dec 2026): all three sizes, 8 each, in order. The screenshots tab only shows in a wide window.
 
 ## App Privacy (the "nutrition label")
 
