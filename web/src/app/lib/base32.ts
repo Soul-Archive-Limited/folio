@@ -18,6 +18,13 @@ export function encodeBase32(bytes: Uint8Array): string {
   return out;
 }
 
+/** What a key field keeps of typed or pasted text: capitals, O as 0, I and L as 1, and nothing
+ *  a key can't contain. A key inside longer text (the saved file) is picked out. */
+export function typedKey(text: string): string {
+  const key = /\b\w{4}-\w{5}-\w{4}[-\s]+\w{4}-\w{5}-\w{4}\b/.exec(text)?.[0] ?? text;
+  return key.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-HJKMNP-TV-Z]/g, '');
+}
+
 /** Reads a typed key: any case, spaces and hyphens ignored, O→0 and I/L→1. */
 export function decodeBase32(text: string, byteCount = 16): Uint8Array | null {
   const clean = text.toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');

@@ -4,6 +4,7 @@ import { api, ApiError, friendly, type Me } from '../lib/api.ts';
 import { toBase64, toBase64Url } from '../lib/bytes.ts';
 import { exportPublicKey, receiveLinkedKey, unwrapWithRecoveryKey, WrongRecoveryKey, x25519KeyPair } from '../lib/crypto.ts';
 import { Gate } from './AppRoot.tsx';
+import KeyInput, { KEY_LINES } from './KeyInput.tsx';
 
 interface Props { me: Me; onUnlocked: (raw: Uint8Array, trust: boolean) => void; onSignOut: () => void }
 
@@ -144,12 +145,10 @@ function RecoveryUnlock({ me, onKey }: { me: Me; onKey: (raw: Uint8Array) => voi
   }
   return (
     <form onSubmit={unlock} style={{ display: 'grid', gap: 12 }}>
-      <label className="sr-only" htmlFor="recovery">Recovery key</label>
-      <textarea id="recovery" className="field" rows={2} autoFocus spellCheck={false} autoCapitalize="characters" autoComplete="off"
-        placeholder="XXXX-XXXXX-XXXX-XXXX-XXXXX-XXXX" value={text} onChange={(e) => setText(e.target.value)}
-        style={{ fontFamily: 'var(--mono)', fontVariantNumeric: 'slashed-zero', textAlign: 'center', resize: 'none' }} />
+      <KeyInput id="recovery" label="Recovery key" lines={KEY_LINES} autoFocus value={text} onChange={(value) => { setText(value); setProblem(''); }} />
+      <p className="fine">Type or paste your key. Capital letters and hyphens are added for you.</p>
       {problem && <p className="error" role="alert">{problem}</p>}
-      <button className="btn primary wide" disabled={busy || text.replace(/[\s-]/g, '').length < 26}>{busy ? 'Unlocking…' : 'Unlock'}</button>
+      <button className="btn primary wide" disabled={busy || text.length < 26}>{busy ? 'Unlocking…' : 'Unlock'}</button>
     </form>
   );
 }

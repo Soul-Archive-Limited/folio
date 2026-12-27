@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fromHex, toBase64, toBase64Url, toHex, utf8 } from '../src/app/lib/bytes.ts';
-import { decodeBase32, encodeBase32, recoveryKeyLines } from '../src/app/lib/base32.ts';
+import { decodeBase32, encodeBase32, recoveryKeyLines, typedKey } from '../src/app/lib/base32.ts';
 import {
   aesOpen, aesSeal, hkdf, importDataKey, linkKeyBytes, openRecord, receiveLinkedKey, recordAAD, sealBlob, openBlob,
   unwrapWithRecoveryKey, wrapWithRecoveryKey, WrongRecoveryKey, type RecordType,
@@ -50,6 +50,9 @@ test('Crockford base32 and the two-line display', () => {
   assert.equal(toHex(decodeBase32(v.recovery.keyDisplay.toLowerCase().replace(/-/g, ' '))!), v.recovery.keyBytes);
   assert.equal(toHex(decodeBase32('B8BW7T82HD6ZD89GFSE9PBCF84'.replace(/0/g, 'O'))!), v.recovery.keyBytes);
   assert.equal(decodeBase32('too short'), null);
+  assert.equal(typedKey(v.recovery.keyDisplay.toLowerCase()), v.recovery.keyString);
+  assert.equal(typedKey('o i-l u!é'), '011');
+  assert.equal(typedKey(`Folio Recovery Key\n\n${recoveryKeyLines(v.recovery.keyString).join('\n')}\n\nThis key is the only way`), v.recovery.keyString);
 });
 
 test('recovery envelope: KEK, wrap and unwrap match iOS', async () => {

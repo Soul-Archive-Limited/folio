@@ -4,6 +4,7 @@ import { randomBytes } from '../lib/bytes.ts';
 import { encodeBase32, recoveryKeyLines } from '../lib/base32.ts';
 import { wrapWithRecoveryKey } from '../lib/crypto.ts';
 import { Gate } from './AppRoot.tsx';
+import KeyInput from './KeyInput.tsx';
 
 interface Props { me: Me; onDone: (raw: Uint8Array, trust: boolean) => void; onExists: () => void; onSignOut: () => void }
 
@@ -19,7 +20,7 @@ export default function SetupKey({ me, onDone, onExists, onSignOut }: Props) {
   const [trust, setTrust] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const confirmed = typed.toUpperCase().replace(/\s/g, '') === key.slice(-4);
+  const confirmed = typed === key.slice(-4);
 
   const fileText = `Folio Recovery Key\n\n${lines.join('\n')}\n\nThis key is the only way to read your diary on a new device if your iPhone is lost. We can't recover it for you.\nAccount: ${me.email ?? ''}\n`;
 
@@ -60,8 +61,8 @@ export default function SetupKey({ me, onDone, onExists, onSignOut }: Props) {
         <button className="btn small" onClick={download}>Save as file</button>
         <button className="btn small" onClick={() => window.print()}>Print</button>
       </div>
-      <label className="callout ink2" htmlFor="last4">To make sure you saved it, type the last 4 characters.</label>
-      <input id="last4" className="field code" maxLength={4} autoComplete="off" spellCheck={false} placeholder="Last 4" value={typed} onChange={(e) => setTyped(e.target.value)} style={{ width: 180, justifySelf: 'center' }} />
+      <p className="callout ink2">To make sure you saved it, type the last 4 characters.</p>
+      <KeyInput id="last4" label="Last 4 characters of the recovery key" lines={[[4]]} value={typed} onChange={setTyped} />
       {typed.length === 4 && !confirmed && <p className="error">That doesn't match the end of your key.</p>}
       <label className="check" style={{ justifySelf: 'center' }}>
         <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} />Trust this browser for 30 days

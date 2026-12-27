@@ -5,6 +5,36 @@ import { go, openDiary, recoveryKey, sheetsClosed, synced, watchConsole, writeEn
 test.describe('Flows', () => {
   test.beforeEach(({}, info) => { test.skip(info.project.name !== 'desktop', 'desktop flows'); });
 
+  test('recovery key field: capitals, one wrong letter, too many letters, the saved file', async ({ page }) => {
+    await page.goto('/app');
+    const field = page.getByLabel('Recovery key');
+    const boxes = page.locator('.key-input .slot');
+    const shown = async () => (await boxes.allTextContents()).join('');
+    const key = recoveryKey().replace(/-/g, '');
+    await expect(field).toBeFocused();
+    const wrong = key[5] === 'Z' ? 'y' : 'z';
+    await page.keyboard.type(`${key.slice(0, 5)}${wrong}${key.slice(6)}`.toLowerCase());
+    expect(await shown()).toBe(key.slice(0, 5) + wrong.toUpperCase() + key.slice(6));
+    if (process.env.FOLIO_SHOTS) await page.locator('.gate-card').screenshot({ path: `${process.env.FOLIO_SHOTS}/key-web.png` });
+    await page.keyboard.type('q');
+    expect((await shown()).length).toBe(26);
+    const slot = (await boxes.nth(5).boundingBox())!;
+    await page.mouse.click(slot.x + slot.width / 2, slot.y + slot.height / 2);
+    await expect(boxes.nth(5)).toHaveClass(/picked/);
+    await page.keyboard.type(key[5].toLowerCase());
+    expect(await shown()).toBe(key);
+    await page.keyboard.press('Backspace');
+    expect(await shown()).toBe(key.slice(0, -1));
+    await field.evaluate((input, text) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text', text);
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, `Folio Recovery Key\n\n${recoveryKey().slice(0, 15)}\n${recoveryKey().slice(16)}\n\nThis key is the only way`);
+    expect(await shown()).toBe(key);
+    await page.getByRole('button', { name: 'Unlock' }).click();
+    await expect(page.locator('.sidebar')).toBeVisible({ timeout: 30_000 });
+  });
+
   test('unlock: a wrong recovery key is refused, the right one opens the diary', async ({ browser }, info) => {
     const context = await browser.newContext({ baseURL: info.project.use.baseURL, storageState: '.auth/state.json' });
     const page = await context.newPage();

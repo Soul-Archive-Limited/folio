@@ -32,7 +32,7 @@ export async function signInNewAccount(page: Page, { trust }: { trust: boolean }
   const box = page.locator('.recovery');
   await expect(box).toBeVisible({ timeout: 30_000 });
   const key = (await box.innerText()).replace(/\s+/g, '-').trim();
-  await page.getByPlaceholder('Last 4').fill(key.replace(/-/g, '').slice(-4));
+  await page.getByLabel('Last 4 characters').fill(key.replace(/-/g, '').slice(-4));
   if (trust) await page.getByRole('checkbox', { name: /Trust this browser/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   // The first-run welcome: skip it.
