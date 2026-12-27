@@ -6,7 +6,7 @@
 # The folder holds the 25 JPEGs of docs/PHOTO_CREDITS.md. The DEBUG app must be installed.
 # Erases the Simulator's Folio store and seeds one October with a photo on most days.
 set -e
-dev="$1"; [[ "$2" == ipad ]] && prefix=t || prefix=p; photos="$3"; out=docs/appstore/raw; mkdir -p "$out"
+dev="$1"; [[ "$2" == ipad ]] && prefix=t || prefix=p; photos="$3"; out=docs/appstore/raw-v2; mkdir -p "$out"
 tmp=$(mktemp -d); app=com.devilsense.folio; day=2026-10-31; bath=2026-10-17
 base=(-hasOnboarded YES -FolioSkipGreeting YES -FolioNoTour YES -com.apple.TipKit.HideAllTips 1 -atlasTipDismissed YES
       -displayName Sam -FolioAvatar folio:01 -AppleLocale en_GB -AppleLanguages "(en-GB)")
@@ -32,13 +32,13 @@ xcrun simctl launch "$dev" $app -FolioResetAccount YES -FolioResetData YES -Foli
   -FolioNow "${day}T09:30" -hasOnboarded YES >/dev/null
 sleep 12
 shot cal "${classic[@]}" -FolioSelectDay $bath
-shot calday "${daylight[@]}" -FolioSelectDay $bath
 shot calatlas "${atlas[@]}"
 shot entryday "${daylight[@]}" -FolioSelectDay $bath -FolioOpen entry
 shot tonight "${evening[@]}" -FolioTab tonight
-shot photos "${classic[@]}" -FolioTab journal -FolioJournalMode photos
+shot memory "${daylight[@]}" -FolioSelectDay 2025-10-31 -FolioOpen entry
+shot journalday "${daylight[@]}" -FolioTab journal
 shot places "${classic[@]}" -FolioTab journal -FolioJournalMode places
-shot journalatlas "${atlas[@]}" -FolioTab journal
+# lock.jpg is taken by hand: launch with -lockEnabled YES, Face ID enrolled, and cancel the prompt.
 # Last: the composer can leave a draft behind.
 shot composer "${classic[@]}" -FolioSelectDay $bath -FolioOpen composerLarge
 xcrun simctl status_bar "$dev" clear

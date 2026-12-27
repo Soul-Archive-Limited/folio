@@ -74,7 +74,7 @@ enum PreviewData {
         (3, "The long way home", "Green all the way. Didn't look at my phone once.", 0, 1010, 1),
         (5, "Long walk", "12 km along the river. Saw a heron standing absolutely still.", 3, 700, 1),
         (7, "Grandad's birthday", "90 years! He told the story about the motorbike again.", 1, 840, 1),
-        (8, "Lunch at Ana's", "Nobody wanted to leave the table.", 1, 780, 1),
+        (365, "Lunch at Ana's", "Nobody wanted to leave the table. We ended up staying until dark.", 1, 780, 1),
         (10, "Market day", "Bought far too many tomatoes.", 5, 600, 1),
         (4, "First frost", "The car was white this morning. Scraped it with a library card.", nil, 455, 1),
         (13, "Coast", "Wind so strong we could lean on it.", 0, 790, 1),
@@ -91,13 +91,13 @@ enum PreviewData {
         (25, "Summit", "Noon at the top. Clouds below us like a sea.", 0, 720, 1),
         (24, "Above the clouds", "Woke up to this.", 0, 400, 1),
         (27, "Sourdough", "Finally got it right.", 5, 640, 1),
-        (26, "Under canvas", "Rain on the tent all night. Still smiling.", 0, 420, 1),
+        (730, "Under canvas", "Rain on the tent all night. Still smiling.", 0, 420, 1),
         (29, "Beach", "Sand in everything.", 0, 900, 1),
         (9, "An idea for the garden", "Raised beds along the south wall. Herbs nearest the kitchen door.", 4, nil, 0),
-        (11, "Letter from Ana", "I'll write back this weekend.", 1, nil, 0),
+        (11, "Book club", "Nobody finished it. We talked for two hours anyway.", 4, 1230, 0),
         (16, "Pitch went well", "They asked the right questions.", 2, 1020, 0),
-        (365, "A year ago", "Started keeping this diary. Let's see how long it lasts.", nil, 1290, 0),
-        (730, "Night before", "Bought a notebook. Feels like a promise.", nil, 1380, 0),
+        (8, "Rainy commute", "Forgot the umbrella. Again.", 2, 500, 0),
+        (26, "Letter from Ana", "Three pages. I read it twice.", 1, nil, 0),
     ]
 
     /// Sample places by entry title (Batch N): real, well-known public places, so the Places map

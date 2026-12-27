@@ -26,6 +26,15 @@ struct AppLockTests {
         #expect(LockAfter.fifteenMinutes.requiresUnlock(leftAt: nil, now: left))
     }
 
+    @Test("Cancelling Face ID doesn't bring it straight back; leaving and returning does")
+    func automaticPrompt() {
+        var prompt = AutomaticPrompt()
+        let first = prompt.shouldAsk(), afterCancel = prompt.shouldAsk()
+        prompt.left()
+        let nextVisit = prompt.shouldAsk()
+        #expect(first && !afterCancel && nextVisit)
+    }
+
     @MainActor
     @Test("Starts locked when the lock is on; open when it's off")
     func initialState() throws {

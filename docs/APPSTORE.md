@@ -79,9 +79,10 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 >
 > Made by Soul Archive Ltd, London.
 
-**Screenshots** (`docs/appstore/`, JPEG, no alpha; remade 27 Dec 2026, DECISIONS 360). One continuous 3D scene per device, cut into pictures by `scripts/appstore/render.mjs` from real app screens (`docs/appstore/raw/`, taken by `scripts/appstore-shots.sh`) and real photos (`docs/PHOTO_CREDITS.md`). Keep the number order: the scene runs on from one picture to the next.
-- iPhone, 6.9" 1320 × 2868 (`iphone-1` to `iphone-8`) and 6.3" 1206 × 2622 (`iphone-6.3/1` to `8`): Your private diary · Fill it with photos · Only you can read it · Track every mood · Tap plus and write · Look back and smile · Find all your places · Pick from three looks.
-- iPad 13", 2064 × 2752 upright (`ipad-1` to `ipad-7`): the same without "Look back and smile".
+**Screenshots** (`docs/appstore/`, JPEG, no alpha; 27 Dec 2026, DECISIONS 360 and 362). Each version is one continuous 3D scene per device, cut into pictures by `scripts/appstore/render.mjs` from real app screens (`scripts/appstore-shots.sh`) and real photos (`docs/PHOTO_CREDITS.md`). Keep the number order: the scene runs on from one picture to the next.
+- **V2 (`v2/`, the current proposal):** The diary you'll keep · Your month, in photos · Only you can read it · How did today feel? · This day, a year ago · One tap to write · Every place, remembered · Make it yours. 8 for iPhone, 8 for iPad.
+- **V1 (`v1/`, kept aside at the owner's request, don't delete):** the playful set, 8 for iPhone, 7 for iPad.
+- Sizes: iPhone 6.9" 1320 × 2868 (`iphone-N`) and 6.3" 1206 × 2622 (`iphone-6.3/N`); iPad 13" 2064 × 2752 upright (`ipad-N`).
 
 ## App Privacy (the "nutrition label")
 

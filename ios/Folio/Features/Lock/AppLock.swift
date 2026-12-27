@@ -35,6 +35,7 @@ final class AppLock {
 
     @ObservationIgnored private var windows: [ObjectIdentifier: UIWindow] = [:]
     @ObservationIgnored private var leftAt: Date?
+    @ObservationIgnored private var prompt = AutomaticPrompt()
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let logger = Logger(subsystem: "com.devilsense.folio", category: "lock")
 
@@ -54,6 +55,7 @@ final class AppLock {
     func didEnterBackground(now: Date = AppClock.now) {
         guard isEnabled else { return }
         leftAt = now
+        prompt.left()
         if state == .open { state = .covered }
         showWindows()
     }
@@ -75,7 +77,7 @@ final class AppLock {
             break
         }
         showWindows()
-        Task { await unlock() }
+        if prompt.shouldAsk() { Task { await unlock() } }
     }
 
     /// A new scene (iPad window) or the first one at launch.
@@ -191,4 +193,17 @@ final class AppLock {
             }
         }
     }
+}
+
+/// Folio asks for Face ID by itself once per visit. Closing the Face ID sheet makes the app
+/// active again, so without this, Cancel would bring the sheet straight back.
+struct AutomaticPrompt {
+    private var hasAsked = false
+
+    mutating func shouldAsk() -> Bool {
+        defer { hasAsked = true }
+        return !hasAsked
+    }
+
+    mutating func left() { hasAsked = false }
 }
