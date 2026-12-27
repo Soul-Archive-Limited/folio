@@ -85,6 +85,8 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 - Sizes: iPhone 6.3" 1206 × 2622 (`iphone-6.3/N`, the size Apple requires, checked 27 Dec 2026), iPhone 6.9" 1320 × 2868 (`iphone-N`, optional, in Media Manager); iPad 13" 2064 × 2752 upright (`ipad-N`, required).
 - V2 is in App Store Connect (27 Dec 2026): all three sizes, 8 each, in order. The screenshots tab only shows in a wide window.
 
+**Header and search picture** (iOS 27 and later; DECISIONS 365): `v2/header.png` (3840 × 1646) and `v2/search.png` (3840 × 2560), made with `node scripts/appstore/render.mjs header` and `… search`. Both are in the 1.0.0 draft (27 Dec 2026), under Header and Search Results. The search picture takes the place of the screenshots in search; remove it there to show screenshots instead.
+
 ## App Privacy (the "nutrition label")
 
 Privacy Policy URL: https://folio.devilsense.com/privacy. Answer **Yes, we collect data**, then exactly these six types (Precise Location added in Batch O). For each: used for **App Functionality** only; **linked to the user: Yes**; **used for tracking: No**.

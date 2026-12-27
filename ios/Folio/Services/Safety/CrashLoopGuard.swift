@@ -35,6 +35,11 @@ nonisolated enum CrashLoopGuard {
         defaults.set(true, forKey: runningKey)
     }
 
+    /// iOS started Folio in the background: it may end this session at any time, which isn't a crash.
+    static func ranInBackground(defaults: UserDefaults = .standard) {
+        defaults.set(false, forKey: runningKey)
+    }
+
     /// The app went to the background: this session didn't crash.
     static func sessionEndedCleanly(defaults: UserDefaults = .standard) {
         defaults.set(false, forKey: runningKey)

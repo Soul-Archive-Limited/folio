@@ -49,7 +49,7 @@ final class SyncEngine {
         if let userID = account.userID { lastSynced = SyncState.lastSynced(for: userID) }
     }
 
-    var isActive: Bool { account.status == .ready }
+    var isActive: Bool { account.status == .ready && !store.isTemporary }
 
     // MARK: Lifecycle
 
@@ -91,8 +91,12 @@ final class SyncEngine {
         backgroundTask = .invalid
     }
 
-    /// Nothing on this device is waiting to reach the account.
-    var isUpToDate: Bool { !store.hasDirtyRecords && store.photosNeedingUpload().isEmpty }
+    /// The diary can be read: iOS seals its file a few seconds after the iPhone locks, which a
+    /// sync started just before can outlive (DECISIONS 364).
+    private var canReadDiary: Bool { UIApplication.shared.isProtectedDataAvailable }
+
+    /// Nothing on this device is waiting to reach the account; false when that can't be checked.
+    var isUpToDate: Bool { canReadDiary && !store.hasDirtyRecords && store.photosNeedingUpload().isEmpty }
 
     /// Uploads whatever is waiting and waits for it; true once everything has reached the account.
     func flush() async -> Bool {
@@ -173,7 +177,7 @@ final class SyncEngine {
     }
 
     private func runPass(pull: Bool) async {
-        guard let userID = account.userID, let key = account.dataKey else { return }
+        guard canReadDiary, let userID = account.userID, let key = account.dataKey else { return }
         status = .syncing
         startProgressIfLarge()
         do throws(APIError) {

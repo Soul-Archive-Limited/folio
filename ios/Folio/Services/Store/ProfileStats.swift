@@ -56,10 +56,10 @@ nonisolated enum ProfileStatsQuery {
         })
         let done = FetchDescriptor<TaskItem>(predicate: #Predicate { $0.isCompleted && !$0.isTombstone && $0.trashedAt == nil })
         return ProfileStats(
-            entries: (try? context.fetchCount(FetchDescriptor<Entry>(predicate: live))) ?? 0,
-            photos: (try? context.fetchCount(photos)) ?? 0,
+            entries: DiaryStore.usableCount(try? context.fetchCount(FetchDescriptor<Entry>(predicate: live))),
+            photos: DiaryStore.usableCount(try? context.fetchCount(photos)),
             daysWrittenOn: dayKeys.count,
-            tasksDone: (try? context.fetchCount(done)) ?? 0,
+            tasksDone: DiaryStore.usableCount(try? context.fetchCount(done)),
             writingSince: (try? context.fetch(earliest))?.first?.day
         )
     }

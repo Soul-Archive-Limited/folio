@@ -4,5 +4,6 @@ import Foundation
 /// also runs when Siri or Shortcuts launch Folio in the background.
 @MainActor
 enum AppServices {
-    static var store: DiaryStore?
+    /// The diary, or nil while the iPhone is locked and it's sealed.
+    static var openStore: () -> DiaryStore? = { nil }
 }

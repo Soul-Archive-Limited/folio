@@ -15,6 +15,16 @@ enum FolioPersistence {
         URL.applicationSupportDirectory.appending(path: "Folio", directoryHint: .isDirectory)
     }
 
+    nonisolated static var storeURL: URL { storeDirectory.appending(path: "Folio.store") }
+
+    /// True while iOS keeps the diary's file sealed (the iPhone is locked). A missing or damaged
+    /// file isn't sealed.
+    nonisolated static func isSealed(at url: URL = storeURL) -> Bool {
+        let file = Darwin.open(url.path(percentEncoded: false), O_RDONLY)
+        guard file < 0 else { close(file); return false }
+        return errno == EPERM || errno == EACCES
+    }
+
     static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(versionedSchema: FolioSchemaV6.self)
         let configuration: ModelConfiguration
@@ -22,7 +32,7 @@ enum FolioPersistence {
             configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         } else {
             try prepareProtectedDirectory()
-            configuration = ModelConfiguration(schema: schema, url: storeDirectory.appending(path: "Folio.store"))
+            configuration = ModelConfiguration(schema: schema, url: storeURL)
         }
         return try ModelContainer(for: schema, migrationPlan: FolioMigrationPlan.self, configurations: configuration)
     }

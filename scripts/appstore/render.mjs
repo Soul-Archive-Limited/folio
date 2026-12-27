@@ -1,5 +1,6 @@
-// Renders the App Store pictures (docs/appstore/v1, v2) with three.js in a Chromium browser.
-// Usage: node scripts/appstore/render.mjs [iphone|ipad] [v2|v1] [samples=160]
+// Renders the App Store pictures and banners (docs/appstore/v1, v2) with three.js in a Chromium browser.
+// Usage: node scripts/appstore/render.mjs [iphone|ipad|header|search] [v2|v1] [samples=160]
+// header is the product page banner (21:9) and search the search results picture (3:2): banner.js.
 // v1 is scene.js (playful), v2 is scene2.js (calm, serif).
 // Needs web/node_modules and e2e/node_modules, Manrope in /Library/Fonts, and BROWSER_PATH (Brave
 // by default). Raw app screens: scripts/appstore-shots.sh. Lettering outlines (glyphs.json):
@@ -12,7 +13,8 @@ import path from 'node:path';
 const here = import.meta.dirname, root = path.resolve(here, '../..'), docs = path.join(root, 'docs/appstore');
 const { chromium } = createRequire(path.join(root, 'e2e/package.json'))('@playwright/test');
 const [kind = 'iphone', version = 'v2', samples = '160'] = process.argv.slice(2);
-const pad = kind === 'ipad', width = pad ? 2064 : 1320, height = pad ? 2752 : 2868, count = pad && version === 'v1' ? 7 : 8;
+const pad = kind === 'ipad', banner = { header: [3840, 1646], search: [3840, 2560] }[kind];
+const [width, height] = banner ?? (pad ? [2064, 2752] : [1320, 2868]), count = banner ? 1 : pad && version === 'v1' ? 7 : 8;
 const out = path.join(docs, version);
 
 const mounts = { '/three/': path.join(root, 'web/node_modules/three'), '/raw/': path.join(docs, 'raw'), '/raw-v2/': path.join(docs, 'raw-v2'), '/photos/': path.join(docs, 'photos'), '/web-fonts/': path.join(root, 'web/public/fonts'),
@@ -33,13 +35,14 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width, height } });
 page.on('pageerror', (error) => { console.error(error.message); process.exitCode = 1; });
-await page.goto(`http://127.0.0.1:${server.address().port}/${version === 'v1' ? 'index' : 'index2'}.html${pad ? '?pad' : ''}`);
+await page.goto(`http://127.0.0.1:${server.address().port}/${banner ? `banner.html?${kind}` : `${version === 'v1' ? 'index' : 'index2'}.html${pad ? '?pad' : ''}`}`);
 await page.waitForFunction('window.ready');
 await mkdir(out, { recursive: true });
 for (let i = 0; i < count; i++) {
   await page.evaluate(([index, n]) => window.panel(index, n), [i, Number(samples)]);
-  await page.screenshot({ path: path.join(out, `${kind}-${i + 1}.jpg`), type: 'jpeg', quality: 94 });
-  console.log(`docs/appstore/${version}/${kind}-${i + 1}.jpg`);
+  const name = banner ? `${kind}.png` : `${kind}-${i + 1}.jpg`; // Apple takes the header as PNG only
+  await page.screenshot({ path: path.join(out, name), ...(banner ? { type: 'png' } : { type: 'jpeg', quality: 94 }) });
+  console.log(`docs/appstore/${version}/${name}`);
 }
 await browser.close();
 server.close();

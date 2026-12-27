@@ -22,11 +22,11 @@ extension DiaryStore {
     }
 
     var hasDirtyRecords: Bool {
-        fetchCount(FetchDescriptor<Category>(predicate: #Predicate { $0.isDirty }))
-            + fetchCount(FetchDescriptor<UserSettings>(predicate: #Predicate { $0.isDirty }))
-            + fetchCount(FetchDescriptor<Entry>(predicate: #Predicate { $0.isDirty }))
-            + fetchCount(FetchDescriptor<EntryPhoto>(predicate: #Predicate { $0.isDirty }))
-            + fetchCount(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.isDirty })) > 0
+        fetchCount(FetchDescriptor<Category>(predicate: #Predicate { $0.isDirty })) > 0
+            || fetchCount(FetchDescriptor<UserSettings>(predicate: #Predicate { $0.isDirty })) > 0
+            || fetchCount(FetchDescriptor<Entry>(predicate: #Predicate { $0.isDirty })) > 0
+            || fetchCount(FetchDescriptor<EntryPhoto>(predicate: #Predicate { $0.isDirty })) > 0
+            || fetchCount(FetchDescriptor<TaskItem>(predicate: #Predicate { $0.isDirty })) > 0
     }
 
     /// The JSON that gets encrypted for this record.

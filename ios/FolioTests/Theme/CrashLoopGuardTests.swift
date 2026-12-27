@@ -41,4 +41,15 @@ struct CrashLoopGuardTests {
         #expect(!CrashLoopGuard.appLaunched(defaults: defaults))
         #expect(defaults.string(forKey: "themeColor") == "rose")
     }
+
+    @Test("Background refreshes that iOS ends don't count as crashes")
+    func backgroundLaunchesNeverReset() {
+        let defaults = freshDefaults()
+        defaults.set("rose", forKey: "themeColor")
+        for _ in 0..<5 {
+            #expect(!CrashLoopGuard.appLaunched(defaults: defaults))
+            CrashLoopGuard.ranInBackground(defaults: defaults)
+        }
+        #expect(defaults.string(forKey: "themeColor") == "rose")
+    }
 }

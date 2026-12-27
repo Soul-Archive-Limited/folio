@@ -21,7 +21,7 @@ struct AddTaskIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let store = AppServices.store else { throw AddTaskError.unavailable }
+        guard let store = AppServices.openStore() else { throw AddTaskError.unavailable }
         guard store.showsTodo else { throw AddTaskError.todoOff }
         let calendar = Calendar.current
         let day = date.map { DayKey(date: $0, calendar: calendar) }

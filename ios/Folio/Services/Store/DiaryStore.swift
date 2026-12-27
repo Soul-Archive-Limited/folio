@@ -30,6 +30,9 @@ final class DiaryStore {
     @ObservationIgnored var onErase: (() -> Void)?
     /// True while sync applies remote changes, which aren't local edits.
     @ObservationIgnored var isApplyingRemote = false
+    /// An empty stand-in because the real store wouldn't open: it never syncs, so its blank
+    /// settings can't replace the account's.
+    @ObservationIgnored var isTemporary = false
 
     @ObservationIgnored var profileStatsCache: (revision: Int, stats: ProfileStats)?
     /// The celebration playing now, if any (Batch N); day cells watch it.
@@ -240,7 +243,15 @@ final class DiaryStore {
         let id = UserSettings.singletonID
         var descriptor = FetchDescriptor<UserSettings>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
-        if let existing = fetch(descriptor).first { return existing }
+        let existing: UserSettings?
+        do {
+            existing = try context.fetch(descriptor).first
+        } catch {
+            // Sealed while the iPhone is locked: a blank copy that is never saved. Saving one would
+            // replace the person's name and look, here and on their other devices (DECISIONS 364).
+            return UserSettings(now: now())
+        }
+        if let existing { return existing }
         let created = UserSettings(now: now())
         context.insert(created)
         save()
@@ -659,8 +670,15 @@ final class DiaryStore {
         }
     }
 
+    /// While the iPhone is locked, SwiftData answers a count with `NSNotFound` (the largest Int)
+    /// instead of an error; adding two of those crashed build 178 (DECISIONS 364).
+    nonisolated static func usableCount(_ count: Int?) -> Int {
+        guard let count, count != NSNotFound else { return 0 }
+        return count
+    }
+
     func fetchCount<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) -> Int {
-        (try? context.fetchCount(descriptor)) ?? 0
+        Self.usableCount(try? context.fetchCount(descriptor))
     }
 
     /// Timed entries by time, then untimed, each in creation order.

@@ -48,8 +48,10 @@ final class DesignSwitchUITests: XCTestCase {
         if !today.isHittable { app.swipeUp() }
         today.tap()
         XCTAssertTrue(app.textViews["atlas.line"].waitForExistence(timeout: 5) || app.textFields["atlas.line"].waitForExistence(timeout: 1))
-        XCTAssertTrue(app.staticTexts["A good day"].exists, "Tonight's page is in Atlas's day")
-        XCTAssertTrue(app.staticTexts[page].exists, "the Classic page is in Atlas's day")
+        // A page card is one button that reads out its words and title.
+        func card(_ title: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch }
+        XCTAssertTrue(card("A good day").exists, "Tonight's page is in Atlas's day")
+        XCTAssertTrue(card(page).exists, "the Classic page is in Atlas's day")
         app.navigationBars.buttons.firstMatch.tap()
 
         // Atlas → Classic: four tabs again, and every page and to-do is still there.
