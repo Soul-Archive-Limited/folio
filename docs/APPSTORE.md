@@ -79,9 +79,9 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 >
 > Made by Soul Archive Ltd, London.
 
-**Screenshots** (`docs/appstore/framed/`, JPEG, no alpha; retaken 25–27 Dec 2026). Plain shots of the sample diary with real photos (`docs/PHOTO_CREDITS.md`) from `scripts/appstore-shots.sh`, put under a headline by `scripts/appstore-frames.mjs`. Apple's screenshot page (read 11 Nov 2026) requires only **iPhone with Dynamic Island (medium display)** and **iPad 13-inch**; upload in number order:
-- iPhone, 1206 × 2622: `iphone-01-calendar` · `02-entry` · `03-private` · `04-tonight` · `05-write` · `06-designs` · `07-photos` · `08-places` · `09-todo`.
-- iPad 13", 2752 × 2064 landscape: `ipad-01-calendar` · `02-entry` · `03-private` · `04-tonight` · `05-journal` · `06-designs` · `07-places` · `08-todo`.
+**Screenshots** (`docs/appstore/`, JPEG, no alpha; remade 27 Dec 2026, DECISIONS 360). One continuous 3D scene per device, cut into pictures by `scripts/appstore/render.mjs` from real app screens (`docs/appstore/raw/`, taken by `scripts/appstore-shots.sh`) and real photos (`docs/PHOTO_CREDITS.md`). Keep the number order: the scene runs on from one picture to the next.
+- iPhone, 6.9" 1320 × 2868 (`iphone-1` to `iphone-8`) and 6.3" 1206 × 2622 (`iphone-6.3/1` to `8`): Your private diary · Fill it with photos · Only you can read it · Track every mood · Tap plus and write · Look back and smile · Find all your places · Pick from three looks.
+- iPad 13", 2064 × 2752 upright (`ipad-1` to `ipad-7`): the same without "Look back and smile".
 
 ## App Privacy (the "nutrition label")
 

@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:M;src:url(/fonts/Manrope-ExtraBold.ttf)}body{margin:0;background:#000}#w{position:relative;overflow:hidden}canvas{display:block}#t{position:absolute;inset:0;text-align:center;color:#fffaf0;font-family:M;letter-spacing:-.035em;text-shadow:0 6px 30px #0a3d2340}#t div{position:absolute;left:0;right:0}</style>
+<script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><div id=w><div id=t></div></div>
+<script type=module>import * as L from './lib.js';import * as C from './scene.js';
+const pad=location.search==='?pad';const s=await C.build(pad?'pad':'phone');const [P,H]=pad?[2064,2752]:[C.P,C.H];const heads=pad?C.padHeads:C.heads;let R;window.panel=async(i,n)=>{if(!R){R=L.makeRenderer(P,H);s.environment=R.env;s.environmentIntensity=.42;document.querySelector('#w').prepend(R.renderer.domElement)}
+const h=heads[i];document.querySelector('#t').innerHTML=`<div style="top:${h.y-(h.size||142)*.53}px;font-size:${h.size||142}px;line-height:1.06">${h.a}</div>`;await document.fonts.load('10px M');L.shoot(R,s,i*P,P,H,n)};window.ready=true</script>

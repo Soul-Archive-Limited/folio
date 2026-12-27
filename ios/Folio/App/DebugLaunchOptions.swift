@@ -12,7 +12,8 @@ import Foundation
 /// - `-FolioSeedPhotoEntry 10` adds today's entry "Ten photos" with that many photos.
 /// - `-FolioSeedLongEntry YES` adds today's "Very long entry" (~50,000 characters).
 /// - `-FolioResetData YES` erases the local store first.
-/// - `-FolioSampleData YES` loads sample data into an empty store.
+/// - `-FolioSampleData YES` loads sample data into an empty store; with `-FolioSampleMonth YES`,
+///   one month with a photo on almost every day (the App Store pictures).
 /// - `-FolioForeignDiary YES` marks this iPhone's pages as another account's (Batch O).
 /// - `-FolioStressData YES` loads 10,000 entries for performance checks.
 /// - `-FolioSeedPixels YES` adds short pages with moods across this year (Year in Pixels shots).

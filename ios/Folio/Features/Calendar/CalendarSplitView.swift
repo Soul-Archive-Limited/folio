@@ -35,6 +35,8 @@ struct CalendarSplitView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        // An upright iPad lays the split out below the status bar: without this, a white strip.
+        .background { AuraBackground(month: model.visibleMonth.month) }
         .onChange(of: columns) { _, visibility in
             // The month column is the point of this screen: keep it on screen.
             if visibility != .all { columns = .all }

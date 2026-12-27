@@ -65,6 +65,41 @@ enum PreviewData {
         (1000, "Winter", "Long dark evenings, candles and tea.", nil, 1080, 0),
     ]
 
+    /// One month with a photo on almost every day, for the App Store pictures
+    /// (`-FolioSampleMonth YES`). Same shape as `entries`; the photos go in folder order.
+    static let monthEntries: [(Int, String, String, Int?, Int?, Int)] = [
+        (0, "Morning swim", "The water was colder than I expected, but the light was **perfect**.", 3, 435, 1),
+        (2, "Window seat", "Four hours of fields, sun and a very good book.", 0, 560, 1),
+        (1, "Edinburgh", "Walked up Calton Hill before breakfast. The whole city was still asleep.", 0, 480, 1),
+        (3, "The long way home", "Green all the way. Didn't look at my phone once.", 0, 1010, 1),
+        (5, "Long walk", "12 km along the river. Saw a heron standing absolutely still.", 3, 700, 1),
+        (7, "Grandad's birthday", "90 years! He told the story about the motorbike again.", 1, 840, 1),
+        (8, "Lunch at Ana's", "Nobody wanted to leave the table.", 1, 780, 1),
+        (10, "Market day", "Bought far too many tomatoes.", 5, 600, 1),
+        (4, "First frost", "The car was white this morning. Scraped it with a library card.", nil, 455, 1),
+        (13, "Coast", "Wind so strong we could lean on it.", 0, 790, 1),
+        (12, "White cliffs", "Sat at the top with a flask of tea.", 0, 900, 1),
+        (6, "Autumn colours", "Every tree in the park on fire at once.", nil, 900, 1),
+        (14, "Weekend in Bath", "Pulteney Bridge in the last of the sun. We walked along the river until it got dark, then shared one enormous bun on the steps.\n\nBest weekend in months.", 0, 1080, 1),
+        (15, "Roman baths", "Two thousand years old and still steaming.", 0, 690, 1),
+        (17, "Harvest", "The garden has outdone itself. Soup all week.", 5, 650, 1),
+        (18, "Concert night", "Danced until my feet hurt.", nil, 1350, 1),
+        (30, "Blossom", "One branch, out of season, against a blue sky.", nil, 480, 1),
+        (20, "First snow", "Built a very lopsided snowman.", 1, 720, 1),
+        (22, "Lisbon", "Rode the yellow tram to the very last stop.", 0, 1000, 1),
+        (21, "Pastéis de nata", "Breakfast, lunch and dinner.", 5, 540, 1),
+        (25, "Summit", "Noon at the top. Clouds below us like a sea.", 0, 720, 1),
+        (24, "Above the clouds", "Woke up to this.", 0, 400, 1),
+        (27, "Sourdough", "Finally got it right.", 5, 640, 1),
+        (26, "Under canvas", "Rain on the tent all night. Still smiling.", 0, 420, 1),
+        (29, "Beach", "Sand in everything.", 0, 900, 1),
+        (9, "An idea for the garden", "Raised beds along the south wall. Herbs nearest the kitchen door.", 4, nil, 0),
+        (11, "Letter from Ana", "I'll write back this weekend.", 1, nil, 0),
+        (16, "Pitch went well", "They asked the right questions.", 2, 1020, 0),
+        (365, "A year ago", "Started keeping this diary. Let's see how long it lasts.", nil, 1290, 0),
+        (730, "Night before", "Bought a notebook. Feels like a promise.", nil, 1380, 0),
+    ]
+
     /// Sample places by entry title (Batch N): real, well-known public places, so the Places map
     /// and cards have something to show.
     static let places: [String: Place] = [
@@ -75,9 +110,20 @@ enum PreviewData {
         "Dinner with the team": Place(name: "Borough Market", address: "Southwark, London", latitude: 51.5055, longitude: -0.0910),
         "Festival": Place(name: "Glastonbury", address: "Pilton, Somerset", latitude: 51.1531, longitude: -2.5850),
         "Mountains": Place(name: "Snowdon", address: "Gwynedd, Wales", latitude: 53.0685, longitude: -4.0763),
+        "Coast": Place(name: "Birling Gap", address: "East Sussex", latitude: 50.7427, longitude: 0.2010),
+        "Edinburgh": Place(name: "Calton Hill", address: "Edinburgh", latitude: 55.9553, longitude: -3.1826),
+        "Summit": Place(name: "Snowdon", address: "Gwynedd, Wales", latitude: 53.0685, longitude: -4.0763),
         "Beach": Place(name: "Porthcurno Beach", address: "Cornwall", latitude: 50.0430, longitude: -5.6540),
         "Concert": Place(name: "Royal Albert Hall", address: "Kensington, London", latitude: 51.5009, longitude: -0.1774),
         "Old friends": Place(name: "The Eagle", address: "Cambridge"),
+    ]
+
+    /// Places that differ in `monthEntries`, where the page is about somewhere else in town.
+    static let monthPlaces: [String: Place] = [
+        "Weekend in Bath": Place(name: "Pulteney Bridge", address: "Bridge St, Bath", latitude: 51.3829, longitude: -2.3577),
+        "Lisbon": Place(name: "Praça do Comércio", address: "Lisbon", latitude: 38.7075, longitude: -9.1364),
+        "Pastéis de nata": Place(name: "Pastéis de Belém", address: "Belém, Lisbon", latitude: 38.6975, longitude: -9.2032),
+        "Roman baths": Place(name: "The Roman Baths", address: "Abbey Churchyard, Bath", latitude: 51.3811, longitude: -2.3596),
     ]
 
     /// (day offset or nil for undated, title, notes, category index, completed)
@@ -123,17 +169,22 @@ enum PreviewData {
         let processor = PhotoProcessor()
         let realPhotos = SamplePhotoFolder.jpegs()
         var nextPhoto = 0
-        for (index, seed) in entries.enumerated() {
+        let month = UserDefaults.standard.bool(forKey: "FolioSampleMonth")
+        for (index, seed) in (month ? monthEntries : entries).enumerated() {
             let (daysAgo, title, body, categoryIndex, minutes, photoCount) = seed
             guard let entry = try? store.createEntry(
                 title: title, body: body, day: today.adding(days: -daysAgo), minutesFromMidnight: minutes,
                 categoryID: categoryIndex.flatMap { categoryIDs.indices.contains($0) ? categoryIDs[$0] : nil }
             ) else { continue }
             // Most sample pages have a mood (Batch J), a few don't.
-            if index % 6 != 5 { store.setMood(entry, Mood(rawValue: (index * 7 + 3) % 5 + 1)) }
+            if month {
+                store.setMood(entry, Mood(rawValue: [4, 5, 5, 4, 3, 5, 4, 5, 2][index % 9]))
+            } else if index % 6 != 5 {
+                store.setMood(entry, Mood(rawValue: (index * 7 + 3) % 5 + 1))
+            }
             // The page in the App Store screenshots: a good day should look like one.
             if title == "Weekend in Bath" { store.setMood(entry, .bright) }
-            if let place = places[title] { store.setPlace(entry, place) }
+            if let place = (month ? monthPlaces[title] : nil) ?? places[title] { store.setPlace(entry, place) }
             for photoIndex in 0..<photoCount {
                 let real = realPhotos.isEmpty ? nil : realPhotos[nextPhoto % realPhotos.count]
                 nextPhoto += 1
