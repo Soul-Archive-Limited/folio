@@ -34,10 +34,11 @@ const ipad = [
   { name: '01-calendar', look: mist, title: 'Your life, on a calendar', line: 'The month on one side, your day on the other.', shots: ['01-calendar'] },
   { name: '02-entry', look: paper, title: 'Keep the days worth keeping', line: 'Words, photos, a mood and the place.', shots: ['04-entry'] },
   { name: '03-private', look: teal, title: 'Only you can read it', line: 'Encrypted on your iPad. No ads, no tracking.', shots: ['03-atlas'] },
-  { name: '04-journal', look: sage, title: 'Read your days back', line: 'Every page in order, with search across all of them.', shots: ['05-journal'] },
-  { name: '05-daylight', look: mist, title: 'One diary, three designs', line: 'Classic, Daylight and Atlas. Switch any time.', shots: ['02-daylight'] },
-  { name: '06-places', look: paper, title: 'See where it happened', line: 'Your pages on a map, only when you add a place.', shots: ['06-places'] },
-  { name: '07-todo', look: sage, title: 'To-dos, if you want them', line: 'Turn the page off and Folio is just your diary.', shots: ['08-todo'] },
+  { name: '04-tonight', look: sage, title: 'How was today?', line: 'Tap a face, add a line. That’s your diary done.', shots: ['09-tonight'] },
+  { name: '05-journal', look: paper, title: 'Read your days back', line: 'Every page in order, with search across all of them.', shots: ['05-journal'] },
+  { name: '06-designs', look: mist, title: 'One diary, three designs', line: 'Classic, Daylight and Atlas. Switch any time.', shots: ['02-daylight'] },
+  { name: '07-places', look: paper, title: 'See where it happened', line: 'Your pages on a map, only when you add a place.', shots: ['06-places'] },
+  { name: '08-todo', look: sage, title: 'To-dos, if you want them', line: 'Turn the page off and Folio is just your diary.', shots: ['08-todo'] },
 ];
 const slides = kind === 'ipad' ? ipad : iphone;
 

@@ -79,9 +79,9 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 >
 > Made by Soul Archive Ltd, London.
 
-**Screenshots** (`docs/appstore/`, JPEG, no alpha, sample diary with real photos (`docs/PHOTO_CREDITS.md`); retaken on 24 Dec 2026 with `scripts/appstore-shots.sh`, in Sage and, for Atlas, Teal). Apple's screenshot page (read 11 Nov 2026) requires only **iPhone with Dynamic Island (medium display)** and **iPad 13-inch**; upload in this order:
-- iPhone, 1206 × 2622: `iphone-01-calendar` · `02-daylight` · `03-atlas` · `04-entry-place` · `05-journal` · `06-tonight` · `07-places` · `08-todo` · `09-design` · `10-composer`.
-- iPad 13", 2752 × 2064 landscape: `ipad-01-calendar` · `02-daylight` · `03-atlas` · `04-entry` · `05-journal` · `06-places` · `07-year` · `08-todo`.
+**Screenshots** (`docs/appstore/framed/`, JPEG, no alpha; retaken 25–27 Dec 2026). Plain shots of the sample diary with real photos (`docs/PHOTO_CREDITS.md`) from `scripts/appstore-shots.sh`, put under a headline by `scripts/appstore-frames.mjs`. Apple's screenshot page (read 11 Nov 2026) requires only **iPhone with Dynamic Island (medium display)** and **iPad 13-inch**; upload in number order:
+- iPhone, 1206 × 2622: `iphone-01-calendar` · `02-entry` · `03-private` · `04-tonight` · `05-write` · `06-designs` · `07-photos` · `08-places` · `09-todo`.
+- iPad 13", 2752 × 2064 landscape: `ipad-01-calendar` · `02-entry` · `03-private` · `04-tonight` · `05-journal` · `06-designs` · `07-places` · `08-todo`.
 
 ## App Privacy (the "nutrition label")
 

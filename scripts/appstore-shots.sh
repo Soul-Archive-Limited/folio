@@ -2,7 +2,8 @@
 # App Store screenshots (Batch O; the three designs added 24 Dec 2026): full-size PNG from the
 # Simulator → JPEG without alpha.
 # iPhone: run on an iPhone 17 Pro Simulator (1206 × 2622 = Apple's required "iPhone with
-# Dynamic Island, medium display" size). iPad: an iPad Pro 13" Simulator in landscape (2752 × 2064).
+# Dynamic Island, medium display" size). iPad: an iPad Pro 13" Simulator in landscape (2752 × 2064),
+# with Settings → Multitasking & Gestures on Full-Screen Apps (no window handle in the corner).
 # Usage: [ONLY="01-calendar 03-atlas"] scripts/appstore-shots.sh <device-udid> <iphone|ipad> [photo-folder] [out-folder=docs/appstore]
 # With a folder of JPEGs (docs/PHOTO_CREDITS.md), the sample diary uses those real photos.
 # The DEBUG app must be installed. Seeds sample data (erases the Simulator's Folio store).
@@ -49,14 +50,15 @@ if [[ "$kind" == iphone ]]; then
   # Last: the composer can leave a draft behind ("Continue your draft").
   shot 10-composer 6 "${classic[@]}" -FolioOpen composer
 else
-  shot 01-calendar 6 "${classic[@]}" -FolioSelectDay "$(day -2)"
-  shot 02-daylight 6 "${daylight[@]}" "${morning[@]}" -FolioSelectDay "$(day -2)"
+  shot 01-calendar 7 "${classic[@]}" -FolioSelectDay "$today" -FolioOpen entry
+  shot 02-daylight 6 "${daylight[@]}" "${morning[@]}" -FolioTab journal
   shot 03-atlas 6 "${atlas[@]}"
   shot 04-entry 7 "${classic[@]}" -FolioSelectDay "$(day -55)" -FolioOpen entry
   shot 05-journal 6 "${classic[@]}" -FolioTab journal
   shot 06-places 8 "${classic[@]}" -FolioTab journal -FolioJournalMode places
   shot 07-year 6 "${classic[@]}" -FolioTab journal -FolioJournalMode year
   shot 08-todo 6 "${classic[@]}" -FolioTab todo
+  shot 09-tonight 6 "${daylight[@]}" "${evening[@]}" -FolioTab tonight
 fi
 xcrun simctl status_bar "$dev" clear
 rm -rf "$tmp"
