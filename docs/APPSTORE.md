@@ -17,7 +17,7 @@ The trader declaration is done (Business → Compliance; per app: Distribution �
 | Support URL | https://folio.devilsense.com/support | |
 | Marketing URL | https://folio.devilsense.com | |
 | Account deletion URL (if asked) | https://folio.devilsense.com/delete-account | |
-| Copyright | © 2026 Soul Archive Ltd | |
+| Copyright | 2026 Soul Archive Ltd (no ©: Apple adds it) | |
 | Seller / developer | Soul Archive Ltd (Organization account) | |
 | Price | Free, no in-app purchases | |
 | Distribution | **Public** when released (owner, 24 Dec 2026, DECISIONS 349); first as a **pre-order** (plan below, DECISIONS 350–351): from 1 January 2027, released 12 January. Choose **Manually release this version** | |
@@ -36,7 +36,9 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 ```
 (98 characters)
 
-**Description** (4,000 max):
+**Languages:** the page and the app are English only (27 Dec 2026). With English (U.K.) as the only language, Apple shows the English page in every country. The app has about 1,090 strings (5,400 words) and no translations yet.
+
+**Description** (4,000 max; this text is in the 1.0.0 draft since 27 Dec 2026):
 
 > Folio is a private diary built around a calendar.
 >
