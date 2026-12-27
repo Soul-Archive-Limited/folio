@@ -89,7 +89,8 @@ enum DebugLaunchOptions {
             LocalDiaryOrigin.accountID = nil
             // Batch P: back to Classic with no design history, unless `-FolioDesign` says otherwise.
             for key in DesignUsage.allKeys + [AppDesign.key, TonightCheckIn.keptKey, TonightDayCount.key, "atlasTipDismissed", DesignGuideModel.seenKey,
-                        ThemeStore.choiceKey, ThemeStore.customKey, JournalModel.foldKey] {
+                        ThemeStore.choiceKey, ThemeStore.customKey, JournalModel.foldKey, TodoModel.foldKey,
+                        PreferenceKeys.todoCompletedExpanded] {
                 defaults.removeObject(forKey: key)
             }
         }
