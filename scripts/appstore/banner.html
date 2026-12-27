@@ -1,5 +1,8 @@
-<!doctype html><meta charset=utf8><style>@font-face{font-family:S;src:url(/web-fonts/instrument-serif-latin-400-normal.woff2)}@font-face{font-family:S;font-style:italic;src:url(/web-fonts/instrument-serif-latin-400-italic.woff2)}body{margin:0}#w{position:relative;overflow:hidden}canvas{display:block}h1{position:absolute;font:400 380px/.9 S;letter-spacing:-.022em;margin:0;color:#fbf5e6}</style>
+<!doctype html><meta charset=utf8><style>@font-face{font-family:S;src:url(/web-fonts/instrument-serif-latin-400-normal.woff2)}@font-face{font-family:S;font-style:italic;src:url(/web-fonts/instrument-serif-latin-400-italic.woff2)}@font-face{font-family:J;src:url(/fonts/ShipporiMincho-Medium.ttf)}body{margin:0}#w{position:relative;overflow:hidden}canvas{display:block}h1{position:absolute;font:400 380px/.9 S;letter-spacing:-.022em;margin:0;color:#fbf5e6}h1:lang(ja){font-family:J;line-height:1.1;letter-spacing:-.04em}</style>
 <script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><div id=w><h1></h1></div>
-<script type=module>import * as L from './lib.js';import * as C from './banner.js';
+<script type=module>import * as L from './lib.js';import * as C from './banner.js';import{lang,search,setType}from'./words.js';
 const s=await C.build(),R=L.makeRenderer(C.P,C.H),h=document.querySelector('h1');s.environment=R.env;s.environmentIntensity=.44;document.querySelector('#w').prepend(R.renderer.domElement);h.innerHTML=C.head.t;h.style.cssText=C.head.css;
-await Promise.all(['10px S','italic 10px S'].map(f=>document.fonts.load(f)));window.panel=async(i,n)=>L.shoot(R,s,0,C.P,C.H,n);window.ready=true</script>
+await setType();
+// Longer words get smaller, to stay clear of the phone (search) and inside Apple's safe area (header).
+if(lang){const size=parseFloat(getComputedStyle(h).fontSize),words=document.createRange();words.selectNodeContents(h);const box=words.getBoundingClientRect();h.style.fontSize=`${size*Math.min(1,(search?1010:1600)/box.width,640/h.offsetHeight)}px`}
+window.panel=async(i,n)=>L.shoot(R,s,0,C.P,C.H,n);window.ready=true</script>

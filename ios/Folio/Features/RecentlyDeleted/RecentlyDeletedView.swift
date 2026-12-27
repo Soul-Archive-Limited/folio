@@ -45,7 +45,8 @@ struct RecentlyDeletedView: View {
         .environment(\.editMode, $editMode)
         .scrollContentBackground(.hidden)
         .background { AuraBackground() }
-        .navigationTitle("Recently Deleted")
+        // Two buttons share the bar, so longer languages use a shorter title here.
+        .navigationTitle(String(localized: "recentlyDeleted.title", defaultValue: "Recently Deleted"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar(hasRows: !rows.isEmpty) }
         .safeAreaInset(edge: .bottom) {

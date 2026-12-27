@@ -1,0 +1,313 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add a task in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Add a task in ${applicationName}",
+              "Add a ${applicationName} task",
+              "Remind me in ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Aufgabe in ${applicationName} hinzufügen",
+              "Neue ${applicationName} Aufgabe",
+              "Erinnere mich in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Añade una tarea en ${applicationName}",
+              "Nueva tarea de ${applicationName}",
+              "Recuérdame en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Aggiungi un'attività in ${applicationName}",
+              "Nuova attività di ${applicationName}",
+              "Ricordami in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Adicionar uma tarefa no ${applicationName}",
+              "Nova tarefa do ${applicationName}",
+              "Me lembre no ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}にタスクを追加",
+              "${applicationName}の新規タスク",
+              "${applicationName}でリマインド"
+            ]
+          }
+        }
+      }
+    },
+    "Dictate in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Dictate in ${applicationName}",
+              "Dictate a ${applicationName} entry"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "In ${applicationName} diktieren",
+              "${applicationName} Eintrag diktieren"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Dictar en ${applicationName}",
+              "Dictar una entrada de ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Detta in ${applicationName}",
+              "Detta una pagina di ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ditar no ${applicationName}",
+              "Ditar uma entrada do ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で音声入力",
+              "${applicationName}に声で書く"
+            ]
+          }
+        }
+      }
+    },
+    "New ${applicationName} entry" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "New ${applicationName} entry",
+              "Write in ${applicationName}",
+              "New page in ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Neuer ${applicationName} Eintrag",
+              "In ${applicationName} schreiben",
+              "Neue Seite in ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nueva entrada de ${applicationName}",
+              "Escribir en ${applicationName}",
+              "Nueva página en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nuova pagina di ${applicationName}",
+              "Scrivi in ${applicationName}",
+              "Nuova pagina in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Nova entrada do ${applicationName}",
+              "Escrever no ${applicationName}",
+              "Nova página no ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}の新規ページ",
+              "${applicationName}に書く",
+              "${applicationName}で新しいページ"
+            ]
+          }
+        }
+      }
+    },
+    "Open On this day in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Open On this day in ${applicationName}",
+              "What did I write on this day in ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "An diesem Tag in ${applicationName} öffnen",
+              "Was habe ich an diesem Tag in ${applicationName} geschrieben"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abrir Tal día como hoy en ${applicationName}",
+              "Qué escribí tal día como hoy en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Apri In questo giorno in ${applicationName}",
+              "Cosa ho scritto in questo giorno in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Abrir Neste dia no ${applicationName}",
+              "O que escrevi neste dia no ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}でこの日の思い出を開く",
+              "${applicationName}で今日と同じ日に書いたもの"
+            ]
+          }
+        }
+      }
+    },
+    "Show today in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Show today in ${applicationName}",
+              "Open today in ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Heute in ${applicationName} anzeigen",
+              "Heute in ${applicationName} öffnen"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mostrar hoy en ${applicationName}",
+              "Abrir hoy en ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mostra oggi in ${applicationName}",
+              "Apri oggi in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mostrar hoje no ${applicationName}",
+              "Abrir hoje no ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で今日を表示",
+              "${applicationName}で今日を開く"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -7,7 +7,7 @@ struct AtlasMonthName: View {
     var size: Double = 86
 
     var body: some View {
-        Text(month.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide)))
+        Text(month.firstDay.utcDate.formatted(.heading().month(.wide)))
             .font(.system(size: size, weight: .bold))
             .tracking(-size * 0.04)
             .lineLimit(1)

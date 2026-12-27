@@ -91,6 +91,7 @@ final class AppLock {
         guard state == .locked, !isAuthenticating else { return }
         #if DEBUG
         if defaults.bool(forKey: "FolioSkipOwnerAuth") { open(); return }
+        if defaults.bool(forKey: "FolioHoldLock") { return }
         #endif
         let context = LAContext()
         var error: NSError?

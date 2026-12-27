@@ -27,7 +27,7 @@ struct MonthTitle: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
         return layout {
-            Text(month.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(width)))
+            Text(month.firstDay.utcDate.formatted(.heading().month(width)))
                 .folioFont(compact ? .title2 : .title1)
                 .foregroundStyle(.ink)
                 .id(month.id)

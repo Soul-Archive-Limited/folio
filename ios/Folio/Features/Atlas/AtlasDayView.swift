@@ -84,7 +84,7 @@ struct AtlasDayView: View {
     private func header(entries: [Entry], tasks: [TaskItem]) -> some View {
         let isToday = day == store.today
         return VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide)) + (isToday ? " · " + String(localized: "Today") : ""))
+            Text(day.utcDate.formatted(.heading().weekday(.wide)) + (isToday ? " · " + String(localized: "Today") : ""))
                 .folioFont(.callout)
                 .foregroundStyle(.inkSecondary)
             Text(title)
@@ -104,11 +104,14 @@ struct AtlasDayView: View {
         .padding(.top, Spacing.xs)
     }
 
-    /// "December" over "8th", in the reader's own ordinal style.
+    /// "December" over "8th": an ordinal where dates have one, otherwise the plain day ("8", "8日").
     private var title: String {
-        let month = day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide))
-        let ordinal = NumberFormatter.localizedString(from: NSNumber(value: day.day), number: .ordinal)
-        return "\(month)\n\(ordinal)"
+        let month = day.utcDate.formatted(.heading().month(.wide))
+        let hasOrdinal = ["en", "de"].contains(Locale.current.language.languageCode?.identifier)
+        let number = hasOrdinal
+            ? NumberFormatter.localizedString(from: NSNumber(value: day.day), number: .ordinal)
+            : day.utcDate.formatted(.heading().day())
+        return "\(month)\n\(number)"
     }
 
     private func meta(entries: [Entry], tasks: [TaskItem]) -> String {

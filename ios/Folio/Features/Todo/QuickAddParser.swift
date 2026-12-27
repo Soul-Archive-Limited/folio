@@ -11,6 +11,8 @@ import Foundation
 /// notes" stay as typed. A bare "at 7" is the next 7 o'clock that hasn't passed (morning or
 /// evening); a time with no day is today, or tomorrow once it has passed. "Next Monday" is the
 /// first Monday after today; "Monday" / "on Monday" is today when it is Monday.
+///
+/// The words above are English; `QuickAddLexicon` has the same phrases for every language Folio speaks.
 nonisolated enum QuickAddParser {
     struct Result: Equatable {
         let title: String
@@ -32,13 +34,13 @@ nonisolated enum QuickAddParser {
 
     /// Whether the line names a day of its own ("today", "Friday", "12 Dec") — as opposed to
     /// only a time, or nothing. Daylight's add-under-a-day uses it (Batch P).
-    static func namesDay(_ text: String, today: DayKey, monthFirst: Bool) -> Bool {
-        var rest = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    static func namesDay(_ text: String, today: DayKey, monthFirst: Bool, lexicon: QuickAddLexicon = .current) -> Bool {
+        var rest = text.precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
         var day: DayKey?
         var time: TimeMatch?
         for _ in 0..<3 {
-            guard let match = peel(rest, today: today, monthFirst: monthFirst, wantsDay: day == nil, wantsTime: time == nil) else { break }
-            let remaining = match.remaining.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",")))
+            guard let match = peel(rest, today: today, monthFirst: monthFirst, lexicon: lexicon, wantsDay: day == nil, wantsTime: time == nil) else { break }
+            let remaining = match.remaining.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",、")))
             guard !remaining.isEmpty else { break }
             rest = remaining
             if let found = match.day { day = found }
@@ -47,14 +49,14 @@ nonisolated enum QuickAddParser {
         return day != nil
     }
 
-    static func parse(_ text: String, today: DayKey, minutesNow: Int, monthFirst: Bool) -> Result {
-        var rest = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    static func parse(_ text: String, today: DayKey, minutesNow: Int, monthFirst: Bool, lexicon: QuickAddLexicon = .current) -> Result {
+        var rest = text.precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
         var day: DayKey?
         var time: TimeMatch?
         // Up to three phrases (e.g. "next Monday" + "at 7"), peeled from either end.
         for _ in 0..<3 {
-            guard let match = peel(rest, today: today, monthFirst: monthFirst, wantsDay: day == nil, wantsTime: time == nil) else { break }
-            let remaining = match.remaining.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",")))
+            guard let match = peel(rest, today: today, monthFirst: monthFirst, lexicon: lexicon, wantsDay: day == nil, wantsTime: time == nil) else { break }
+            let remaining = match.remaining.trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: ",、")))
             // Never eat the whole line: "Tomorrow" alone is a task called "Tomorrow".
             guard !remaining.isEmpty else { break }
             rest = remaining
@@ -95,12 +97,15 @@ nonisolated enum QuickAddParser {
         let time: TimeMatch?
     }
 
-    private static func peel(_ text: String, today: DayKey, monthFirst: Bool, wantsDay: Bool, wantsTime: Bool) -> Peeled? {
-        for anchoredAtEnd in [true, false] {
-            if wantsTime, let (range, time) = firstMatch(timePatterns, in: text, atEnd: anchoredAtEnd, read: { readTime($0, $1) }) {
+    private static func peel(_ text: String, today: DayKey, monthFirst: Bool, lexicon: QuickAddLexicon,
+                             wantsDay: Bool, wantsTime: Bool) -> Peeled? {
+        for atEnd in [true, false] {
+            if wantsTime, let (range, time) = firstMatch(lexicon.times, in: text, atEnd: atEnd, read: { readTime($0, $1, lexicon: lexicon) }) {
                 return Peeled(remaining: text.replacingCharacters(in: range, with: " "), day: nil, time: time)
             }
-            if wantsDay, let (range, found) = firstMatch(dayPatterns, in: text, atEnd: anchoredAtEnd, read: { readDay($0, $1, today: today, monthFirst: monthFirst) }) {
+            if wantsDay, let (range, found) = firstMatch(lexicon.days, in: text, atEnd: atEnd, read: {
+                readDay($0, $1, today: today, monthFirst: monthFirst || lexicon.monthFirst, lexicon: lexicon)
+            }) {
                 // "tonight" brings a time with it; "tomorrow morning" is two phrases.
                 return Peeled(remaining: text.replacingCharacters(in: range, with: " "), day: found.day, time: found.time)
             }
@@ -108,109 +113,90 @@ nonisolated enum QuickAddParser {
         return nil
     }
 
-    private static func firstMatch<T>(_ patterns: [(Kind, NSRegularExpression)], in text: String, atEnd: Bool,
-                                      read: (Kind, [String?]) -> T?) -> (Range<String.Index>, T)? {
-        let ns = text as NSString
-        for (kind, pattern) in patterns {
-            let anchored = try? NSRegularExpression(
-                pattern: atEnd ? "(?:^|(?<=[\\s,]))(?:\(pattern.pattern))[.!]?$" : "^(?:\(pattern.pattern))(?=$|[\\s,])",
-                options: [.caseInsensitive])
-            guard let anchored, let match = anchored.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)),
-                  let range = Range(match.range, in: text) else { continue }
-            let groups = (1..<match.numberOfRanges).map { index -> String? in
-                let r = match.range(at: index)
-                return r.location == NSNotFound ? nil : ns.substring(with: r).lowercased()
+    /// The named parts of a match, in lower case. A second spelling of a part ends in "2".
+    private struct Parts {
+        let text: NSString
+        let match: NSTextCheckingResult
+
+        subscript(_ name: String) -> String? {
+            for name in [name, name + "2"] {
+                let range = match.range(withName: name)
+                if range.location != NSNotFound { return text.substring(with: range).lowercased() }
             }
-            if let value = read(kind, groups) { return (range, value) }
+            return nil
+        }
+    }
+
+    private static func firstMatch<T>(_ patterns: [QuickAddLexicon.Pattern], in text: String, atEnd: Bool,
+                                      read: (QuickAddLexicon.Kind, Parts) -> T?) -> (Range<String.Index>, T)? {
+        let ns = text as NSString
+        for pattern in patterns {
+            let expression = atEnd ? pattern.atEnd : pattern.atStart
+            guard let match = expression.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)),
+                  let range = Range(match.range, in: text),
+                  let value = read(pattern.kind, Parts(text: ns, match: match)) else { continue }
+            return (range, value)
         }
         return nil
     }
 
     // MARK: - Days
 
-    private enum Kind {
-        case dayAfterTomorrow, todayOrTonight, tomorrow, relative, nextWeekOrMonth, weekend, weekday
-        case dayMonth, monthDay, numeric
-        case clock, clock24, bareHour, partOfDay
-    }
-
     private struct DayMatch {
         let day: DayKey
         var time: TimeMatch?
     }
 
-    private static let weekdayNames = "(mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)"
-    private static let monthNames = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-    private static let count = "(\\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
-
-    private static let dayPatterns: [(Kind, NSRegularExpression)] = [
-        (.dayAfterTomorrow, "day after tomorrow"),
-        (.todayOrTonight, "(today|tonight)"),
-        (.tomorrow, "(?:tomorrow|tmrw|tmr)"),
-        (.relative, "(?:in|after) \(count) (days?|weeks?|months?)"),
-        (.nextWeekOrMonth, "next (week|month)"),
-        (.weekend, "(?:this )?weekend"),
-        // Full names on their own; short ones ("sun", "wed") only after on/this/next.
-        (.weekday, "(?:on )?(?:(next|this) )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"),
-        (.weekday, "(?:on |(next|this) )\(weekdayNames)"),
-        (.dayMonth, "(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? \(monthNames),?(?: (\\d{4}))?"),
-        (.monthDay, "(?:on )?\(monthNames) (\\d{1,2})(?:st|nd|rd|th)?,?(?: (\\d{4}))?"),
-        (.numeric, "(?:on )?(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2}|\\d{4}))?"),
-        // Dots only with a year, so "5.30" stays a time.
-        (.numeric, "(?:on )?(\\d{1,2})\\.(\\d{1,2})\\.(\\d{2}|\\d{4})"),
-    ].compactMap { kind, pattern in (try? NSRegularExpression(pattern: pattern)).map { (kind, $0) } }
-
-    private static func readDay(_ kind: Kind, _ g: [String?], today: DayKey, monthFirst: Bool) -> DayMatch? {
+    private static func readDay(_ kind: QuickAddLexicon.Kind, _ parts: Parts, today: DayKey, monthFirst: Bool,
+                                lexicon: QuickAddLexicon) -> DayMatch? {
+        let year = parts["year"].flatMap(lexicon.number).map { $0 < 100 ? 2000 + $0 : $0 }
         switch kind {
         case .dayAfterTomorrow:
             return DayMatch(day: today.adding(days: 2))
-        case .todayOrTonight:
-            guard g.first == "tonight" else { return DayMatch(day: today) }
+        case .today:
+            return DayMatch(day: today)
+        case .tonight:
             return DayMatch(day: today, time: TimeMatch(candidates: [20 * 60], preferred: 20 * 60))
         case .tomorrow:
             return DayMatch(day: today.adding(days: 1))
         case .relative:
-            guard let n = g[0].flatMap(number), n > 0, n <= 400, let unit = g[1] else { return nil }
-            if unit.hasPrefix("day") { return DayMatch(day: today.adding(days: n)) }
-            if unit.hasPrefix("week") { return DayMatch(day: today.adding(days: 7 * n)) }
-            return addingMonths(n, to: today).map { DayMatch(day: $0) }
+            guard let n = parts["count"].flatMap(lexicon.number), n > 0, n <= 400, let unit = parts["unit"] else { return nil }
+            if lexicon.isMonth(unit) { return addingMonths(n, to: today).map { DayMatch(day: $0) } }
+            return DayMatch(day: today.adding(days: lexicon.isWeek(unit) ? 7 * n : n))
         case .nextWeekOrMonth:
-            return g[0] == "week" ? DayMatch(day: today.adding(days: 7)) : addingMonths(1, to: today).map { DayMatch(day: $0) }
+            guard let unit = parts["unit"] else { return nil }
+            return lexicon.isWeek(unit) ? DayMatch(day: today.adding(days: 7)) : addingMonths(1, to: today).map { DayMatch(day: $0) }
         case .weekend:
             // Saturday, or today when it already is the weekend.
             let wd = today.weekday
             return DayMatch(day: wd == 7 || wd == 1 ? today : today.adding(days: 7 - wd))
         case .weekday:
-            guard let target = g[1].flatMap(weekday) else { return nil }
+            guard let target = parts["weekday"].flatMap(lexicon.weekday) else { return nil }
+            if parts["nextWeek"] != nil {
+                // "来週の金曜日" is the Friday of the week that starts next Monday.
+                let toMonday = 7 - (today.weekday + 5) % 7
+                return DayMatch(day: today.adding(days: toMonday + (target + 5) % 7))
+            }
             var ahead = (target - today.weekday + 7) % 7
-            if g[0] == "next", ahead == 0 { ahead = 7 }
+            if parts["next"] != nil, ahead == 0 { ahead = 7 }
             return DayMatch(day: today.adding(days: ahead))
-        case .dayMonth, .monthDay:
-            let (dayText, monthText) = kind == .dayMonth ? (g[0], g[1]) : (g[1], g[0])
-            guard let d = dayText.flatMap({ Int($0) }), let m = monthText.flatMap(month) else { return nil }
-            return dated(day: d, month: m, year: g[2].flatMap { Int($0) }, today: today).map { DayMatch(day: $0) }
-        case .numeric:
-            guard let a = g[0].flatMap({ Int($0) }), let b = g[1].flatMap({ Int($0) }) else { return nil }
-            let (d, m) = monthFirst ? (b, a) : (a, b)
-            var year = g[2].flatMap { Int($0) }
-            if let y = year, y < 100 { year = 2000 + y }
+        case .date:
+            guard let d = parts["day"].flatMap(lexicon.number), let m = parts["month"].flatMap(lexicon.month) else { return nil }
             return dated(day: d, month: m, year: year, today: today).map { DayMatch(day: $0) }
-        default:
+        case .numeric:
+            guard let a = parts["first"].flatMap(lexicon.number), let b = parts["second"].flatMap(lexicon.number) else { return nil }
+            return dated(day: monthFirst ? b : a, month: monthFirst ? a : b, year: year, today: today).map { DayMatch(day: $0) }
+        case .halfDayClock, .exactClock, .openClock, .partOfDay:
             return nil
         }
     }
 
     /// A day and month (and maybe year); without a year, the next time that date comes round.
     private static func dated(day: Int, month: Int, year: Int?, today: DayKey) -> DayKey? {
-        guard (1...12).contains(month), (1...31).contains(day) else { return nil }
-        if let year {
-            guard let key = DayKey(year: year, month: month, day: day), key.month == month, key.day == day else { return nil }
-            return key
-        }
-        for y in [today.year, today.year + 1] {
-            if let key = DayKey(year: y, month: month, day: day), key.month == month, key.day == day, !(key < today) { return key }
-        }
-        return nil
+        if let year { return DayKey(year: year, month: month, day: day) }
+        return [today.year, today.year + 1].lazy
+            .compactMap { DayKey(year: $0, month: month, day: day) }
+            .first { !($0 < today) }
     }
 
     private static func addingMonths(_ n: Int, to day: DayKey) -> DayKey? {
@@ -220,54 +206,23 @@ nonisolated enum QuickAddParser {
         return DayKey(year: year, month: month, day: min(day.day, lastDay))
     }
 
-    private static func weekday(_ name: String) -> Int? {
-        let order = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
-        return order.firstIndex { name.hasPrefix($0) }.map { $0 + 1 }
-    }
-
-    private static func month(_ name: String) -> Int? {
-        let order = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
-        return order.firstIndex { name.hasPrefix($0) }.map { $0 + 1 }
-    }
-
-    private static func number(_ word: String) -> Int? {
-        if let n = Int(word) { return n }
-        let words = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
-                     "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12]
-        return words[word]
-    }
-
     // MARK: - Times
 
-    private static let timePatterns: [(Kind, NSRegularExpression)] = [
-        (.clock, "(?:at )?(\\d{1,2})(?:[:.](\\d{2}))? ?(am|pm|a\\.m\\.|p\\.m\\.)"),
-        (.clock24, "(?:at )?(\\d{1,2})[:.](\\d{2})"),
-        (.bareHour, "at (\\d{1,2})"),
-        (.partOfDay, "(?:at |in the |this )?(noon|midday|morning|afternoon|evening)"),
-    ].compactMap { kind, pattern in (try? NSRegularExpression(pattern: pattern)).map { (kind, $0) } }
-
-    private static func readTime(_ kind: Kind, _ g: [String?]) -> TimeMatch? {
+    private static func readTime(_ kind: QuickAddLexicon.Kind, _ parts: Parts, lexicon: QuickAddLexicon) -> TimeMatch? {
         func fixed(_ minutes: Int) -> TimeMatch { TimeMatch(candidates: [minutes], preferred: minutes) }
+        if kind == .partOfDay { return parts["part"].flatMap(lexicon.minutes(ofPart:)).map(fixed) }
+        guard let hour = parts["hour"].flatMap(lexicon.number), (0...23).contains(hour) else { return nil }
+        let minute = parts["halfPast"] != nil ? 30 : parts["minute"].flatMap(lexicon.number) ?? 0
+        guard (0...59).contains(minute) else { return nil }
         switch kind {
-        case .partOfDay:
-            switch g[0] {
-            case "noon", "midday": return fixed(12 * 60)
-            case "morning": return fixed(9 * 60)
-            case "afternoon": return fixed(15 * 60)
-            default: return fixed(18 * 60)
-            }
-        case .clock:
-            guard let hour = g[0].flatMap({ Int($0) }), (1...12).contains(hour) else { return nil }
-            let minute = g[1].flatMap { Int($0) } ?? 0
-            guard (0...59).contains(minute) else { return nil }
-            let h = (hour % 12) + ((g[2] ?? "").hasPrefix("p") ? 12 : 0)
-            return fixed(h * 60 + minute)
-        case .clock24, .bareHour:
-            guard let hour = g[0].flatMap({ Int($0) }), (0...23).contains(hour) else { return nil }
-            let minute = kind == .clock24 ? (g[1].flatMap { Int($0) } ?? 0) : 0
-            guard (0...59).contains(minute) else { return nil }
+        case .halfDayClock:
+            guard (1...12).contains(hour), let half = parts["half"] else { return nil }
+            return fixed((hour % 12 + (lexicon.isAfternoon(half) ? 12 : 0)) * 60 + minute)
+        case .exactClock:
+            return fixed(hour * 60 + minute)
+        case .openClock:
             if hour == 0 || hour >= 12 { return fixed(hour * 60 + minute) }
-            // 1–11 with no am/pm: morning or evening, whichever comes next.
+            // 1–11 with no half of the day: morning or evening, whichever comes next.
             let morning = hour * 60 + minute, evening = (hour + 12) * 60 + minute
             return TimeMatch(candidates: [morning, evening], preferred: hour <= 6 ? evening : morning)
         default:

@@ -119,7 +119,7 @@ struct EntryDetailView: View {
     }
 
     private func dateLine(day: DayKey, minutes: Int?) -> String {
-        let date = day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide).year())
+        let date = day.utcDate.formatted(.heading().weekday(.wide).day().month(.wide).year())
         guard let minutes else { return date }
         let calendar = store.calendar
         let time = calendar.date(byAdding: .minute, value: minutes, to: day.startDate(in: calendar)) ?? .now

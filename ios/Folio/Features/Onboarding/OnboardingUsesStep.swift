@@ -40,18 +40,22 @@ struct OnboardingUsesStep: View {
                                 // one line that shrinks a little reads better (wraps at AX sizes).
                                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                                 .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.75)
-                            Spacer(minLength: 0)
-                            // Batch O (independent review): selection isn't shown by colour alone.
-                            if isOn {
-                                Image(systemName: "checkmark")
-                                    .font(.footnote.weight(.bold))
-                                    .foregroundStyle(.white)
-                                    .accessibilityHidden(true)
-                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, Spacing.m)
                         .padding(.trailing, Spacing.s)
                         .frame(minHeight: 60)
+                        // Batch O (independent review): selection isn't shown by colour alone. In the
+                        // corner, so long words ("Erinnerungen") keep the tile's width.
+                        .overlay(alignment: .topTrailing) {
+                            if isOn {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .padding(10)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                         .background {
                             RoundedRectangle(cornerRadius: Radius.card).fill(.accentStrong).opacity(isOn ? 1 : 0)
                         }

@@ -1,0 +1,255 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "shouldTranslate" : false
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio shows your calendar's events beside your diary, on this iPhone only. They're never copied into Folio or sent anywhere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio zeigt die Termine aus deinem Kalender neben deinem Tagebuch, nur auf diesem iPhone. Sie werden nie in Folio kopiert oder irgendwohin gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio muestra los eventos de tu calendario junto a tu diario, solo en este iPhone. Nunca se copian en Folio ni se envían a ningún sitio."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio mostra gli eventi del tuo calendario accanto al diario, solo su questo iPhone. Non vengono mai copiati in Folio né inviati."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio mostra os eventos do seu calendário ao lado do diário, só neste iPhone. Eles nunca são copiados para o Folio nem enviados."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーのイベントを、このiPhoneでのみ日記と並べて表示します。Folioにコピーされたり、送信されたりすることはありません。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio uses the camera only when you take a photo for an entry, scan a paper diary page or scan a code to link another device."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio verwendet die Kamera nur, wenn du ein Foto für einen Eintrag aufnimmst, eine Papierseite scannst oder einen Code scannst, um ein anderes Gerät zu verknüpfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa la cámara solo cuando haces una foto para una entrada, escaneas una página de papel o escaneas un código para vincular otro dispositivo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa la fotocamera solo quando scatti una foto per una pagina, scansioni una pagina di carta o scansioni un codice per collegare un altro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio usa a câmera só quando você tira uma foto para uma entrada, escaneia uma página de papel ou escaneia um código para vincular outro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラは、ページ用の写真を撮るとき、紙の日記をスキャンするとき、別のデバイスをリンクするコードを読み取るときにだけ使用します。"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio asks for Face ID to unlock your diary when Lock Folio is on, and before showing your recovery key or letting another device read it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio fragt nach Face ID, um dein Tagebuch zu entsperren, wenn „Folio sperren“ eingeschaltet ist, und bevor dein Wiederherstellungsschlüssel gezeigt wird oder ein anderes Gerät es lesen darf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio pide Face ID para desbloquear tu diario cuando “Bloquear Folio” está activado, y antes de mostrar tu clave de recuperación o permitir que otro dispositivo lo lea."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio chiede Face ID per sbloccare il diario quando “Blocca Folio” è attivo, e prima di mostrare la chiave di recupero o consentire a un altro dispositivo di leggerlo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio pede o Face ID para desbloquear seu diário quando “Bloquear o Folio” está ativado, e antes de mostrar sua chave de recuperação ou permitir que outro dispositivo o leia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Folioをロック」がオンのときに日記のロックを解除するため、また復旧キーの表示前や別のデバイスに日記の閲覧を許可する前に、Face IDを使用します。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio uses your location only when you tap Current location to add a place to an entry. It's looked up once, and the place is kept end-to-end encrypted with your diary."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio verwendet deinen Standort nur, wenn du auf „Aktueller Standort“ tippst, um einem Eintrag einen Ort hinzuzufügen. Er wird einmal ermittelt, und der Ort bleibt mit deinem Tagebuch Ende-zu-Ende-verschlüsselt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa tu ubicación solo cuando tocas “Ubicación actual” para añadir un lugar a una entrada. Se consulta una vez y el lugar se guarda cifrado de extremo a extremo con tu diario."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa la tua posizione solo quando tocchi “Posizione attuale” per aggiungere un luogo a una pagina. Viene rilevata una volta e il luogo resta crittografato end-to-end con il tuo diario."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio usa sua localização só quando você toca em “Localização atual” para adicionar um lugar a uma entrada. Ela é consultada uma vez, e o lugar fica com criptografia de ponta a ponta no seu diário."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置情報は、「現在地」をタップしてページに場所を追加するときにだけ使用します。調べるのは一度だけで、場所は日記と一緒にエンドツーエンドで暗号化して保存されます。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio uses the microphone only while you dictate. Audio is processed on your iPhone and never stored or sent anywhere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio verwendet das Mikrofon nur, während du diktierst. Audio wird auf deinem iPhone verarbeitet und nie gespeichert oder irgendwohin gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa el micrófono solo mientras dictas. El audio se procesa en tu iPhone y nunca se guarda ni se envía a ningún sitio."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio usa il microfono solo mentre detti. L'audio viene elaborato sul tuo iPhone e non viene mai salvato né inviato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio usa o microfone só enquanto você dita. O áudio é processado no seu iPhone e nunca é armazenado nem enviado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクは音声入力中にのみ使用します。音声はiPhone上で処理され、保存されたり送信されたりすることはありません。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folio turns your voice into text on your iPhone. Nothing is sent to a server."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio wandelt deine Stimme auf deinem iPhone in Text um. Nichts wird an einen Server gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio convierte tu voz en texto en tu iPhone. No se envía nada a ningún servidor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folio trasforma la tua voce in testo sul tuo iPhone. Nulla viene inviato a un server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Folio transforma sua voz em texto no seu iPhone. Nada é enviado a um servidor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声をiPhone上で文字に変換します。サーバには何も送信されません。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

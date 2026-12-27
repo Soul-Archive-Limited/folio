@@ -84,7 +84,7 @@ struct DateHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(date, format: .dateTime.weekday(.wide))
+            Text(date, format: .heading(timeZone: .current).weekday(.wide))
                 .font(.caption.weight(.semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(WidgetPalette.accentText)

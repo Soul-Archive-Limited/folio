@@ -155,6 +155,15 @@ enum PreviewData {
         (-2, "Reply to the landlord", nil, nil, true),
     ]
 
+    /// Translated sample text for the App Store pictures: `Documents/SampleText.json` (English to
+    /// translation), put there by `scripts/appstore-shots.sh`. Without it, English.
+    private static let translations: [String: String] = {
+        let file = URL.documentsDirectory.appending(path: "SampleText.json")
+        return (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+    }()
+
+    private static func text(_ english: String) -> String { translations[english] ?? english }
+
     /// Loads sample data unless the store already has content.
     @MainActor
     static func loadIfEmpty(into store: DiaryStore) {
@@ -165,7 +174,7 @@ enum PreviewData {
     @MainActor
     static func load(into store: DiaryStore) {
         let today = store.today
-        let categoryIDs = categories.compactMap { try? store.createCategory(name: $0.name, color: $0.color, symbol: $0.symbol).id }
+        let categoryIDs = categories.compactMap { try? store.createCategory(name: text($0.name), color: $0.color, symbol: $0.symbol).id }
         let processor = PhotoProcessor()
         let realPhotos = SamplePhotoFolder.jpegs()
         var nextPhoto = 0
@@ -173,7 +182,7 @@ enum PreviewData {
         for (index, seed) in (month ? monthEntries : entries).enumerated() {
             let (daysAgo, title, body, categoryIndex, minutes, photoCount) = seed
             guard let entry = try? store.createEntry(
-                title: title, body: body, day: today.adding(days: -daysAgo), minutesFromMidnight: minutes,
+                title: text(title), body: text(body), day: today.adding(days: -daysAgo), minutesFromMidnight: minutes,
                 categoryID: categoryIndex.flatMap { categoryIDs.indices.contains($0) ? categoryIDs[$0] : nil }
             ) else { continue }
             // Most sample pages have a mood (Batch J), a few don't.
@@ -184,7 +193,10 @@ enum PreviewData {
             }
             // The page in the App Store screenshots: a good day should look like one.
             if title == "Weekend in Bath" { store.setMood(entry, .bright) }
-            if let place = (month ? monthPlaces[title] : nil) ?? places[title] { store.setPlace(entry, place) }
+            if var place = (month ? monthPlaces[title] : nil) ?? places[title] {
+                place.address = place.address.map(text)
+                store.setPlace(entry, place)
+            }
             for photoIndex in 0..<photoCount {
                 let real = realPhotos.isEmpty ? nil : realPhotos[nextPhoto % realPhotos.count]
                 nextPhoto += 1
@@ -196,7 +208,7 @@ enum PreviewData {
         }
         for (offset, title, notes, categoryIndex, done) in tasks {
             guard let task = try? store.createTask(
-                title: title, notes: notes, day: offset.map { today.adding(days: $0) },
+                title: text(title), notes: notes.map(text), day: offset.map { today.adding(days: $0) },
                 categoryID: categoryIndex.flatMap { categoryIDs.indices.contains($0) ? categoryIDs[$0] : nil }
             ) else { continue }
             if done { store.setCompleted(task, true) }

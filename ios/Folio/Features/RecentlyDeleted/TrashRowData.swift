@@ -15,7 +15,7 @@ struct TrashRowData: Identifiable {
 
     /// "Tue 27 Oct 2026" in en_GB.
     static func longDay(_ day: DayKey) -> String {
-        DayFormat.string(day, template: "EEEdMMMyyyy")
+        DayFormat.string(day, template: "EEEdMMMyyyy", context: .beginningOfSentence)
     }
 }
 

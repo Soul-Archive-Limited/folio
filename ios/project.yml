@@ -56,6 +56,8 @@ targets:
       path: Folio/Resources/Info.plist
       properties:
         CFBundleDisplayName: Folio
+        # English has no .lproj of its own (it's the source text), so every language is named here.
+        CFBundleLocalizations: [en, de, es, it, pt-BR, ja]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -127,6 +129,7 @@ targets:
       path: FolioWidgets/Info.plist
       properties:
         CFBundleDisplayName: Folio
+        CFBundleLocalizations: [en, de, es, it, pt-BR, ja]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -157,6 +160,7 @@ targets:
       path: FolioShare/Info.plist
       properties:
         CFBundleDisplayName: Folio
+        CFBundleLocalizations: [en, de, es, it, pt-BR, ja]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

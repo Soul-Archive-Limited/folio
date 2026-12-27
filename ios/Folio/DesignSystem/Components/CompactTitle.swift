@@ -5,10 +5,14 @@ import SwiftUI
 /// returns as a slim glass pill in the top bar. No full-width bar, no extra container.
 struct CompactTitleText: View {
     let title: LocalizedStringKey
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Text(title)
             .font(.system(.title, design: .default, weight: .bold))
+            // One line that shrinks a little beside the Journal's buttons ("ジャーナル"); wraps at AX sizes.
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.7)
             .foregroundStyle(.ink)
             .accessibilityAddTraits(.isHeader)
     }

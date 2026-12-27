@@ -110,7 +110,7 @@ struct DesignPreviewArt: View {
         shape == .circle ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: 3.5))
     }
 
-    private func sectionBar(_ title: String, tint: Color) -> some View {
+    private func sectionBar(_ title: LocalizedStringKey, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.system(size: 8, weight: .bold)).foregroundStyle(tint)
             RoundedRectangle(cornerRadius: 2).fill(.black.opacity(0.12)).frame(width: 64, height: 4)

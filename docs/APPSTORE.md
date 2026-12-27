@@ -36,7 +36,12 @@ journal,private,photo,memories,tasks,to-do,daily,writing,notes,offline,dictation
 ```
 (98 characters)
 
-**Languages:** the page and the app are English only (27 Dec 2026). With English (U.K.) as the only language, Apple shows the English page in every country. The app has about 1,090 strings (5,400 words) and no translations yet.
+**Languages:** 1.0.0 is English only (27 Dec 2026): with English (U.K.) as the only language, Apple shows the English page in every country. The next update adds German, Spanish, Italian, Brazilian Portuguese and Japanese (DECISIONS 366). For each, ready to add once a new version is open for editing:
+- Text: `docs/appstore/text/<language>.md` (name, subtitle, promotional text, keywords, description, What's New), all within Apple's limits. The Japanese keywords are 67 characters but 169 bytes: check that App Store Connect takes them.
+- Pictures: `docs/appstore/v2-<language>/`: `iphone-6.3/1…8`, `iphone-1…8`, `ipad-1…8`, `header.png`, `search.png`.
+- Spanish goes in both Spanish (Spain) and Spanish (Mexico).
+- To remake: `scripts/appstore-shots.sh <udid> <iphone|ipad> docs/appstore/photos <language>`, then `node scripts/appstore/render.mjs <iphone|ipad|header|search> v2 160 <language>`.
+- Before it goes live: a native speaker reads the app and the page.
 
 **Description** (4,000 max; this text is in the 1.0.0 draft since 27 Dec 2026):
 

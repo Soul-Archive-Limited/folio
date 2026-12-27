@@ -23,7 +23,7 @@ struct MonthWidgetView: View {
     var body: some View {
         let large = family == .systemLarge
         VStack(alignment: .leading, spacing: large ? 8 : 4) {
-            Text(entry.date, format: .dateTime.month(.wide).year())
+            Text(entry.date, format: .heading(timeZone: .current).month(.wide).year())
                 .font(large ? .headline : .caption.weight(.bold))
                 .foregroundStyle(WidgetPalette.ink)
             if let month = entry.month {

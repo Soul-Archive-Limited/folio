@@ -86,7 +86,7 @@ struct DaylightDayPanel: View {
     private func title(day: DayKey, today: DayKey, tasks: [TaskItem]) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Button(action: onTitleTap) {
-                Text(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)))
+                Text(day.utcDate.formatted(.heading().weekday(.wide).day().month(.wide)))
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.daylightInk)
                     .multilineTextAlignment(.leading)

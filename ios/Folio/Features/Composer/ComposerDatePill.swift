@@ -14,7 +14,7 @@ struct ComposerDatePill: View {
     var body: some View {
         Button { showsPicker = true } label: {
             HStack(spacing: 4) {
-                Text(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.abbreviated).day().month(.abbreviated).year(day.year == store.today.year ? .omitted : .defaultDigits)))
+                Text(day.utcDate.formatted(.heading().weekday(.abbreviated).day().month(.abbreviated).year(day.year == store.today.year ? .omitted : .defaultDigits)))
                     .contentTransition(.numericText())
                 if let time {
                     Text(time, format: .dateTime.hour().minute())
@@ -31,7 +31,7 @@ struct ComposerDatePill: View {
         .animation(FolioMotion.standard(reduceMotion: reduceMotion), value: day)
         .folioHaptic(.selection, trigger: day)
         .accessibilityLabel("Date")
-        .accessibilityValue(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide).year()))
+        .accessibilityValue(day.utcDate.formatted(.heading().weekday(.wide).day().month(.wide).year()))
         .accessibilityHint("Change the day this entry is for")
         .task {
             if opensPickerOnAppear {

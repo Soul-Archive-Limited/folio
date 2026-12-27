@@ -2,11 +2,12 @@
 // scene2.js. Apple crops both on some devices, so the words and the phone stay inside its safe
 // areas: 1646×661 at (1097, 493) and 2168×1030 at (836, 765).
 import * as L from './lib.js'; import * as M from './lib2.js'; const { THREE } = L;
-const search = location.search === '?search';
+import { words, search, lang, raw } from './words.js';
 export const P = 3840, H = search ? 2560 : 1646;
 export const head = search
   ? { t: 'Your days,<br><i>kept</i>', css: 'left:850px;top:930px;font-size:330px' }
   : { t: 'Your days,<br><i>kept</i>', css: 'left:0;right:0;top:482px;text-align:center;font-size:352px' };
+if (lang) head.t = words[lang].banner;
 // October 2026, with the same photo on each day as the app's own calendar screen.
 const days = { 1: 17, 2: 25, 4: 23, 6: 21, 7: 22, 9: 19, 10: 20, 11: 18, 13: 16, 14: 15, 16: 14, 17: 13, 18: 10, 19: 11, 21: 8, 24: 6, 25: 12, 26: 5, 27: 9, 28: 4, 29: 2, 30: 3, 31: 1 };
 export async function build() {
@@ -24,7 +25,7 @@ export async function build() {
   if (search) {
     month(-20, 1280, 1, 2, 560, -.07);
     month(3560, 1280, 4, 6, 560, -.07);
-    put(M.phone(await L.tex('/raw-v2/p-cal.jpg'), { w: 1080 }), 2500, 1800, 330, -.07);
+    put(M.phone(await L.tex(`${raw}/p-cal.jpg`), { w: 1080 }), 2500, 1800, 330, -.07);
   } else {
     month(420, 800, 0, 2, 420, -.07);
     month(3420, 846, 4, 6, 420, -.07);

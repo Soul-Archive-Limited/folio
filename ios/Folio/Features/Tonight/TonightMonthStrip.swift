@@ -51,7 +51,7 @@ struct TonightMonthStrip: View {
     }
 
     private var title: some View {
-        Text(today.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide)))
+        Text(today.utcDate.formatted(.heading().month(.wide)))
             .folioFont(.headline)
             .foregroundStyle(.ink)
             .accessibilityAddTraits(.isHeader)

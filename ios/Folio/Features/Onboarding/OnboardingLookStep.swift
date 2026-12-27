@@ -14,7 +14,7 @@ struct OnboardingLookStep: View {
         VStack(spacing: Spacing.l) {
             OnboardingHeading(title: "Your look", subtitle: "Light, dark, or whatever your iPhone is doing.")
                 .padding(.top, Spacing.m)
-            HStack(spacing: Spacing.s) {
+            HStack(alignment: .top, spacing: Spacing.s) {
                 ForEach(AppearancePreference.allCases, id: \.self) { option in
                     Button {
                         store.updateSettings { $0.appearance = option.rawValue }

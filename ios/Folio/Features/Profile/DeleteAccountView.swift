@@ -55,6 +55,11 @@ struct DeleteAccountView: View {
         }
     }
 
+    /// The word in the field's own language; case doesn't matter (some keyboards have none).
+    private var confirmed: Bool {
+        typed.trimmingCharacters(in: .whitespaces).localizedCaseInsensitiveCompare(String(localized: "DELETE")) == .orderedSame
+    }
+
     private var confirmStep: some View {
         AccountStepLayout(systemImage: "exclamationmark.triangle", title: "Type DELETE to confirm",
                           subtitle: "Your account, its devices and everything stored on our servers will be deleted.") {
@@ -78,15 +83,15 @@ struct DeleteAccountView: View {
             }
             .buttonStyle(.glassProminent)
             .tint(.danger)
-            .disabled(typed != "DELETE" || working)
+            .disabled(!confirmed || working)
             .accessibilityIdentifier("deleteKeep")
             Button { delete(keep: false) } label: {
                 Text("Delete account and erase this iPhone too").frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.glass)
             .foregroundStyle(.danger)
-            .disabled(typed != "DELETE" || working)
-            .opacity(typed == "DELETE" ? 1 : 0.5)
+            .disabled(!confirmed || working)
+            .opacity(confirmed ? 1 : 0.5)
             Button("Cancel") { dismiss() }.foregroundStyle(.accentText).frame(minHeight: Spacing.minHitTarget)
         }
         .overlay { if working { ProgressView().controlSize(.large) } }

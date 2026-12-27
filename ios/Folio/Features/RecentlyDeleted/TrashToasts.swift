@@ -22,9 +22,10 @@ extension ToastMessage {
 
 /// Formats a floating `DayKey` from a localized template, in GMT so the day never shifts.
 enum DayFormat {
-    static func string(_ day: DayKey, template: String) -> String {
+    static func string(_ day: DayKey, template: String, context: Formatter.Context = .middleOfSentence) -> String {
         let formatter = DateFormatter()
         formatter.timeZone = .gmt
+        formatter.formattingContext = context
         formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: day.utcDate)
     }

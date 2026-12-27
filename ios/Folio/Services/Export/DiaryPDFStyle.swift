@@ -57,7 +57,7 @@ nonisolated enum DiaryPDFStyle {
         }
         let title = cover.name.isEmpty ? String(localized: "My diary") : String(localized: "\(cover.name)’s diary")
         centered(title, font: serif(30, .bold), color: ink, y: 290)
-        let style = Date.FormatStyle(timeZone: .gmt).month(.wide).year()
+        let style: Date.FormatStyle = .heading().month(.wide).year()
         centered("\(from.utcDate.formatted(style)) – \(through.utcDate.formatted(style))", font: serif(16, italic: true), color: secondary, y: 336)
         centered(pagesLabel(entries), font: sans(11, .medium), color: secondary, y: 362)
         let mark = CGRect(x: (width - 28) / 2, y: DiaryPDF.pageSize.height - 108, width: 28, height: 28)
@@ -74,7 +74,7 @@ nonisolated enum DiaryPDFStyle {
     /// how many pages, and a hairline.
     static func monthHeading(_ month: MonthKey, pages: Int) -> NSAttributedString {
         let text = NSMutableAttributedString()
-        let name = month.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide))
+        let name = month.firstDay.utcDate.formatted(.heading().month(.wide))
         text.append(NSAttributedString(string: name + " ", attributes: [.font: serif(30, .bold), .foregroundColor: ink,
                                                                         .paragraphStyle: paragraph(after: 0, lineHeight: 1)]))
         text.append(NSAttributedString(string: String(month.year) + "\n", attributes: [.font: serif(20, italic: true), .foregroundColor: accent,
@@ -88,7 +88,7 @@ nonisolated enum DiaryPDFStyle {
     }
 
     static func drawFooter(page: Int, month: MonthKey) {
-        let label = month.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated).year())
+        let label = month.firstDay.utcDate.formatted(.heading().month(.abbreviated).year())
         let y = DiaryPDF.pageSize.height - 34
         (label as NSString).draw(at: CGPoint(x: DiaryPDF.margins.left, y: y), withAttributes: [.font: sans(8, .medium), .foregroundColor: secondary])
         let number = "\(page)" as NSString
@@ -107,7 +107,7 @@ nonisolated enum DiaryPDFStyle {
 
     static func day(_ day: DiaryPDF.Day, width: CGFloat) -> NSAttributedString {
         let text = NSMutableAttributedString()
-        let dateLine = day.day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide)).uppercased()
+        let dateLine = day.day.utcDate.formatted(.heading().weekday(.wide).day().month(.wide)).uppercased()
         for (index, entry) in day.entries.enumerated() {
             var line = index == 0 ? dateLine : ""
             if let minutes = entry.minutes { line += (line.isEmpty ? "" : " · ") + String(format: "%02d:%02d", minutes / 60, minutes % 60) }

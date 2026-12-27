@@ -14,7 +14,7 @@ struct MonthCapsuleGrid: View {
                 let isCurrent = key == current
                 Button { onSelect(key) } label: {
                     VStack(spacing: 3) {
-                        Text(key.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated)))
+                        Text(key.firstDay.utcDate.formatted(.heading().month(.abbreviated)))
                             .folioFont(.headline)
                         Circle()
                             .fill(isCurrent ? AnyShapeStyle(.white) : AnyShapeStyle(.accent))
@@ -26,7 +26,7 @@ struct MonthCapsuleGrid: View {
                     .folioGlass(in: .capsule, interactive: true, solidFill: isCurrent ? .accent : nil)
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel(key.firstDay.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).month(.wide)))
+                .accessibilityLabel(key.firstDay.utcDate.formatted(.heading().month(.wide)))
                 .accessibilityValue(monthsWithEntries.contains(month) ? "Has entries" : "")
                 .accessibilityAddTraits(isCurrent ? .isSelected : [])
             }

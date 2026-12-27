@@ -14,7 +14,7 @@ struct EntryShareContent {
     @MainActor
     init(entry: Entry) {
         title = entry.title
-        dateLine = entry.day.map { $0.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide).year()) } ?? ""
+        dateLine = entry.day.map { $0.utcDate.formatted(.heading().weekday(.wide).day().month(.wide).year()) } ?? ""
         plainText = MarkdownCodec.document(from: entry.bodyMarkdown).plainText
         photoIDs = entry.orderedPhotos.map(\.id)
     }

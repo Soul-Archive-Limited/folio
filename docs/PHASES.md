@@ -268,3 +268,11 @@ Phases 3–7 follow the owner's playbook order (confirmed 2026-10-26). Phases 1�
 - After build 168 (18–19 Dec, owner): fixed the colour-wheel crash and added `CrashLoopGuard` (DECISIONS 342); the look follows the account, sign-out leaves the iPhone like new and sign-in brings everything back, uploads finish after the app closes, anyone can sign up (343); the web app has Daylight, Atlas, Tonight, Design, theme colour and season effect (344); sign-out → sign-in checked on a Simulator against the local server (345).
 - Website (19 Dec, owner): the site shows Classic, Daylight, Atlas and Tonight, the theme colour and the look following the account; every app screenshot retaken with 25 real photos (Unsplash License, `docs/PHOTO_CREDITS.md`) in place of the drawn samples; FAQ and changelog brought up to date (DECISIONS 346).
 - Simpler (25 Dec, owner): "+" opens a page directly with Scan inside it, mood faces and a calmer Tonight, and a To-do switch in onboarding and Profile that hides and never deletes, on iPhone, iPad and web (DECISIONS 354–355). Tests: `TodoSettingTests`, `TodoSwitchUITests`, web `designs.spec.ts`.
+
+### Batch Q — five languages, for the update after 1.0.0 (2026-12-27)
+- Owner: the app and its App Store page together in German, Spanish, Italian, Brazilian Portuguese and Japanese, not part of the version in review (DECISIONS 366–369).
+- App, widgets, share sheet, permission questions and Siri phrases translated; quick add understands dates in each language; dates used as headings start with a capital.
+- Layout: onboarding tiles, the page titles, the dictation bar and the Quick Add widget fit the longer words, also on the smallest iPhone.
+- Store page: text in `docs/appstore/text/`, pictures (8 iPhone, 8 iPad, header, search) in `docs/appstore/v2-<lang>/`.
+- Tests: `TranslationTests`, `QuickAddLanguagesTests`; 313 unit tests.
+- Open: a native speaker reads each language; upload and store page after 1.0.0 is approved; website, web app, legal pages and sign-in emails are English only.

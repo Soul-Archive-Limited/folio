@@ -268,11 +268,9 @@ struct AgeConsentRow: View {
                 .toggleStyle(CheckboxToggleStyle(checking: checking))
                 .disabled(checking)
                 .accessibilityHint("Required to create an account.")
-            HStack(spacing: Spacing.m) {
-                Link("Read the Terms", destination: URL(string: "https://folio.devilsense.com/terms")!)
-                    .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget).contentShape(.rect)
-                Link("Privacy Policy", destination: URL(string: "https://folio.devilsense.com/privacy")!)
-                    .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget).contentShape(.rect)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.m) { links }.fixedSize()
+                VStack(alignment: .leading, spacing: 0) { links }
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(.accentText)
@@ -284,6 +282,13 @@ struct AgeConsentRow: View {
             RoundedRectangle(cornerRadius: Radius.dayCell, style: .continuous)
                 .strokeBorder(.danger, lineWidth: needsAttention && !isOn ? 1.5 : 0)
         }
+    }
+
+    @ViewBuilder private var links: some View {
+        Link("Read the Terms", destination: URL(string: "https://folio.devilsense.com/terms")!)
+            .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget).contentShape(.rect)
+        Link("Privacy Policy", destination: URL(string: "https://folio.devilsense.com/privacy")!)
+            .frame(minWidth: Spacing.minHitTarget, minHeight: Spacing.minHitTarget).contentShape(.rect)
     }
 }
 

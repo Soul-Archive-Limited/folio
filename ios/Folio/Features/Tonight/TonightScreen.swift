@@ -50,7 +50,7 @@ struct TonightScreen: View {
     }
 
     private func header(_ today: DayKey) -> some View {
-        let date = today.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.wide).day().month(.wide))
+        let date = today.utcDate.formatted(.heading().weekday(.wide).day().month(.wide))
         return VStack(alignment: .leading, spacing: Spacing.xxs) {
             if design == .atlas {
                 // Atlas: "Day N" — of the year, or with Folio. Tap to choose (owner, Batch P).

@@ -10,7 +10,7 @@ struct DaylightJournalCard: View {
             thumbnail
             VStack(alignment: .leading, spacing: 3) {
                 if let day = entry.day {
-                    Text(day.utcDate.formatted(Date.FormatStyle(timeZone: .gmt).weekday(.abbreviated).day().month(.wide)))
+                    Text(day.utcDate.formatted(.heading().weekday(.abbreviated).day().month(.wide)))
                         .textCase(.uppercase)
                         .font(.caption2.weight(.bold))
                         .tracking(0.6)
