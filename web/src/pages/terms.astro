@@ -2,11 +2,12 @@
 import Page from '../layouts/Page.astro';
 import { site } from '../config/site';
 ---
-<Page title="Terms of Use" heading="Terms" updated="6 November 2026"
+<Page title="Terms of Use" heading="Terms" updated="29 December 2026"
   description="The terms for using Folio, the private calendar diary from Soul Archive Ltd."
   lede="The rules for using Folio, kept as short as we could.">
   <h2>Using Folio</h2>
   <p>{site.company.name} gives you a personal, non-exclusive, non-transferable licence to use the Folio app, website and web app. By using them you agree to these terms and our <a href="/acceptable-use">Acceptable Use Policy</a>. How we handle personal data is in our <a href="/privacy">Privacy Policy</a>.</p>
+  <p>If you get the iPhone app from the App Store, <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener">Apple’s standard licence agreement</a> covers the app too. These terms are between you and {site.company.name}, not Apple. We, not Apple, are responsible for Folio, for supporting it and for dealing with any claim about it.</p>
 
   <h2>Accounts are for adults</h2>
   <p>You need to be 18 or older to create a Folio account; you confirm this when you sign up. The iPhone app works fully without an account. You’re responsible for activity on your account, so keep your devices and sign-in methods secure.</p>
@@ -24,25 +25,31 @@ import { site } from '../config/site';
   <p>With sync, your diary is end-to-end encrypted. You are responsible for keeping your recovery key safe. If you lose every device and your recovery key, we can’t restore your diary.</p>
 
   <h2>Fair use</h2>
-  <p>Don’t use Folio to break the law, to attack or overload our service, or to try to get at other people’s data — the details are in the <a href="/acceptable-use">Acceptable Use Policy</a>. We may limit or suspend accounts that do, and will tell you why where we can.</p>
+  <p>Don’t use Folio to break the law, to attack or overload our service, or to try to get at other people’s data — the details are in the <a href="/acceptable-use">Acceptable Use Policy</a>. We may limit or suspend accounts that do, and will tell you why where we can. If you think we got it wrong, email us and we’ll look at it again.</p>
 
   <h2>Ending things</h2>
   <p>You can stop using Folio and delete your account at any time, in the app or on the web (<a href="/delete-account">how</a>). If we ever stopped running the service, we’d give you notice and time to export your diary.</p>
 
   <h2>Changes to these terms</h2>
-  <p>If we change these terms, we’ll update the date above and tell you in the app before meaningful changes apply. If you don’t agree, you can delete your account.</p>
+  <p>If we change these terms, we’ll update the date above. If a change matters to you and you have an account, we’ll tell you by email or in the app before it applies. If you don’t agree, you can export your diary and delete your account.</p>
 
   <h2>The service</h2>
-  <p>Folio is provided “as is”. We work to keep it available and your data safe, but we can’t promise it will always be uninterrupted or error-free. Keep an export of anything you can’t afford to lose.</p>
+  <p>We run Folio with reasonable care and skill, and work to keep it available and your data safe. It’s a free service, so we can’t promise it will always be uninterrupted or free of errors. Keep an export of anything you can’t afford to lose.</p>
 
   <h2>Liability</h2>
-  <p>As far as the law allows, we aren’t liable for indirect or consequential losses, or for loss of data you could have kept by exporting it. Nothing in these terms limits liability that can’t be limited by law, or your rights as a consumer.</p>
+  <p>Nothing in these terms limits our liability for death or personal injury caused by our negligence, for fraud, or for anything else the law doesn’t let us limit. Your legal rights as a consumer stay in full.</p>
+  <p>Beyond that, we’re responsible for loss that is a foreseeable result of us breaking these terms or not using reasonable care. As far as the law allows, we aren’t responsible for:</p>
+  <ul>
+    <li>loss that nobody could reasonably have foreseen;</li>
+    <li>business losses, because Folio is for personal use;</li>
+    <li>a diary that can’t be opened because every device and the recovery key were lost, since we have no way to open it.</li>
+  </ul>
 
   <h2>Recently Deleted</h2>
   <p>Deleted items stay in Recently Deleted for 30 days and are then permanently deleted.</p>
 
   <h2>Law</h2>
-  <p>These terms are governed by the law of England and Wales, and the courts of England and Wales can hear disputes. If you live elsewhere in the UK or in the EU, you also keep the protection of your local consumer law and can bring a claim where you live.</p>
+  <p>These terms are governed by the law of England and Wales, and the courts of England and Wales can hear disputes. If you’re a consumer living anywhere else, including Scotland, Northern Ireland and the EU, you also keep the protection of your local consumer law, and can bring a claim where you live if that law lets you.</p>
 
   <h2>Contact</h2>
   <p><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> · {site.company.name}, {site.company.office}.</p>

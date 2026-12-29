@@ -1,7 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 import { site } from '../config/site';
-const updated = '24 December 2026';
+const updated = '29 December 2026';
 ---
 <Page title="Privacy Policy" heading="Privacy" updated={updated}
   description="How Folio handles personal data: nothing leaves your iPhone without an account; with one, your diary is end-to-end encrypted so we can't read it. Plain English, accurate to what the code does."
@@ -14,6 +14,7 @@ const updated = '24 December 2026';
   <p>The iPhone app works fully without an account. Everything stays on your iPhone and we receive nothing — no diary content, no usage data, no identifiers, no analytics.</p>
   <p>This website sets no cookies, runs no analytics and loads nothing from other companies. Our hosting provider, Cloudflare, necessarily handles your IP address and the pages you request to deliver them (see “Who processes data for us”).</p>
   <p>If you test Folio through Apple’s TestFlight and choose to send feedback or a crash report, Apple passes it to us with the email address you use for TestFlight. We use it only to fix the problem you reported.</p>
+  <p>If you email us, we receive your address and what you write, and use them to answer you. Please don’t send us diary pages or your recovery key: we never need them.</p>
 
   <h2>With an account</h2>
   <p>An account is optional. It lets you use Folio on the web and on more than one device. When you have one, we store:</p>
@@ -33,12 +34,13 @@ const updated = '24 December 2026';
       <tr><td>After you delete your account: a one-way hash of your former user ID and the time</td><td>To show the deletion happened</td><td>Kept as a record; it can’t be turned back into your ID or email</td></tr>
     </tbody>
   </table>
+  <p><strong>Do you have to give us this?</strong> No law or contract makes you. But an account can’t work without an email address and the sign-in and sync data above, so without them you can’t have one. The iPhone app works without an account.</p>
   <p><strong>End-to-end encrypted</strong> means your diary is locked on your device, with a key only your devices hold, before it is sent. Our servers can’t read entry titles, text, photos, tasks, categories, moods, places, which day an entry belongs to, or your settings — and we can’t recover your diary without your devices or your recovery key. Because Apple’s App Store privacy labels have no category for data we can’t read, our label lists diary content as data we collect; it is still only stored in a form we can’t read.</p>
 
   <h2>What we don’t do</h2>
   <ul>
     <li>No advertising, no analytics, no tracking, no session recording and no third-party code in the iPhone app. We don’t sell or share personal data, and we don’t use it to train AI.</li>
-    <li>We never send marketing email. The only emails are sign-in codes and a confirmation when you delete your account.</li>
+    <li>We never send marketing email. The only emails are sign-in codes, a confirmation when you delete your account, replies when you write to us and, if it’s ever needed, an important notice about your account, its security or these policies.</li>
     <li>Dictation and the ✦ writing tools run on your iPhone with Apple’s on-device models; audio and text don’t reach us, and audio is never stored. Search runs on your device or in your browser tab.</li>
     <li>No contacts or calendar data is sent to us, and no location except a place you add to an entry, end-to-end encrypted (see “Places on entries”). If you turn on Apple Calendar events, they’re read on your iPhone only and never copied into Folio.</li>
     <li>No automated decisions with legal or similar effects are made about you.</li>
@@ -57,9 +59,9 @@ const updated = '24 December 2026';
 
   <h2>Our lawful bases (UK and EU GDPR)</h2>
   <ul>
-    <li><strong>Contract</strong> (Article 6(1)(b)): running your account and syncing your diary, which you ask us to do by signing up.</li>
-    <li><strong>Legitimate interests</strong> (Article 6(1)(f)): keeping the service secure — rate limits, the Cloudflare Turnstile check on the web email sign-in, and the deletion record.</li>
-    <li><strong>Legal obligation</strong> (Article 6(1)(c)): anything we must keep or disclose by law.</li>
+    <li><strong>Contract</strong> (Article 6(1)(b)): running your account, sending sign-in codes and syncing your diary, which you ask us to do by signing up, and looking up a place when you ask for it.</li>
+    <li><strong>Legitimate interests</strong> (Article 6(1)(f)): keeping the service secure — rate limits, the Cloudflare Turnstile check on the web email sign-in, and the deletion record — and answering people who write to us or send TestFlight feedback.</li>
+    <li><strong>Legal obligation</strong> (Article 6(1)(c)): anything we must keep or disclose by law, and handling requests and complaints about your data.</li>
   </ul>
   <p>For users in India, we process the personal data above for the purpose you give it to us — signing in and syncing — on the basis of your consent when you sign up, which you can withdraw at any time by deleting your account.</p>
 
@@ -67,6 +69,7 @@ const updated = '24 December 2026';
   <ul>
     <li><strong>Cloudflare, Inc.</strong> hosts this website, the web app, our server, database and encrypted photo storage, and runs the Turnstile check on the web email sign-in. Data may be processed anywhere in Cloudflare’s global network, including the United States. Cloudflare acts as our processor under its Data Processing Addendum, which includes the EU Standard Contractual Clauses and the UK International Data Transfer Addendum, and Cloudflare participates in the EU–US Data Privacy Framework and its UK extension.</li>
     <li><strong>Resend</strong> (Plus Five Five, Inc., United States) delivers sign-in codes and the deletion confirmation. It receives your email address and the message and keeps delivery logs for a limited period under its own retention settings. Resend acts as our processor under its Data Processing Addendum, which includes the Standard Contractual Clauses for transfers outside the UK and EU.</li>
+    <li><strong>Hostinger</strong> (Hostinger International Ltd in Cyprus, or Hostinger UK Limited) runs our email inbox. It handles your email address and message only if you write to us at an address on this website. Hostinger acts as our processor under its Data Processing Agreement.</li>
     <li><strong>Apple iCloud Keychain</strong>, if you use it: your diary key is kept in your iPhone’s Keychain and syncs, end-to-end encrypted by Apple, to your other Apple devices, so they can unlock without the recovery key. It never passes through us.</li>
     <li><strong>Apple Maps</strong> (Apple Inc.), only when you search for a place, use Current location or add a photo that has a location in the iPhone app — see “Places on entries”. Apple acts as an independent controller for Maps under its own privacy policy.</li>
     <li><strong>Apple</strong> and <strong>Google</strong>, only if you choose Sign in with Apple or Google. They act as independent controllers for their own sign-in, under their own privacy policies. From Google we ask for and receive only your account ID, email address and whether it is verified (scopes: openid and email); from Apple only your account ID and email (or a private relay address). We use this data only to sign you in, link your sign-in methods and email you about your account — never for anything else. If you stop using Sign in with Apple for Folio, Apple tells our server and we sign out your devices. If you delete your Apple Account, Apple tells us too: we remove the Apple sign-in, and if it was your only way into Folio, we delete your Folio account and its encrypted diary, since no one could open it again (copies on your devices stay). We don’t store these messages.</li>
@@ -81,13 +84,16 @@ const updated = '24 December 2026';
   </ul>
 
   <h2>Your rights</h2>
-  <p>Under UK GDPR and EU GDPR you can ask us for access to your personal data, a copy of it, to correct it, to delete it, to restrict or object to how we use it, and for data portability. Under India’s DPDP Act you can ask for a summary of your data and how it is processed, correction, completion or erasure, grievance redressal, and to nominate someone to act for you.</p>
+  <p>Under UK GDPR and EU GDPR you can ask us for access to your personal data, a copy of it, to correct it, to delete it, to restrict how we use it, and for data portability. It’s free. Wherever you live, you can ask us for the same things. Under India’s DPDP Act you can ask for a summary of your data and how it is processed, correction, completion or erasure, grievance redressal, and to nominate someone to act for you.</p>
   <ul>
     <li>The quickest copy of your diary is the export in Folio (Profile → Your data → Export as JSON + photos, or Export PDF), on iPhone and the web — it is decrypted only on your device.</li>
     <li>Delete your account in the app or on the web: see <a href="/delete-account">Delete your account</a>.</li>
     <li>For anything else, email <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>. Because we can’t read your diary, we can only ever give you its encrypted form; your own export is the readable copy.</li>
   </ul>
-  <p>You can complain to the UK Information Commissioner’s Office (<a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk/make-a-complaint</a>), to the data protection authority where you live in the EU, or, in India, to the Data Protection Board of India after first raising it with us. We’d appreciate the chance to put it right first.</p>
+  <p><strong>Your right to object:</strong> where we rely on legitimate interests (see “Our lawful bases”), you can object at any time, for reasons that relate to your situation. We’ll stop unless we have a compelling reason we can explain to you, or need the data for a legal claim.</p>
+  <h3 id="complaints">If you’re unhappy with how we use your data</h3>
+  <p>Email <a href={`mailto:${site.privacyEmail}?subject=Data%20protection%20complaint`}>{site.privacyEmail}</a> with “Data protection complaint” in the subject, or write to our address above. We’ll confirm we have it within 30 days, look into it without undue delay, and tell you the outcome.</p>
+  <p>You can also complain to the UK’s Information Commission, known as the ICO (<a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk/make-a-complaint</a>), to the data protection authority where you live or work in the EU, to your own country’s authority elsewhere (for example the ANPD in Brazil), or, in India, to the Data Protection Board of India after first raising it with us.</p>
 
   <h2>Age</h2>
   <p>Accounts are for people aged 18 or over: when you sign up you confirm you are 18 or older. Where the law requires an age check (for example in Texas), the iPhone app also asks Apple for your age range when you tick that box; the answer is used on your iPhone only and isn’t sent to us. The iPhone app without an account sends nothing to us, so anyone can use it that way. Folio is not directed at children. If we learn that an account belongs to someone under 18, we will delete it.</p>
@@ -98,6 +104,9 @@ const updated = '24 December 2026';
   <h2>Cookies and storage</h2>
   <p>The website sets none. The web app uses a strictly necessary sign-in cookie (plus a 10-minute one during Apple or Google sign-in) and stores a few interface preferences in your browser, removed when you sign out — every item is listed in our <a href="/cookies">Cookie Policy</a>.</p>
 
+  <h2>“Do Not Track” signals</h2>
+  <p>Some browsers can send a “Do Not Track” or Global Privacy Control signal. We don’t track anyone, on this site or across others, and don’t let anyone else do it here, so Folio works the same with or without one.</p>
+
   <h2>Changes</h2>
-  <p>If this policy changes, we’ll update the date at the top and, for meaningful changes, tell you in the app before they apply.</p>
+  <p>If this policy changes, we’ll update the date at the top. If a change matters to you and you have an account, we’ll tell you by email or in the app before it applies.</p>
 </Page>

@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 import { site } from '../config/site';
 ---
-<Page title="Cookie Policy" heading="Cookies" updated="6 November 2026"
+<Page title="Cookie Policy" heading="Cookies" updated="29 December 2026"
   description="Every cookie and browser storage item Folio uses, what it's for and how long it lasts. The website sets none; the web app uses one sign-in cookie."
   lede="Short, because there’s very little: the website sets nothing, and the web app keeps you signed in and remembers a few choices you make.">
   <h2>This website</h2>
@@ -26,9 +26,10 @@ import { site } from '../config/site';
       <tr><td><code>folio.signedIn</code></td><td>localStorage</td><td>“1” after you sign in here, so the first screen is “Opening your diary…” instead of sign-in. Removed on sign-out.</td><td>Until you sign out</td></tr>
       <tr><td><code>folio.unlockMode</code></td><td>localStorage</td><td>Whether this browser last unlocked with your iPhone or your recovery key, so the unlock screen opens on that one. Removed on sign-out.</td><td>Until you sign out</td></tr>
       <tr><td><code>folio.celebrations</code></td><td>localStorage</td><td>“off” if you turned Celebrations off in Profile → Appearance.</td><td>Until you sign out</td></tr>
-      <tr><td><code>folio.device</code></td><td>localStorage</td><td>Remembers that this browser already told Folio its name (for example “Safari on macOS”) for the Devices list.</td><td>Until you clear it</td></tr>
-      <tr><td><code>folio.welcomed.&lt;account&gt;</code></td><td>localStorage</td><td>That you’ve seen the welcome in this browser.</td><td>Until you clear it</td></tr>
-      <tr><td><code>folio.photoTiles</code>, <code>folio.showCompleted</code>, <code>folio.todoClosed</code>, <code>folio.journalFolds</code></td><td>localStorage</td><td>Choices you make on screen: photo tiles on the calendar, the Completed list, which To-do groups and Journal months are folded (so it notes which months have pages, in this browser only).</td><td>Until you clear them</td></tr>
+      <tr><td><code>folio.device</code></td><td>localStorage</td><td>Remembers that this browser already told Folio its name (for example “Safari on macOS”) for the Devices list.</td><td>Until you sign out</td></tr>
+      <tr><td><code>folio.welcomed.&lt;account&gt;</code></td><td>localStorage</td><td>That you’ve seen the welcome in this browser.</td><td>Until you sign out</td></tr>
+      <tr><td><code>folio.tonightKept</code></td><td>localStorage</td><td>Which page you started from Tonight on each recent day (its date and record ID, never its words), so Tonight shows that page again.</td><td>Until you sign out</td></tr>
+      <tr><td><code>folio.photoTiles</code>, <code>folio.showCompleted</code>, <code>folio.todoClosed</code>, <code>folio.journalFolds</code></td><td>localStorage</td><td>Choices you make on screen: photo tiles on the calendar, the Completed list, which To-do groups and Journal months are folded (so it notes which months have pages, in this browser only).</td><td>Until you sign out</td></tr>
       <tr><td>App shell</td><td>Cache Storage (service worker, scope <code>/app</code>)</td><td>The web app’s own code, fonts and icons, so it opens quickly and shows a clear message offline. It never stores your diary, encrypted or not.</td><td>Replaced on each update</td></tr>
     </tbody>
   </table>
