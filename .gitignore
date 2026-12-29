@@ -39,5 +39,5 @@ coverage/
 .idea/
 *.swp
 
-# Translated app screens for the store pictures: scripts/appstore-shots.sh remakes them.
-docs/appstore/raw-v2/*/
+# Working notes live in a separate private repo, checked out here.
+/docs/

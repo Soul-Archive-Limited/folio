@@ -12,8 +12,6 @@ _6 November 2026. Website, web app and iPhone app. Public statement: `/accessibi
 | Contrast | Build check on design tokens (`web/scripts/check-build.mjs`: accent text and fills ≥ 4.5:1) + axe on rendered pages | Pass |
 | iPhone | Xcode accessibility audit (`performAccessibilityAudit`) on 15 screens at the default text size and at AX5; VoiceOver labels in code review | See "iPhone" below |
 
-Raw axe results: `docs/reports/batch-l-axe.json` (64 page states).
-
 ## Batch N — web app, automated in CI
 
 The Playwright suite (`e2e/`, `.github/workflows/e2e.yml`) runs axe-core 4.14 (WCAG 2.0/2.1/2.2 A + AA tags) on **20 web-app states × light and dark × desktop, phone and iPad widths** (100 runs; iPad dark skipped as covered) and fails on any serious or critical finding. Result on 2026-11-11: **0 serious or critical**. Found and fixed on the way:
