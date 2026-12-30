@@ -6,12 +6,11 @@ const plain = 'Train to Edinburgh. Four hours of fields, rain and a very good bo
   <div class="wrap priv-grid">
     <div>
       <header class="section-head">
-        <p class="caption">Private by design, not by promise</p>
-        <h2 id="priv-title">We can’t read your diary. <em>That’s the point.</em></h2>
-        <p>Before anything leaves your phone, it’s locked with a key that only your devices hold. Our server stores scrambled data it has no way to open — so there’s nothing for us to read, sell or hand over.</p>
+        <h2 id="priv-title">We can’t read your diary. That’s the point.</h2>
+        <p>Before anything leaves your phone, it’s locked with a key that only your devices hold. Our server stores scrambled data it has no way to open, so there’s nothing for us to read, sell or hand over.</p>
       </header>
       <ul class="facts">
-        <li><b>Encrypted on your device</b><span>Entries, photos, tasks, categories — and even their dates.</span></li>
+        <li><b>Encrypted on your device</b><span>Entries, photos, tasks, categories, and even their dates.</span></li>
         <li><b>No ads, no tracking</b><span>No analytics or third-party code in the app. This site sets no cookies.</span></li>
         <li><b>No account needed</b><span>On iPhone, Folio works fully without one. Sync is there when you want it.</span></li>
       </ul>
@@ -39,8 +38,7 @@ const plain = 'Train to Edinburgh. Four hours of fields, rain and a very good bo
 </section>
 
 <style>
-  .priv { margin-top: clamp(96px, 12vw, 160px); padding: clamp(72px, 10vw, 128px) 0; background: #121216; color: #f4f4f5; --text-2: rgb(244 244 245 / 0.68); --accent-text: #6fdada; --hairline: rgb(255 255 255 / 0.09); position: relative; overflow: clip; }
-  .priv::before { content: ''; position: absolute; inset: 0; background: radial-gradient(40% 50% at 78% 40%, rgb(15 111 112 / 0.32), transparent 70%), radial-gradient(40% 50% at 10% 90%, rgb(30 106 134 / 0.16), transparent 70%); pointer-events: none; }
+  .priv { margin-top: var(--section); padding: clamp(72px, 10vw, 128px) 0; background: #0d1416; color: #f4f4f5; --text-2: rgb(244 244 245 / 0.68); --accent-text: #6fdada; --hairline: rgb(255 255 255 / 0.09); position: relative; overflow: clip; }
   .priv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
   .facts { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--hairline); }
   .facts li { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }

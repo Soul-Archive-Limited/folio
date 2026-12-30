@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { damp, flatShape, markTexture, shadowTexture, slab, studioEnvironment } from './shapes.ts';
+import { damp, flatShape, markTexture, slab, studioEnvironment } from './shapes.ts';
 import type { SceneInput } from './input.ts';
 
 /**
@@ -21,7 +21,6 @@ export const PHONE_POSE = { rx: 0.09, ry: -0.3, rz: 0.035 };
 
 export function Phone({ dark, screen, input }: { dark: boolean; screen: string; input: SceneInput }) {
   const group = useRef<THREE.Group>(null);
-  const shadow = useRef<THREE.MeshBasicMaterial>(null);
   const { gl, scene } = useThree();
   const texture = useLoader(THREE.TextureLoader, screen);
 
@@ -41,11 +40,10 @@ export function Phone({ dark, screen, input }: { dark: boolean; screen: string; 
     glass: flatShape(W - 0.024, H - 0.024, R - 0.012),
     screen: flatShape(SCREEN_W, SCREEN_H, 0.13),
     button: slab(0.05, 0.2, 0.02, 0.02, 0.008),
-    shadow: shadowTexture(),
   }), []);
 
   const mark = useMemo(() => markTexture(), []);
-  const frameColor = dark ? '#3b3b41' : '#d8d1c6';
+  const frameColor = dark ? '#3b3b41' : '#cfd5da';
 
   useFrame((state, delta) => {
     const g = group.current;
@@ -57,7 +55,6 @@ export function Phone({ dark, screen, input }: { dark: boolean; screen: string; 
     g.rotation.x = damp(g.rotation.x, PHONE_POSE.rx + py * 0.16 + scroll * 0.22, 3.5, dt);
     g.rotation.z = PHONE_POSE.rz + Math.sin(t * 0.55) * 0.012;
     g.position.y = damp(g.position.y, Math.sin(t * 0.8) * 0.045 + scroll * 0.55, 6, dt);
-    if (shadow.current) shadow.current.opacity = (dark ? 0.9 : 0.7) * (1 - Math.min(scroll * 1.6, 0.9));
   });
 
   return (
@@ -86,10 +83,6 @@ export function Phone({ dark, screen, input }: { dark: boolean; screen: string; 
           <meshStandardMaterial color={frameColor} metalness={0.9} roughness={0.3} />
         </mesh>
       </group>
-      <mesh position={[0, -H / 2 - 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.7, 0.7, 1]}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial ref={shadow} map={parts.shadow} transparent depthWrite={false} opacity={dark ? 0.9 : 0.7} />
-      </mesh>
     </>
   );
 }

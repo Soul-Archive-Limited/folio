@@ -1,0 +1,18 @@
+---
+/**
+ * The photo behind the top and the end of a page, fading into the page colour. Both are photos
+ * from the sample diary in the screenshots ("Mountains" by Cemrecan Yurtman, "Morning swim" by Jaz Blakeston-Petch, Unsplash License),
+ * each with a night version for dark mode and a narrow one for phones.
+ */
+interface Props { name?: 'sky' | 'lake'; eager?: boolean }
+const { name = 'sky', eager = false } = Astro.props;
+const [w, h] = name === 'sky' ? [1600, 1066] : [1600, 899];
+---
+<div class:list={['sky', `sky-${name}`]} aria-hidden="true">
+  <picture>
+    <source srcset={`/img/sky/${name}-night-s.webp`} media="(prefers-color-scheme: dark) and (max-width: 700px)" />
+    <source srcset={`/img/sky/${name}-night.webp`} media="(prefers-color-scheme: dark)" />
+    <source srcset={`/img/sky/${name}-s.webp`} media="(max-width: 700px)" />
+    <img src={`/img/sky/${name}.webp`} alt="" width={w} height={h} decoding="async" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+  </picture>
+</div>

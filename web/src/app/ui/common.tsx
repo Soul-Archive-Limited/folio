@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { categoryColor } from '../lib/payloads.ts';
 import { photoURL, type Rendition } from '../lib/photos.ts';
 import { photoLoadFor, type PhotoLoad } from '../lib/photo-load.ts';
@@ -37,7 +38,8 @@ export function Sheet({ label, onClose, children, wide, tall, scrim, bar, canClo
       previous?.focus?.({ preventScroll: true });
     };
   }, []);
-  return (
+  // Portalled to <body>: opened from inside a page, it would sit under the phone tab bar.
+  return createPortal(
     <div className="sheet-host">
       {scrim && <div className="scrim" onClick={close} />}
       <div ref={ref} role="dialog" aria-modal={scrim ? true : undefined} aria-label={label}
@@ -46,7 +48,8 @@ export function Sheet({ label, onClose, children, wide, tall, scrim, bar, canClo
         {bar && <div className="sheet-bar">{bar}</div>}
         <SheetClose.Provider value={close}>{children}</SheetClose.Provider>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

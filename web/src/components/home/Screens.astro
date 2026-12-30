@@ -20,12 +20,15 @@ const screens = [
 <section class="screens" aria-labelledby="screens-title">
   <div class="wrap">
     <header class="section-head">
-      <p class="caption">The app itself</p>
-      <h2 id="screens-title">Every screen, <em>as it is.</em></h2>
-      <p>No mock-ups. These are screenshots of the current build, filled with the sample diary we test with.</p>
+      <h2 id="screens-title">Every screen, as it is</h2>
+      <p>Real screenshots of the app, filled with the sample diary we test with.</p>
     </header>
+    <div class="strip-nav" data-strip-nav hidden>
+      <button type="button" data-step="-1" aria-label="Previous screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" data-step="1" aria-label="Next screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
   </div>
-  <ul class="strip" tabindex="0" aria-label="Screenshots of Folio on iPhone — scroll sideways for more">
+  <ul class="strip" data-strip tabindex="0" aria-label="Screenshots of Folio on iPhone — scroll sideways for more">
     {screens.map((s) => (
       <li>
         <Shot name={s.name} width={232} alt={s.alt} />
@@ -37,7 +40,15 @@ const screens = [
 </section>
 
 <style>
-  .screens { padding-top: clamp(96px, 12vw, 160px); }
+  .screens { padding-top: var(--section); }
+  .screens .wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .strip-nav { display: flex; gap: 8px; margin-bottom: clamp(32px, 4.5vw, 56px); }
+  .strip-nav[hidden] { display: none; }
+  .strip-nav button { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: var(--ink); background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--hairline) inset; transition: transform 160ms var(--ease), opacity 160ms ease; }
+  .strip-nav button:active { transform: scale(0.95); }
+  .strip-nav button:disabled { opacity: 0.4; cursor: default; }
+  .strip-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 700px) { .strip-nav { display: none; } }
   .strip { list-style: none; margin: 0; display: flex; gap: clamp(20px, 3vw, 36px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side);
     padding: 8px max(var(--side), calc((100vw - var(--max)) / 2 + var(--side))) 28px; scrollbar-width: thin; }
   .strip:focus-visible { outline-offset: -4px; }
@@ -45,4 +56,17 @@ const screens = [
   .strip h3 { font: 400 24px/1.1 var(--serif); margin: 18px 0 6px; }
   .strip p { margin: 0; color: var(--text-2); font-size: 15px; }
   .strip :global(.phone) { box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 30px 50px -30px rgb(16 28 26 / 0.45); }
+  /* Depth: phones turn in from the edges and face you in the middle. The browser drives it from the
+     scroll position (no script); browsers without scroll timelines show the strip flat. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(inline)) {
+      .strip li { perspective: 1100px; }
+      .strip :global(.phone) { --across: view(inline); animation: strip-turn linear both; animation-timeline: var(--across); } /* the variable stops the minifier folding the timeline into the shorthand, which browsers reject */
+    }
+  }
+  @keyframes strip-turn {
+    0% { transform: rotateY(-34deg) scale(0.9); }
+    35%, 65% { transform: none; }
+    100% { transform: rotateY(34deg) scale(0.9); }
+  }
 </style>

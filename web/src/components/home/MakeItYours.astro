@@ -1,6 +1,6 @@
 ---
 /** "Make it yours" (Batch L): the app's avatars, designs, theme colours, seasons and category colours — real assets.
- *  Your look follows your account to the web and your other devices (DECISIONS 343). */
+ *  Designs have their own section just above. */
 import tokens from '../../../../shared/design-tokens.json';
 // Ink, then the eight ready-made theme colours (their light-mode accents).
 const THEMES = [tokens.colors.accent.light, ...Object.entries(tokens.themes as Record<string, { light: string }>)
@@ -17,30 +17,24 @@ const seasons = [['Spring', 'blossom'], ['Summer', 'warm motes'], ['Monsoon', 'r
     </div>
     <div>
       <header class="section-head">
-        <p class="caption">Make it yours</p>
-        <h2 id="yours-title">Quiet, <em>but personal.</em></h2>
+        <h2 id="yours-title">Make it yours</h2>
       </header>
       <dl class="choices">
-        <div><dt>A picture</dt><dd>One of 24 Folio avatars — little page spirits, drawn for Folio — or a photo of you.</dd></div>
-        <div><dt>Your design</dt><dd>Classic, Daylight or Atlas. Light, dark or match your iPhone. New York or SF Pro for your words.</dd></div>
-        <div><dt>Your colour</dt><dd><span class="swatches" aria-hidden="true">{themes.map((c) => <i style={`--c:${c}`}></i>)}</span>Folio’s Ink, eight more, or any colour from the wheel — for buttons, highlights and a soft wash behind everything.</dd></div>
-        <div><dt>The season</dt><dd>{seasons.map(([s, what], i) => <>{i > 0 && ' · '}<span>{s}</span> <span class="ink3">{what}</span></>)} — drifting at the top, by where you live. Or off.</dd></div>
-        <div><dt>Everywhere</dt><dd>Your design, colour and season follow your account: the web app and your other devices open the way you left them.</dd></div>
-        <div><dt>Colours</dt><dd><span class="swatches" aria-hidden="true">{colours.map((c) => <i style={`--c:var(--cat-${c})`}></i>)}</span>Twelve for your categories, tuned for light and dark.</dd></div>
+        <div><dt>A picture</dt><dd>One of 24 little page spirits drawn for Folio, or a photo of you.</dd></div>
+        <div><dt>Your page</dt><dd>Light, dark, or whatever your iPhone is doing. New York or SF Pro for your words.</dd></div>
+        <div><dt>Your colour</dt><dd><span class="swatches" aria-hidden="true">{themes.map((c) => <i style={`--c:${c}`}></i>)}</span>Folio’s Ink, eight more, or any colour from the wheel.</dd></div>
+        <div><dt>The season</dt><dd>{seasons.map(([s, what], i) => <>{i > 0 && ' · '}<span>{s}</span> <span class="ink3">{what}</span></>)}. It drifts past the top of your calendar, by where you live. Or turn it off.</dd></div>
+        <div><dt>Your categories</dt><dd><span class="swatches" aria-hidden="true">{colours.map((c) => <i style={`--c:var(--cat-${c})`}></i>)}</span>Twelve colours, tuned for light and dark.</dd></div>
       </dl>
     </div>
   </div>
 </section>
 
 <style>
-  .yours { padding-top: clamp(96px, 12vw, 160px); }
+  .yours { padding-top: var(--section); }
   .yours-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
   .avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.4vw, 16px); }
   .avatars img { width: 100%; height: auto; border-radius: 50%; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--hairline), 0 10px 24px -14px rgb(16 28 26 / 0.35); }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-    .avatars img { transition: transform 300ms var(--ease); }
-    .avatars img:hover { transform: translateY(-4px) rotate(-4deg); }
-  }
   .choices { margin: 0; border-top: 1px solid var(--hairline); }
   .choices div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
   .choices dt { font: 400 22px/1.2 var(--serif); }

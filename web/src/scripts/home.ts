@@ -1,6 +1,5 @@
 import { animate, inView, scroll } from 'motion';
 import { canRun3D, lazyScene } from './three-gate.ts';
-import { startAura } from './aura.ts';
 import type { SceneInput } from '../three/input.ts';
 
 /**
@@ -22,15 +21,10 @@ addEventListener('pointermove', (e) => {
   for (const input of sceneInputs) { input.px = x; input.py = y; }
 }, { passive: true });
 
-/* Hero: shader aura + the 3D phone. */
-const auraCanvas = document.querySelector<HTMLCanvasElement>('[data-aura]');
+/* Hero: the 3D phone. */
 const hero = document.querySelector<HTMLElement>('.hero');
 const stage = document.querySelector<HTMLElement>('[data-phone3d]');
 const allow3D = canRun3D();
-if (auraCanvas && !reduce) {
-  const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => startAura(auraCanvas)) : setTimeout(() => startAura(auraCanvas), 300));
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-}
 if (stage && hero && allow3D) {
   const input: SceneInput = { px: 0, py: 0, scroll: 0 };
   scroll((p: number) => { input.scroll = p; }, { target: hero, offset: ['start start', 'end start'] });
@@ -82,4 +76,21 @@ if (privacy) {
     sceneInputs.push(input);
     lazyScene(lockStage, 'lock', input);
   }
+}
+
+/* The screens strip: arrow buttons for people without a trackpad or touch. */
+const strip = document.querySelector<HTMLElement>('[data-strip]');
+const stripNav = document.querySelector<HTMLElement>('[data-strip-nav]');
+if (strip && stripNav) {
+  const buttons = [...stripNav.querySelectorAll<HTMLButtonElement>('button')];
+  const update = () => {
+    buttons[0].disabled = strip.scrollLeft < 8;
+    buttons[1].disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8;
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    strip.scrollBy({ left: Number(b.dataset.step) * strip.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  strip.addEventListener('scroll', update, { passive: true });
+  stripNav.hidden = false;
+  update();
 }

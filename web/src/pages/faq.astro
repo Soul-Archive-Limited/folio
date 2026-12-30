@@ -11,13 +11,13 @@ const groups = [
 ];
 ---
 <Base title="FAQ" og="faq" description="Answers about Folio: who can read your diary, accounts, the recovery key, writing for past days, time zones, dictation, the web app and exporting your data.">
-  <PageHead eyebrow="FAQ" lede="Short answers to the questions people ask most. Anything else: the Support page, or email us.">
-    Questions, <em>answered.</em>
+  <PageHead lede="Short answers to the questions people ask most. Anything else: the Support page, or email us.">
+    Questions, answered
   </PageHead>
   <div class="wrap"><div class="groups">
     {groups.map((g) => (
       <section aria-labelledby={`g-${g.title}`}>
-        <h2 id={`g-${g.title}`} class="caption">{g.title}</h2>
+        <h2 id={`g-${g.title}`} class="group-title">{g.title}</h2>
         <Faq items={g.items} />
       </section>
     ))}
@@ -26,7 +26,7 @@ const groups = [
 </Base>
 <style>
   .groups { display: grid; gap: 56px; max-width: 900px; }
-  .groups h2 { margin: 0 0 8px; }
+  .groups h2 { margin: 0 0 8px; font: 400 32px/1.1 var(--serif); }
   .more { color: var(--text-2); }
   .more a { color: var(--ink); }
 </style>

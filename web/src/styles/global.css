@@ -5,12 +5,13 @@
    Only the marketing pages load this file; the web app keeps the tokens as they are. */
 :root {
   --accent: #3f8f5b; --accent-strong: #2f7a4a; --accent-text: #2b6e43;
-  --aura1: #bcd7c4; --aura2: #cfe2df; --aura3: #f2dcc0;
+  /* A clean white page under the photos, instead of the app's cream paper. */
+  --bg: #fafbfb; --bg-elevated: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --accent: #5cd0cf; --accent-strong: #0b7476; --accent-text: #6fdada;
-    --aura1: #0f6f70; --aura2: #2c5e4f; --aura3: #1e6a86;
+    --bg: #0d1416; --bg-elevated: #172124;
   }
 }
 
@@ -38,13 +39,15 @@
   --side: clamp(16px, 5vw, 56px);
   --max: 1200px;
   --radius-card: 22px;
+  /* One rhythm between sections, everywhere. */
+  --section: clamp(72px, 8.5vw, 120px);
   --glass: color-mix(in srgb, var(--bg-elevated) 62%, transparent);
   --glass-edge: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
   --text-2: var(--ink-secondary);
   /* Motion (Batch H): strong ease-out for entrances, ease-in-out for on-screen movement. */
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 60px -30px rgb(60 30 10 / 0.28), 0 10px 20px -12px rgb(60 30 10 / 0.12);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 60px -30px rgb(16 32 44 / 0.3), 0 10px 20px -12px rgb(16 32 44 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,9 +100,7 @@ p { text-wrap: pretty; }
 .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
 .mono { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; }
 
-.caption {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2);
-}
+.caption { font-size: 14px; font-weight: 500; color: var(--text-2); }
 
 /* Glass: system-style blur with a solid fallback (SPEC §11.2). */
 .glass {
@@ -133,13 +134,14 @@ p { text-wrap: pretty; }
   .btn:hover .arrow { transform: translateX(3px); }
 }
 
-/* Nav */
+/* Nav: more solid than other glass, so it stays readable over photos and dark sections. */
+.nav.glass { background: color-mix(in srgb, var(--bg-elevated) 80%, transparent); }
 .nav-shell { position: sticky; top: 12px; z-index: 50; padding: 0 var(--side); margin-top: 12px; }
 .nav {
   margin: 0 auto; max-width: calc(var(--max) - 2 * var(--side) + 32px);
   display: flex; align-items: center; gap: 8px;
   padding: 7px 7px 7px 16px; border-radius: 999px;
-  box-shadow: 0 12px 30px -18px rgb(40 20 10 / 0.25);
+  box-shadow: 0 12px 30px -18px rgb(16 32 44 / 0.3);
 }
 .nav .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 400 26px/1 var(--serif); min-height: 40px; }
 .nav .brand svg { width: 26px; height: 26px; }
@@ -189,12 +191,12 @@ p { text-wrap: pretty; }
 }
 
 /* Footer */
-.footer { margin-top: clamp(96px, 12vw, 160px); padding: 56px 0 48px; border-top: 1px solid var(--hairline); color: var(--text-2); font-size: 14px; }
+.footer { margin-top: var(--section); padding: 56px 0 40px; border-top: 1px solid var(--hairline); color: var(--text-2); font-size: 14px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
 .footer .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 400 26px/1 var(--serif); color: var(--ink); }
 .footer .brand svg { width: 24px; height: 24px; }
 .footer-grid > div > p { margin-top: 14px; max-width: 30ch; }
-.footer h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 6px 0 14px; color: var(--text-2); }
+.footer h2 { font-size: 15px; font-weight: 500; margin: 6px 0 10px; color: var(--text-2); }
 .footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .footer ul a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; color: var(--ink); font-size: 15px; }
 @media (hover: hover) and (pointer: fine) { .footer ul a:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -202,28 +204,26 @@ p { text-wrap: pretty; }
 .footer .legal p { margin: 0; max-width: 80ch; }
 @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-grid > div:first-child { grid-column: 1 / -1; } }
 
+/* The photo behind a section: under the floating menu at the top, fading into the page below. */
+.sky { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 58%, color-mix(in srgb, var(--bg) 60%, transparent) 82%, var(--bg)); }
+.sky-lake::after { background: linear-gradient(to bottom, var(--bg), transparent 24%, transparent 74%, var(--bg)); }
+/* At night the clouds sit back, so white words stay readable on them (4.5:1). */
+@media (prefers-color-scheme: dark) { .sky img { opacity: 0.7; } .page-head .sky img { opacity: 0.62; } }
+/* The menu floats over the photo: its height plus the gaps around it. */
+:root { --nav-h: 70px; }
+
 /* Page heads for the inner pages */
-.page-head { position: relative; padding-top: clamp(56px, 10vw, 120px); padding-bottom: clamp(32px, 5vw, 56px); isolation: isolate; }
-/* Batch L: inner pages open on the same diary page as the home hero — faint ruling and an Ink margin. */
-.page-head::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, transparent calc(50vw - min(50vw, var(--max) / 2) + var(--side) - 23px), color-mix(in srgb, var(--accent) 30%, transparent) 0 calc(50vw - min(50vw, var(--max) / 2) + var(--side) - 22px), transparent 0),
-    repeating-linear-gradient(to bottom, transparent 0 33px, color-mix(in srgb, var(--accent) 8%, transparent) 33px 34px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 60%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 60%, transparent); }
-.page-head h1 { font: 400 clamp(52px, 8.5vw, 112px)/0.92 var(--serif); letter-spacing: -0.03em; margin: 14px 0 20px; max-width: 14ch; }
-.page-head h1 em { font-style: italic; color: var(--accent-text); }
-.page-head .lede { font-size: clamp(18px, 2vw, 21px); color: var(--text-2); max-width: 48ch; }
-.page-aura {
-  position: absolute; top: -240px; left: -20%; right: -20%; height: 820px; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(30% 40% at 78% 30%, color-mix(in srgb, var(--aura1) 55%, transparent), transparent 70%),
-    radial-gradient(26% 34% at 92% 60%, color-mix(in srgb, var(--aura2) 45%, transparent), transparent 70%),
-    radial-gradient(30% 36% at 8% 80%, color-mix(in srgb, var(--aura3) 35%, transparent), transparent 70%);
-}
-@media (prefers-color-scheme: dark) { .page-aura { opacity: 0.4; } }
+.page-head { position: relative; margin-top: calc(-1 * var(--nav-h)); padding-top: calc(var(--nav-h) + clamp(56px, 7vw, 96px)); padding-bottom: clamp(56px, 7vw, 96px); isolation: isolate; }
+.page-head .sky { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+.page-head .sky img { object-position: 50% 46%; }
+.page-head h1 { font: 400 clamp(48px, 7vw, 92px)/0.96 var(--serif); letter-spacing: -0.03em; margin: 0 0 18px; max-width: 16ch; }
+.page-head .lede { font-size: clamp(18px, 2vw, 21px); color: color-mix(in srgb, var(--ink) 82%, transparent); max-width: 48ch; }
 
 /* Long-form pages (legal, support, open source, changelog) */
-.page { padding-top: clamp(56px, 10vw, 112px); }
-.page h1 { font: 400 clamp(48px, 8vw, 88px)/0.95 var(--serif); letter-spacing: -0.02em; margin: 0 0 16px; }
+.page { padding-top: clamp(48px, 6vw, 80px); }
+.page h1 { font: 400 clamp(44px, 6.4vw, 76px)/0.98 var(--serif); letter-spacing: -0.02em; margin: 0 0 16px; }
 .page .lede { font-size: 20px; color: var(--text-2); max-width: 46ch; }
 .prose { max-width: 68ch; margin-top: 48px; }
 .prose h2 { font: 400 34px/1.1 var(--serif); margin: 56px 0 12px; }
@@ -234,9 +234,8 @@ p { text-wrap: pretty; }
 .updated { margin-top: 12px; }
 
 /* Section heads */
-.section-head { max-width: 720px; margin-bottom: clamp(40px, 6vw, 72px); }
-.section-head h2 { font: 400 clamp(42px, 6vw, 76px)/0.98 var(--serif); letter-spacing: -0.025em; margin: 14px 0 18px; }
-.section-head h2 em { font-style: italic; color: var(--accent-text); }
+.section-head { max-width: 760px; margin-bottom: clamp(32px, 4.5vw, 56px); }
+.section-head h2 { font: 400 clamp(38px, 5.2vw, 66px)/1 var(--serif); letter-spacing: -0.025em; margin: 0 0 16px; }
 .section-head p { font-size: clamp(17px, 1.7vw, 19px); color: var(--text-2); max-width: 52ch; }
 .link-arrow { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none; color: var(--ink); }
 .link-arrow span { color: var(--accent-text); transition: transform 200ms var(--ease); }
@@ -253,9 +252,6 @@ p { text-wrap: pretty; }
 /* Scroll reveals: content is visible without JS; the class is added only when motion runs. */
 .js-motion [data-reveal] { opacity: 0; transform: translateY(16px); }
 .js-motion [data-reveal].is-in { opacity: 1; transform: none; transition: opacity 700ms var(--ease), transform 900ms var(--ease); transition-delay: var(--d, 0ms); }
-
-/* 3D tilt cards (pointer only) */
-.tilt { transform-style: preserve-3d; transition: transform 500ms var(--ease); will-change: transform; }
 
 /* FAQ */
 .faq { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
@@ -279,7 +275,7 @@ p { text-wrap: pretty; }
 /* Legal tables (Batch L): what we store, cookies and storage. */
 .prose table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 15px; display: block; overflow-x: auto; }
 .prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hairline); }
-.prose th { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.prose th { font-size: 14px; font-weight: 500; color: var(--text-2); }
 .prose td:first-child { min-width: 180px; }
 .prose code { font-family: var(--mono); font-size: 0.88em; padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .footer .legal a { color: inherit; }

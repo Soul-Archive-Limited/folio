@@ -216,7 +216,7 @@ function ComposerBody({ request, day, onDayChange, dirty }: { request: ComposerR
           <PlaceField place={place} editing={placeEditing} onEditing={setPlaceEditing} onChange={touch(setPlace)} />
           <MoodFaces value={mood} onChange={touch(setMood)} size={34} label="How did the day feel?" />
           {newCategory === null ? (
-            <CategoryChips selected={categoryId} onSelect={touch(setCategoryId)} allLabel="None" onCreate={() => setNewCategory('')} />
+            <CategoryChips selected={categoryId} onSelect={touch(setCategoryId)} allLabel="No category" onCreate={() => setNewCategory('')} />
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); createCategory(newCategory); }} style={{ display: 'flex', gap: 8 }}>
               <input className="field" autoFocus maxLength={24} placeholder="New category" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} style={{ minHeight: 40 }} />

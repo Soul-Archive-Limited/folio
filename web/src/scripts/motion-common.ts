@@ -1,5 +1,5 @@
 /**
- * Motion shared by every marketing page: scroll reveals and the 3D tilt on cards. No library —
+ * Motion shared by every marketing page: scroll reveals and looping illustrations. No library —
  * an IntersectionObserver and CSS transitions (they run off the main thread).
  */
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,27 +24,4 @@ export function enablePlay() {
     for (const e of entries) e.target.classList.toggle('is-playing', e.isIntersecting);
   });
   document.querySelectorAll('[data-play]').forEach((el) => io.observe(el));
-}
-
-/** Cards lean toward the pointer (fine pointers only), springing back when it leaves. */
-export function enableTilt() {
-  if (reduce() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
-    let frame = 0;
-    card.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transition = 'transform 120ms ease-out';
-        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateZ(6px)`;
-      });
-    });
-    card.addEventListener('pointerleave', () => {
-      cancelAnimationFrame(frame);
-      card.style.transition = '';
-      card.style.transform = '';
-    });
-  });
 }

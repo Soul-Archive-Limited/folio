@@ -5,11 +5,11 @@ import CipherDiagram from '../components/CipherDiagram.astro';
 import { site } from '../config/site';
 
 const can = ['Your email address, so you can sign in', 'Which sign-in you use (Apple, Google or email)', 'Your devices’ model, system and when each was last seen, so you can sign them out', 'How many encrypted records you have, of which kind (entry, photo, task…), how big they are and when they last changed'];
-const cannot = ['Your entries, their titles and their text', 'Your photos', 'Your tasks and categories', 'Which days you wrote on — dates are encrypted too', 'Your name, theme and other settings', 'Your recovery key'];
+const cannot = ['Your entries, their titles and their text', 'Your photos', 'Your tasks and categories', 'Which days you wrote on, because dates are encrypted too', 'Your name, theme and other settings', 'Your recovery key'];
 ---
 <Base title="Privacy & security" og="security" description="How Folio keeps your diary private, in plain English: end-to-end encryption on your device, what our server can and can’t see, your recovery key, and no tracking.">
-  <PageHead eyebrow="Privacy & security" lede="Folio is built so that nobody but you can read your diary — including us. Here is how, without the jargon.">
-    Private, <em>explained plainly.</em>
+  <PageHead lede="Folio is built so that nobody but you can read your diary, including us. Here is how, without the jargon.">
+    Private, explained plainly
   </PageHead>
 
   <section class="wrap">
@@ -38,7 +38,7 @@ const cannot = ['Your entries, their titles and their text', 'Your photos', 'You
     </article>
     <article data-reveal>
       <h2>Your recovery key</h2>
-      <p>Folio also shows you a 26-character recovery key. It’s your spare: with it, a new device can unlock your diary even if every other device is gone. We never see it, so we can’t reset it — keep it somewhere safe.</p>
+      <p>Folio also shows you a 26-character recovery key. It’s your spare: with it, a new device can unlock your diary even if every other device is gone. We never see it, so we can’t reset it. Keep it somewhere safe.</p>
     </article>
     <article data-reveal>
       <h2>On the web</h2>
@@ -50,7 +50,7 @@ const cannot = ['Your entries, their titles and their text', 'Your photos', 'You
     </article>
     <article data-reveal>
       <h2>Check it yourself</h2>
-      <p>All of Folio’s code — app, server and this site — is <a href={site.githubUrl} rel="noopener">open source</a>, including the encryption and the test vectors that prove the iPhone and the web agree byte for byte.</p>
+      <p>All of Folio’s code (app, server and this site) is <a href={site.githubUrl} rel="noopener">open source</a>, including the encryption and the test vectors that prove the iPhone and the web agree byte for byte.</p>
     </article>
   </section>
 

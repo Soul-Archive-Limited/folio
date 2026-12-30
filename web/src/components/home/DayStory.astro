@@ -2,13 +2,13 @@
 import Shot from '../Shot.astro';
 /** "A day with Folio": the phone stays put while the sky behind it goes from dawn to night. */
 const steps = [
-  { time: '08:10', part: 'Morning', title: 'A greeting, not a guilt trip.', shot: 'greeting',
+  { time: '08:10', part: 'Morning', title: 'A greeting, not a guilt trip', shot: 'greeting',
     text: 'Open Folio and it says good morning, with what’s on today: two tasks, six pages this week. No streak to protect.',
     alt: 'Folio’s morning greeting: “Morning light, Sam.” with “2 tasks today · 2 overdue · 6 pages this week”.' },
-  { time: '15:20', part: 'Afternoon', title: 'Tasks that stay where they happened.', shot: 'todo',
+  { time: '15:20', part: 'Afternoon', title: 'Tasks that stay where they happened', shot: 'todo',
     text: 'Tick “Post the letter to Ana” and it stays on today, done. Next year you’ll still see the afternoon you finally sent it.',
     alt: 'Folio’s To-do list with dated tasks in category colours.' },
-  { time: '21:40', part: 'Night', title: 'Say it on the walk home.', shot: 'dictation',
+  { time: '21:40', part: 'Night', title: 'Say it on the walk home', shot: 'dictation',
     text: 'Dictate tonight’s page as you walk; the words appear while you talk, on your iPhone, and go nowhere else. Save, and today’s square becomes a little picture.',
     alt: 'Dictation in Folio’s composer: a glass capsule with a live waveform and the words “Walked along the river after work”.' },
 ];
@@ -19,8 +19,7 @@ const steps = [
     <div class="wrap day-grid">
       <div class="day-copy">
         <header class="section-head">
-          <p class="caption">A day with Folio</p>
-          <h2 id="day-title">One day, <em>three moments.</em></h2>
+          <h2 id="day-title">One day with Folio</h2>
         </header>
         <ol class="day-steps">
           {steps.map((s, i) => (
@@ -49,14 +48,18 @@ const steps = [
 </section>
 
 <style>
-  .day { position: relative; margin-top: clamp(80px, 10vw, 140px); }
+  .day { position: relative; margin-top: var(--section); }
   .day-stage { position: relative; padding: clamp(64px, 8vw, 96px) 0; overflow: clip; isolation: isolate; }
   .day-sky { position: absolute; inset: 0; z-index: -1; }
   .day-sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
-  .day-sky .dawn { opacity: 1; background: radial-gradient(50% 60% at 75% 40%, color-mix(in srgb, #f2dcc0 70%, transparent), transparent 70%), radial-gradient(40% 50% at 15% 80%, color-mix(in srgb, #d9b8ff 40%, transparent), transparent 70%); }
-  .day-sky .noon { background: radial-gradient(55% 60% at 70% 30%, color-mix(in srgb, #f4e6c4 60%, transparent), transparent 70%), radial-gradient(45% 50% at 10% 70%, color-mix(in srgb, #b9d8d6 45%, transparent), transparent 70%); }
-  .day-sky .night { background: radial-gradient(40% 45% at 75% 45%, rgb(15 111 112 / 0.32), transparent 70%), radial-gradient(50% 60% at 15% 75%, rgb(30 106 134 / 0.3), transparent 70%), #0c1214; }
-  @media (prefers-color-scheme: dark) { .day-sky .dawn, .day-sky .noon { filter: saturate(0.9); opacity: 0.35; } .day-sky .noon { opacity: 0; } }
+  /* The sky itself, top to bottom: warm at dawn, pale by day, dark at night. */
+  .day-sky .dawn { opacity: 1; background: linear-gradient(to bottom, var(--bg), #f6e5d2 45%, var(--bg)); }
+  .day-sky .noon { background: linear-gradient(to bottom, var(--bg), #dfebe8 45%, var(--bg)); }
+  .day-sky .night { background: #0d1416; }
+  @media (prefers-color-scheme: dark) {
+    .day-sky .dawn { background: linear-gradient(to bottom, var(--bg), #2a211b 45%, var(--bg)); }
+    .day-sky .noon { background: linear-gradient(to bottom, var(--bg), #18292b 45%, var(--bg)); }
+  }
 
   .day-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
   .day-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 56px; }
@@ -71,8 +74,8 @@ const steps = [
   :global(.js-motion) .day { height: 330vh; }
   :global(.js-motion) .day-stage { position: sticky; top: 0; height: 100svh; padding: 0; display: grid; align-items: center; transition: background-color 900ms ease, color 900ms ease; }
   :global(.js-motion) .day-steps { position: relative; display: block; min-height: 300px; }
-  :global(.js-motion) .day-steps li { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(24px); filter: blur(6px); transition: opacity 500ms ease, transform 700ms var(--ease), filter 500ms ease; pointer-events: none; }
-  :global(.js-motion) .day-steps li.is-active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  :global(.js-motion) .day-steps li { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(20px); transition: opacity 400ms ease, transform 500ms var(--ease); pointer-events: none; }
+  :global(.js-motion) .day-steps li.is-active { opacity: 1; transform: none; pointer-events: auto; }
   :global(.js-motion) .day-steps .text { transition: color 900ms ease; }
   :global(.js-motion) .step-shot { display: none; }
   :global(.js-motion) .day-phone { display: block; }

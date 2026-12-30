@@ -10,9 +10,8 @@ const looks = [
 ---
 <section class="everywhere wrap" aria-labelledby="ev-title">
   <header class="section-head">
-    <p class="caption">iPhone and the web</p>
-    <h2 id="ev-title">On your iPhone. <em>In your browser.</em></h2>
-    <p>Write on the train, read it back on your laptop. Open Folio on the web, scan a code with your iPhone, and your diary unlocks — the key goes from phone to browser, encrypted end to end. It opens in your design and colour, and changes show on both within seconds.</p>
+    <h2 id="ev-title">On your iPhone, and in your browser</h2>
+    <p>Write on the train, read it back on your laptop. Open Folio on the web, scan a code with your iPhone, and your diary unlocks. Changes show on both within seconds.</p>
   </header>
   <div class="devices" data-reveal>
     <figure class="browser">
@@ -39,12 +38,12 @@ const looks = [
   <div class="ev-actions">
     {site.webAppLive && <a class="btn btn-primary" href="/app">Open the web app <span class="arrow" aria-hidden="true">→</span></a>}
     {store && <a class="btn btn-glass" href={store.href} rel="noopener">{store.label}</a>}
-    <p>Dictation and ✦ stay on iPhone, where they run privately.</p>
+    <p>Dictation and writing help stay on iPhone, where they run privately.</p>
   </div>
 </section>
 
 <style>
-  .everywhere { padding-top: clamp(96px, 12vw, 160px); }
+  .everywhere { padding-top: var(--section); }
   .devices { position: relative; padding-right: clamp(40px, 8vw, 120px); }
   .browser { margin: 0; border-radius: 18px; overflow: hidden; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--hairline), var(--shadow-float); }
   .bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--hairline); font-size: 12px; color: var(--text-2); }
