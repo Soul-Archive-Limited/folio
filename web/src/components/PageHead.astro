@@ -8,4 +8,5 @@ const { lede } = Astro.props;
   <Sky eager />
   <h1><slot /></h1>
   {lede && <p class="lede">{lede}</p>}
+  <slot name="stage" />
 </header>

@@ -13,7 +13,13 @@ type Screen = { name: string; open: (page: Page) => Promise<void> };
 const screens: Screen[] = [
   { name: 'calendar', open: async () => {} },
   { name: 'day-panel', open: async (page) => { await page.locator('.cell.today').first().click(); } },
-  { name: 'entry', open: async (page) => { await go(page, '/app/journal'); await page.getByRole('button', { name: /Harbour walk/ }).first().click(); } },
+  { name: 'entry', open: async (page) => {
+    await go(page, '/app/journal');
+    await page.getByRole('button', { name: /Harbour walk/ }).first().click();
+    // Early in a month today's page is at the end of the list, so the click scrolls it and a card can
+    // rest half under the sticky month heading, which axe reads as a small target. Back to the top.
+    await page.evaluate(() => { for (const el of [document.scrollingElement, ...document.querySelectorAll('.main, .main *')]) if (el && el.scrollTop > 0) el.scrollTop = 0; });
+  } },
   // The floating + (phones) and the sidebar's New entry both open the page itself.
   { name: 'composer', open: async (page) => { await page.getByRole('button', { name: /New entry|New page|Write/ }).first().click().catch(() => page.keyboard.press('n')); } },
   { name: 'journal', open: async (page) => { await go(page, '/app/journal'); } },

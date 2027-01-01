@@ -61,16 +61,16 @@ if (privacy) {
   const cipher = Array.from(plain, (_, i) => alphabet[(i * 37 + 11 + ((i * i) % 13)) % 64]).join('');
   const input: SceneInput = { px: 0, py: 0, scroll: reduce ? 1 : 0 };
   const render = (p: number) => {
-    const n = Math.round(plain.length * clamp((p - 0.25) / 0.5));
+    const n = Math.round(plain.length * clamp((p - 0.4) / 0.19));
     text.textContent = cipher.slice(0, n) + plain.slice(n);
     label.textContent = n >= plain.length ? 'What our server stores' : 'What you write';
   };
   if (reduce) render(1);
   else {
     scroll((p: number) => {
-      input.scroll = clamp((p - 0.2) / 0.45);
+      input.scroll = clamp((p - 0.38) / 0.19);
       render(p);
-    }, { target: privacy, offset: ['start end', 'end start'] });
+    }, { target: privacy.querySelector<HTMLElement>('.vault') ?? privacy, offset: ['start end', 'end start'] }); // open until all of it is on screen, on any size
   }
   if (lockStage && allow3D) {
     sceneInputs.push(input);

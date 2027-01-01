@@ -47,10 +47,11 @@ const plain = 'Train to Edinburgh. Four hours of fields, rain and a very good bo
   .priv .link-arrow { color: #f4f4f5; }
   .vault { position: relative; display: grid; justify-items: center; }
   .lock-stage { position: relative; width: 100%; height: clamp(320px, 34vw, 440px); display: grid; place-items: center; }
-  .lock-poster { width: 46%; max-width: 220px; filter: drop-shadow(0 40px 40px rgb(0 0 0 / 0.45)); transition: opacity 600ms ease, filter 600ms ease; }
-  .lock-stage :global(canvas) { opacity: 0; transition: opacity 700ms ease; }
+  .lock-poster { width: 51%; max-width: 244px; filter: drop-shadow(0 40px 40px rgb(0 0 0 / 0.45)); }
+  /* The 3D lock replaces the picture in one frame: a crossfade showed two locks. */
+  .lock-stage :global(canvas) { opacity: 0; }
   .lock-stage:global(.is-3d) :global(canvas) { opacity: 1; }
-  .lock-stage:global(.is-3d) .lock-poster { opacity: 0; }
+  .lock-stage:global(.is-3d) .lock-poster { visibility: hidden; }
   .cipher { width: min(420px, 100%); margin-top: -8px; padding: 18px 20px; border-radius: 20px; background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.1); }
   .cipher .caption { margin: 0 0 8px; }
   .cipher-text { margin: 0; font-family: var(--mono); font-size: 14px; line-height: 1.55; word-break: break-all; min-height: 4.65em; }

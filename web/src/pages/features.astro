@@ -2,15 +2,19 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Shot from '../components/Shot.astro';
+import Story from '../components/features/Story.astro';
+import Deck from '../components/features/Deck.astro';
+import Panels from '../components/features/Panels.astro';
 import { account } from '../config/site';
 
+/** Each group has its own scene: `story` (a phone that stays while you scroll), `deck` (a carousel) or `panels`. */
 const groups = [
-  { id: 'keep', title: 'Keep your days', items: [
-    { shot: 'calendar', title: 'The calendar is the diary', text: 'Days you wrote on show the latest photo, or up to three category dots. Open tasks ring a day; a green tick means they’re all done. Today is outlined. Keep a day’s first page and it glows softly; finish its tasks and the ring fills.', alt: 'Folio’s December calendar with photo tiles, dots and rings, and Thursday 17 December’s page “Train to Edinburgh” below.' },
-    { shot: 'collapsed', title: 'Day panel and week strip', text: 'Tap a day and its pages and tasks slide up underneath. Scroll the panel and the month folds into a week you can swipe.', alt: 'The calendar folded to one week, with Thursday 17 December’s page and its tasks below.' },
-    { shot: 'jump', title: 'Jump to any year', text: 'Tap the month’s name to pick any year from 1900 and any month in it. “Go to today” brings you back.', alt: 'The Jump sheet with 2026 selected and a grid of months.' },
+  { id: 'keep', title: 'Keep your days', scene: 'story', items: [
+    { shot: 'calendar', tint: 'indigo', title: 'The calendar is the diary', text: 'Days you wrote on show the latest photo, or up to three category dots. Open tasks ring a day; a green tick means they’re all done. Today is outlined. Keep a day’s first page and it glows softly; finish its tasks and the ring fills.', alt: 'Folio’s December calendar with photo tiles, dots and rings, and Thursday 17 December’s page “Train to Edinburgh” below.' },
+    { shot: 'collapsed', tint: 'teal', title: 'Day panel and week strip', text: 'Tap a day and its pages and tasks slide up underneath. Scroll the panel and the month folds into a week you can swipe.', alt: 'The calendar folded to one week, with Thursday 17 December’s page and its tasks below.' },
+    { shot: 'jump', tint: 'ember', title: 'Jump to any year', text: 'Tap the month’s name to pick any year from 1900 and any month in it. “Go to today” brings you back.', alt: 'The Jump sheet with 2026 selected and a grid of months.' },
   ] },
-  { id: 'look', title: 'Three designs', items: [
+  { id: 'look', title: 'Three designs', scene: 'deck', items: [
     { shot: 'daylight', title: 'Daylight', text: 'Calendar first: round days under a soft sky made from your photos, and the day laid out underneath, with Journal, To-do and a field to add a to-do right there. For planning, work and busy weeks.', alt: 'Daylight on iPhone: round days over a photo sky, a page dot and to-do dots under the days, and the selected day’s Journal and To-do below.' },
     { shot: 'atlas', title: 'Atlas', text: 'Memories first, always dark: the month’s best photo as its cover and the days as a contact sheet. A day opens full screen, and Journal reads by months. For memories, travel and photos.', alt: 'Atlas on iPhone: a dark month cover with a photo, and the days below as small photographs.' },
     { shot: 'tonight', title: 'Tonight', text: 'In Daylight and Atlas a fourth tab closes the day in a few seconds: how it was, one optional line, keep it as a page, and move what’s still open to tomorrow. No streaks, no scores.', alt: 'Tonight on iPhone: “How was today?” with five moods, a line to write, and today’s open to-dos.' },
@@ -18,59 +22,55 @@ const groups = [
     { shot: 'design', title: 'Switch any time', text: 'Profile → Design shows all three side by side with your own photos. Pick one and it applies at once, on the web and your other devices too.', alt: 'Profile → Design on iPhone: Classic, Daylight and Atlas as three small iPhones, with what each is for.' },
     { shot: 'appearance', title: 'Your colour', text: 'Folio’s Ink, eight more, or any colour from the wheel. Buttons and highlights take it, in every design.', alt: 'Profile → Appearance on iPhone: Theme colour swatches and the colour wheel, with Season effect and Celebrations below.' },
   ] },
-  { id: 'write', title: 'Write', items: [
-    { shot: 'composer', title: 'A page that keeps the calendar in view', text: 'Writing opens in the bottom half, so the month stays in view. Pick any date back to 1900, add up to 10 photos, a category and a time. Drafts save themselves.', alt: 'The composer open over the calendar with a title, three photos and category chips.' },
-    { shot: 'dictation', title: 'Dictation, on your iPhone', text: 'Talk and watch the words appear. Speech is recognised on the device; audio isn’t stored and nothing is sent anywhere.', alt: 'Dictation: a glass capsule with a live waveform and the words appearing in the composer.' },
-    { shot: 'intelligence', title: 'Help with words', text: 'Suggest a title, polish grammar while keeping your words, or find tasks in what you wrote. Runs on Apple’s on-device model on iPhones with Apple Intelligence. Nothing changes until you accept it.', alt: 'The ✦ menu showing three suggested titles for an entry.' },
+  { id: 'write', title: 'Write', scene: 'story', flip: true, items: [
+    { shot: 'composer', tint: 'sage', title: 'A page that keeps the calendar in view', text: 'Writing opens in the bottom half, so the month stays in view. Pick any date back to 1900, add up to 10 photos, a category and a time. Drafts save themselves.', alt: 'The composer open over the calendar with a title, three photos and category chips.' },
+    { shot: 'dictation', tint: 'coral', wave: true, title: 'Dictation, on your iPhone', text: 'Talk and watch the words appear. Speech is recognised on the device; audio isn’t stored and nothing is sent anywhere.', alt: 'Dictation: a glass capsule with a live waveform and the words appearing in the composer.' },
+    { shot: 'intelligence', tint: 'violet', title: 'Help with words', text: 'Suggest a title, polish grammar while keeping your words, or find tasks in what you wrote. Runs on Apple’s on-device model on iPhones with Apple Intelligence. Nothing changes until you accept it.', alt: 'The ✦ menu showing three suggested titles for an entry.' },
   ] },
-  { id: 'find', title: 'Find and remember', items: [
-    { shot: 'search', title: 'Search everything, on your iPhone', text: 'Pull down and type. Titles, words, categories, tasks and subtasks, with filters for category, photos, dates and done or open. Matches are highlighted; nothing is indexed on a server.', alt: 'Search for “river” finding the page “Long walk”, with the match highlighted.' },
-    { shot: 'onthisday', title: 'On this day', text: 'What you wrote on today’s date in earlier years waits at the top of the day. A gentle morning note, if you want one, names only the year.', alt: 'The calendar on 19 December with an On this day card listing 2025 and 2024.' },
-    { shot: 'places', title: 'Places, only when you add them', text: 'Give a page a place: search Apple Maps, use where you are once, or type a name. A photo that knows where it was taken offers its place; nothing is kept unless you say Add. Journal → Places shows them all on a map.', alt: 'The Journal’s Places map with pins in London, Bath and Lisbon, and the places listed below.' },
-    { shot: 'year', title: 'Year in Pixels', text: 'Give a page one of five faces if you like, from Rough to Great, and see your year as a grid of colour. By mood or by category. No streaks, ever.', alt: 'Year in Pixels for 2026: a grid of coloured squares, one per day, by mood.' },
+  { id: 'find', title: 'Find and remember', scene: 'panels', items: [
+    { shot: 'search', tint: 'ocean', size: 7, title: 'Search everything, on your iPhone', text: 'Pull down and type. Titles, words, categories, tasks and subtasks, with filters for category, photos, dates and done or open. Matches are highlighted; nothing is indexed on a server.', alt: 'Search for “river” finding the page “Long walk”, with the match highlighted.' },
+    { shot: 'onthisday', tint: 'sand', size: 5, title: 'On this day', text: 'What you wrote on today’s date in earlier years waits at the top of the day. A gentle morning note, if you want one, names only the year.', alt: 'The calendar on 19 December with an On this day card listing 2025 and 2024.' },
+    { shot: 'places', tint: 'sage', size: 5, title: 'Places, only when you add them', text: 'Give a page a place: search Apple Maps, use where you are once, or type a name. A photo that knows where it was taken offers its place; nothing is kept unless you say Add. Journal → Places shows them all on a map.', alt: 'The Journal’s Places map with pins in London, Bath and Lisbon, and the places listed below.' },
+    { shot: 'year', tint: 'coral', size: 7, flip: true, title: 'Year in Pixels', text: 'Give a page one of five faces if you like, from Rough to Great, and see your year as a grid of colour. By mood or by category. No streaks, ever.', alt: 'Year in Pixels for 2026: a grid of coloured squares, one per day, by mood.' },
   ] },
-  { id: 'bring', title: 'Bring it in', items: [
-    { shot: 'scan', title: 'Scan paper diaries', text: 'Photograph a page; Folio reads it on your iPhone, finds the date written on it, and keeps the scan with text you can correct. Share photos, text and links in from any app, too.', alt: 'Bring in a page: a scanned diary page, the date found on it (12 March 2019) and its text.' },
+  { id: 'bring', title: 'Bring it in', scene: 'panels', items: [
+    { shot: 'scan', tint: 'sand', size: 12, flip: true, effect: 'scan', title: 'Scan paper diaries', text: 'Photograph a page; Folio reads it on your iPhone, finds the date written on it, and keeps the scan with text you can correct. Share photos, text and links in from any app, too.', alt: 'Bring in a page: a scanned diary page, the date found on it (12 March 2019) and its text.' },
   ] },
-  { id: 'around', title: 'Around your iPhone', items: [
-    { shot: 'widgets', title: 'Widgets you can tick', text: 'Today with your next tasks, a Month of photo tiles, Quick add, Lock Screen counts, Control Center buttons and Siri. Details stay off the Lock Screen unless you choose.', alt: 'The Home Screen with Folio’s Month widget showing December’s photo days, and the Today widget with Saturday 19’s tasks.' },
-    { shot: 'lock', title: 'Lock Folio', text: 'Face ID or your passcode, immediately or after a few minutes away. Until you unlock, nothing of your diary shows, not even a sheet you left open.', alt: 'Folio locked: the Folio mark, “Still up, Sam?” and Face ID.' },
+  { id: 'around', title: 'Around your iPhone', scene: 'panels', items: [
+    { shot: 'widgets', tint: 'violet', size: 7, title: 'Widgets you can tick', text: 'Today with your next tasks, a Month of photo tiles, Quick add, Lock Screen counts, Control Center buttons and Siri. Details stay off the Lock Screen unless you choose.', alt: 'The Home Screen with Folio’s Month widget showing December’s photo days, and the Today widget with Saturday 19’s tasks.' },
+    { shot: 'lock', tint: 'teal', size: 5, night: true, title: 'Lock Folio', text: 'Face ID or your passcode, immediately or after a few minutes away. Until you unlock, nothing of your diary shows, not even a sheet you left open.', alt: 'Folio locked: the Folio mark and “Good morning, Sam.”, with nothing of the diary showing.' },
   ] },
-  { id: 'do', title: 'Get things done', items: [
-    { shot: 'todo', title: 'To-do on the same calendar', text: 'Tasks with dates and categories, overdue first. Tick one and it stays on its day, done, with Undo for a few seconds.', alt: 'The To-do list with dated tasks, category colours and a quick-add bar.' },
+  { id: 'do', title: 'Get things done', scene: 'panels', items: [
+    { shot: 'todo', tint: 'sage', size: 12, effect: 'ticks', title: 'To-do on the same calendar', text: 'Tasks with dates and categories, overdue first. Tick one and it stays on its day, done, with Undo for a few seconds.', alt: 'The To-do list with dated tasks, category colours and a quick-add bar.' },
   ] },
-  { id: 'read', title: 'Read it back', items: [
-    { shot: 'journal', title: 'Journal timeline', text: 'Your pages by month, newest first, with covers from your photos. Filter by category, or write for a past day from here.', alt: 'The Journal timeline: December 2026 with a lake photo as the cover for “Morning swim”.' },
-    { shot: 'photos', title: 'A wall of every photo', text: 'Switch to Photos and see every picture you’ve kept, in one calm grid.', alt: 'The Journal’s photo wall: a three-column grid of landscape photos.' },
-    { shot: 'entry', title: 'Entry detail', text: 'Photos in a carousel, your words in the writing font, and “Same day in other years” when there are any.', alt: 'An entry, “Market day”, with its photo of tomatoes, its date (Wednesday 9 December 2026), category and mood.' },
+  { id: 'read', title: 'Read it back', scene: 'story', items: [
+    { shot: 'journal', tint: 'ocean', title: 'Journal timeline', text: 'Your pages by month, newest first, with covers from your photos. Filter by category, or write for a past day from here.', alt: 'The Journal timeline: December 2026 with a lake photo as the cover for “Morning swim”.' },
+    { shot: 'photos', tint: 'sand', title: 'A wall of every photo', text: 'Switch to Photos and see every picture you’ve kept, in one calm grid.', alt: 'The Journal’s photo wall: a three-column grid of landscape photos.' },
+    { shot: 'entry', tint: 'rose', title: 'Entry detail', text: 'Photos in a carousel, your words in the writing font, and “Same day in other years” when there are any.', alt: 'An entry, “Market day”, with its photo of tomatoes, its date (Wednesday 9 December 2026), category and mood.' },
   ] },
-  { id: 'control', title: 'Stay in control', items: [
-    { shot: 'profile', title: 'Your archive and your data', text: 'Entries, photos, days written on and tasks done at a glance. Export everything as JSON plus your photos, or as a typeset PDF book of any dates to share or print; deleted things wait 30 days in Recently Deleted.', alt: 'Profile: Sam, writing since February 2024, with 40 pages, 40 days written on, 25 photos and 9 tasks done, and rows for Account & Sync, Categories, Appearance and more.' },
-    { shot: 'categories', title: 'Categories, your way', text: 'Up to 30, in twelve colours with your own names and symbols. Filter the calendar, Journal and To-do by them.', alt: 'The Categories list: Travel, Family, Work, Health, Ideas and Food with their counts.' },
+  { id: 'control', title: 'Stay in control', scene: 'panels', items: [
+    { shot: 'profile', tint: 'rose', size: 5, title: 'Your archive and your data', text: 'Entries, photos, days written on and tasks done at a glance. Export everything as JSON plus your photos, or as a typeset PDF book of any dates to share or print; deleted things wait 30 days in Recently Deleted.', alt: 'Profile: Sam, writing since February 2024, with 40 pages, 40 days written on, 25 photos and 9 tasks done, and rows for Account & Sync, Categories, Appearance and more.' },
+    { shot: 'categories', tint: 'indigo', size: 7, flip: true, title: 'Categories, your way', text: 'Up to 30, in twelve colours with your own names and symbols. Filter the calendar, Journal and To-do by them.', alt: 'The Categories list: Travel, Family, Work, Health, Ideas and Food with their counts.' },
   ] },
-];
+] as const;
+const parade = ['journal', 'daylight', 'calendar-today', 'atlas', 'places'];
 ---
 <Base title="Features" og="features" description="Everything Folio does: a calendar diary in three designs with photo tiles, any-day writing, on-device search and dictation, widgets, Face ID lock, scanning paper diaries, PDF export and end-to-end encrypted sync.">
   <PageHead lede="Every screen on this page is the real iPhone app, with sample data.">
     Everything Folio does
+    <div class="parade" slot="stage" aria-hidden="true">
+      {parade.map((name, i) => <div style={`--o:${i - 2};--a:${Math.abs(i - 2)}`}><Shot name={name} alt="" width={230} eager /></div>)}
+    </div>
   </PageHead>
   <nav class="wrap jump" aria-label="Feature groups">
     {groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}
   </nav>
   {groups.map((g) => (
     <section class="wrap group" id={g.id} aria-labelledby={`${g.id}-h`}>
-      <h2 id={`${g.id}-h`}>{g.title}</h2>
-      <ul class="items">
-        {g.items.map((it, i) => (
-          <li class:list={['item', i === 0 && g.items.length % 2 === 1 && 'lead']} data-reveal>
-            <Shot name={it.shot} alt={it.alt} width={i === 0 && g.items.length % 2 === 1 ? 270 : 200} />
-            <div class="copy">
-              <h3>{it.title}</h3>
-              <p>{it.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <h2 id={`${g.id}-h`} data-reveal>{g.title}</h2>
+      {g.scene === 'story' && <Story items={[...g.items]} flip={'flip' in g} />}
+      {g.scene === 'deck' && <Deck items={[...g.items]} label="The designs, and what comes with them" />}
+      {g.scene === 'panels' && <Panels items={[...g.items]} />}
     </section>
   ))}
   <section class="wrap group everywhere" aria-labelledby="ev-h">
@@ -92,29 +92,43 @@ const groups = [
 </Base>
 
 <style>
-  .jump { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 0; }
-  .jump a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 6px; font-size: 16px; font-weight: 500; transition: text-decoration-color 160ms ease; }
-  @media (hover: hover) and (pointer: fine) { .jump a:hover { text-decoration-color: var(--accent); } }
+  /* Five phones come up under the headline. */
+  :global(.page-head:has(.parade)) { padding-bottom: 0; }
+  .parade { display: flex; justify-content: center; gap: clamp(10px, 2vw, 26px); height: clamp(250px, 32vw, 400px); margin-top: clamp(28px, 4vw, 52px); margin-inline: calc(50% - 50vw); overflow-x: clip;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+  .parade > div { flex: none; transform: translateY(calc(var(--a) * var(--a) * 16px + 14px)) rotate(calc(var(--o) * 3.5deg)); }
+  .parade :global(.phone) { --phone-w: clamp(132px, 17.5vw, 230px) !important; }
+  @media (max-width: 700px) { .parade > div:first-child, .parade > div:last-child { display: none; } .parade { height: 270px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .parade :global(.phone) { animation: parade-in 1100ms var(--ease) both calc(120ms + var(--a) * 110ms); }
+  }
+  @keyframes parade-in { from { transform: translateY(70%); } }
+
+  .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; text-decoration: none; font-size: 15px; font-weight: 500; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--hairline) inset; transition: background-color 200ms ease, color 200ms ease; }
+  .jump a { flex: none; }
+  @media (max-width: 700px) { .jump { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-block: 4px; } }
+  @media (hover: hover) and (pointer: fine) { .jump a:hover { background: var(--ink); color: var(--bg); } }
   .group { padding-top: clamp(48px, 6vw, 80px); }
   .group + .group { padding-top: var(--section); }
   .ipad { margin: 32px 0; padding: 14px; border-radius: 34px; background: #1b1b1f; box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 50px 90px -50px rgb(16 28 26 / 0.5); max-width: 980px; }
   .ipad img { width: 100%; height: auto; border-radius: 20px; }
-  .group h2 { font: 400 clamp(36px, 4.8vw, 60px)/1 var(--serif); letter-spacing: -0.02em; margin: 0 0 clamp(28px, 3.5vw, 44px); }
-  /* Screen beside its words, two to a row; an odd first one leads across the full width. */
-  .items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(32px, 4vw, 56px); }
-  .item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 2.4vw, 32px); align-items: center; }
-  .item :global(.phone) { box-shadow: 0 0 0 1.5px #3a3a40 inset, 0 30px 40px -30px rgb(40 20 10 / 0.4); }
-  .item h3 { font: 400 28px/1.1 var(--serif); margin: 0 0 10px; letter-spacing: -0.01em; }
-  .item p { margin: 0; color: var(--text-2); font-size: 16px; max-width: 42ch; }
-  .lead { grid-column: 1 / -1; gap: clamp(28px, 7vw, 104px); }
-  .lead h3 { font-size: clamp(32px, 3.6vw, 44px); letter-spacing: -0.02em; }
-  .lead p { font-size: 19px; }
+  .group h2 { font: 400 clamp(44px, 6.6vw, 88px)/0.96 var(--serif); letter-spacing: -0.03em; margin: 0 0 clamp(28px, 4vw, 52px); }
+  /* The iPad stands up as it comes into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ipad { --through: view(); transform-origin: 50% 100%; animation: stand linear both; animation-timeline: var(--through); }
+    }
+  }
+  @keyframes stand { from { transform: perspective(1600px) rotateX(26deg) scale(0.9); } 48%, to { transform: none; } }
   .places { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--hairline); }
   .places li { padding: 20px 20px 20px 0; display: grid; gap: 4px; }
   .places b { font: 400 28px/1 var(--serif); }
   .places span { color: var(--text-2); }
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-  @media (max-width: 1080px) { .items { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .places { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { .item, .lead { grid-template-columns: 1fr; gap: 24px; } .item :global(.phone) { justify-self: center; } .item :global(.phone), .lead :global(.phone) { --phone-w: 232px !important; } }
 </style>
+
+<script>
+  import '../scripts/features.ts';
+</script>
