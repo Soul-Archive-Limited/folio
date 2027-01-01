@@ -2,7 +2,9 @@
 
 /* The website's own palette (owner, 19 Dec 2026): a quiet Sage in light mode and a deep Teal
    in dark, instead of Ink's violet — the same theme colours the site's app screenshots use.
-   Only the marketing pages load this file; the web app keeps the tokens as they are. */
+   Only the marketing pages load this file; the web app keeps the tokens as they are.
+   Dark comes from the device, or from the button in the top bar (data-theme, ThemeScript.astro):
+   every dark value is written twice, once for each, so components only use the variables. */
 :root {
   --accent: #3f8f5b; --accent-strong: #2f7a4a; --accent-text: #2b6e43;
   /* A clean white page under the photos, instead of the app's cream paper. */
@@ -13,6 +15,10 @@
     --accent: #5cd0cf; --accent-strong: #0b7476; --accent-text: #6fdada;
     --bg: #0d1416; --bg-elevated: #172124;
   }
+}
+:root[data-theme='dark'] {
+  --accent: #5cd0cf; --accent-strong: #0b7476; --accent-text: #6fdada;
+  --bg: #0d1416; --bg-elevated: #172124;
 }
 
 @font-face {
@@ -48,14 +54,35 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --shadow-float: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 60px -30px rgb(16 32 44 / 0.3), 0 10px 20px -12px rgb(16 32 44 / 0.12);
+  /* "kept." in the headline: a deeper green, to stand out against the blue. */
+  --kept: #14532d; --kept-ink: #1c6b3c; --kept-ink-opacity: 1;
+  --dawn: #f6e5d2; --noon: #dfebe8; --season-opacity: 0.5;
+  /* At night the clouds sit back, so white words stay readable on them (4.5:1). On a phone or
+     tablet the words stand on the blue part of the sky, so it is lifted a little by day too. */
+  --sky-opacity: 1; --sky-head-opacity: 1; --sky-narrow-opacity: 0.76;
+  /* Which icon the light/dark button shows. */
+  --moon: block; --sun: none;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --glass: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
     --glass-edge: rgb(255 255 255 / 0.1);
     --shadow-float: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 30px 60px -30px rgb(0 0 0 / 0.7), 0 10px 20px -12px rgb(0 0 0 / 0.5);
+    --kept: var(--accent-text); --kept-ink: var(--accent); --kept-ink-opacity: 0.85;
+    --dawn: #2a211b; --noon: #18292b; --season-opacity: 0.32;
+    --sky-opacity: 0.7; --sky-head-opacity: 0.62; --sky-narrow-opacity: 0.7;
+    --moon: none; --sun: block;
   }
+}
+:root[data-theme='dark'] {
+  --glass: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 30px 60px -30px rgb(0 0 0 / 0.7), 0 10px 20px -12px rgb(0 0 0 / 0.5);
+  --kept: var(--accent-text); --kept-ink: var(--accent); --kept-ink-opacity: 0.85;
+  --dawn: #2a211b; --noon: #18292b; --season-opacity: 0.32;
+  --sky-opacity: 0.7; --sky-head-opacity: 0.62; --sky-narrow-opacity: 0.7;
+  --moon: none; --sun: block;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -161,6 +188,18 @@ p { text-wrap: pretty; }
   background: transparent; color: var(--ink); align-items: center; justify-content: center;
 }
 .menu-btn svg { width: 22px; height: 22px; }
+/* Light or dark. Shown only with JavaScript; without it the site follows the device. */
+.theme-btn {
+  display: none; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: transparent; color: var(--ink); align-items: center; justify-content: center;
+  transition: transform 160ms var(--ease), background-color 200ms ease; -webkit-tap-highlight-color: transparent;
+}
+:root[data-js] .theme-btn { display: inline-flex; }
+.theme-btn:active { transform: scale(0.94); }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .moon { display: var(--moon); }
+.theme-btn .sun { display: var(--sun); }
+@media (hover: hover) and (pointer: fine) { .theme-btn:hover { background: var(--bg-elevated); } }
 
 .menu {
   position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
@@ -188,6 +227,8 @@ p { text-wrap: pretty; }
   .nav { padding-left: 14px; }
   .nav nav, .nav-actions { display: none; }
   .menu-btn { display: inline-flex; }
+  .theme-btn { width: 44px; height: 44px; margin-left: auto; }
+  .theme-btn + .nav-actions + .menu-btn { margin-left: 0; }
 }
 
 /* Footer */
@@ -209,8 +250,8 @@ p { text-wrap: pretty; }
 .sky img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 58%, color-mix(in srgb, var(--bg) 60%, transparent) 82%, var(--bg)); }
 .sky-lake::after { background: linear-gradient(to bottom, var(--bg), transparent 24%, transparent 74%, var(--bg)); }
-/* At night the clouds sit back, so white words stay readable on them (4.5:1). */
-@media (prefers-color-scheme: dark) { .sky img { opacity: 0.7; } .page-head .sky img { opacity: 0.62; } }
+.sky img { opacity: var(--sky-opacity); }
+.page-head .sky img { opacity: var(--sky-head-opacity); }
 /* The menu floats over the photo: its height plus the gaps around it. */
 :root { --nav-h: 70px; }
 

@@ -135,4 +135,21 @@ check(() => {
   assert.ok(!/indexedDB|localStorage/.test(sw), 'the service worker stores nothing but the shell');
 }, 'web app: manifest, icons, shell-only service worker');
 
+// 1 Jan 2027: light and dark follow the device, with a button to choose (ThemeScript.astro).
+check(() => {
+  for (const page of pages) {
+    const html = read(`${page}.html`);
+    assert.equal(html.split('data-theme-toggle>').length, 2, `${page} has one light/dark button`);
+    assert.doesNotMatch(html.slice(0, html.indexOf('>', html.indexOf('<html'))), /data-theme/, `${page} starts on the device's mode`);
+    assert.ok(html.indexOf("'site-theme'") < html.indexOf('<body'), `${page} applies the choice before the first paint`);
+  }
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  const values = (block) => [...block.matchAll(/(--[a-z-]+): ([^;]+);/g)].map((m) => `${m[1]}=${m[2]}`).sort();
+  const device = [...css.matchAll(/:root:not\(\[data-theme='light'\]\) \{([^}]+)\}/g)].flatMap((m) => values(m[1])).sort();
+  const chosen = [...css.matchAll(/^:root\[data-theme='dark'\] \{([^}]+)\}/gm)].flatMap((m) => values(m[1])).sort();
+  assert.ok(device.length > 10);
+  assert.deepEqual(chosen, device, 'dark looks the same from the device and from the button');
+  assert.match(read('cookies.html'), /site-theme/, 'the cookie page lists the saved choice');
+}, 'light and dark: device first, button on every page, one dark palette');
+
 console.log(`\n${checks} checks passed`);

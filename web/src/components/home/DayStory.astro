@@ -53,13 +53,9 @@ const steps = [
   .day-sky { position: absolute; inset: 0; z-index: -1; }
   .day-sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
   /* The sky itself, top to bottom: warm at dawn, pale by day, dark at night. */
-  .day-sky .dawn { opacity: 1; background: linear-gradient(to bottom, var(--bg), #f6e5d2 45%, var(--bg)); }
-  .day-sky .noon { background: linear-gradient(to bottom, var(--bg), #dfebe8 45%, var(--bg)); }
+  .day-sky .dawn { opacity: 1; background: linear-gradient(to bottom, var(--bg), var(--dawn) 45%, var(--bg)); }
+  .day-sky .noon { background: linear-gradient(to bottom, var(--bg), var(--noon) 45%, var(--bg)); }
   .day-sky .night { background: #0d1416; }
-  @media (prefers-color-scheme: dark) {
-    .day-sky .dawn { background: linear-gradient(to bottom, var(--bg), #2a211b 45%, var(--bg)); }
-    .day-sky .noon { background: linear-gradient(to bottom, var(--bg), #18292b 45%, var(--bg)); }
-  }
 
   .day-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
   .day-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 56px; }

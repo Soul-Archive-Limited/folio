@@ -4,6 +4,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Phone } from './Phone.tsx';
 import { Lock } from './Lock.tsx';
+import { isDark, onThemeChange } from '../scripts/theme.ts';
 import type { SceneInput } from './input.ts';
 
 type Kind = 'phone' | 'lock';
@@ -40,11 +41,10 @@ export function mountScene(el: HTMLElement, kind: Kind, input: SceneInput, onRea
   host.setAttribute('aria-hidden', 'true');
   el.append(host);
   const root = createRoot(host);
-  const scheme = matchMedia('(prefers-color-scheme: dark)');
   const small = matchMedia('(max-width: 900px)').matches;
 
   const render = () => {
-    const dark = scheme.matches;
+    const dark = isDark();
     root.render(
       <Canvas
         dpr={[1, small ? 1.75 : 2]}
@@ -67,6 +67,6 @@ export function mountScene(el: HTMLElement, kind: Kind, input: SceneInput, onRea
     );
   };
   render();
-  scheme.addEventListener('change', render);
-  return () => { scheme.removeEventListener('change', render); root.unmount(); host.remove(); };
+  const stop = onThemeChange(render);
+  return () => { stop(); root.unmount(); host.remove(); };
 }

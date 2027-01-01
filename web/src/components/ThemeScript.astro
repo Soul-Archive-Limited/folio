@@ -1,0 +1,52 @@
+---
+/**
+ * Light or dark on the website (owner, 1 Jan 2027): it follows the device until the visitor uses
+ * the button in the top bar. Only a choice that differs from the device is kept (localStorage
+ * `site-theme`, listed on /cookies); choosing the device's own mode again removes it. Runs in the
+ * head, before the first paint. Without JavaScript the site simply follows the device.
+ * The web app has its own setting (`folio.theme`).
+ */
+---
+<script is:inline>
+(function () {
+  var root = document.documentElement, system = matchMedia('(prefers-color-scheme: dark)'), key = 'site-theme', query = /\(prefers-color-scheme: (dark|light)\)/;
+  function read() { try { var t = localStorage.getItem(key); return t === 'dark' || t === 'light' ? t : ''; } catch (e) { return ''; } }
+  // Pictures and the browser's bar colour pick their version with a media query; after a choice, that query answers for the choice.
+  function match(el) {
+    var media = el.dataset.media || el.getAttribute('media') || '';
+    if (!query.test(media)) return;
+    el.dataset.media = media;
+    var chosen = root.dataset.theme;
+    var next = chosen ? media.replace(query, function (_, mode) { return mode === chosen ? '(min-width: 0px)' : '(max-width: 0px)'; }) : media;
+    if (el.getAttribute('media') !== next) el.setAttribute('media', next);
+  }
+  function matchAll(scope) { scope.querySelectorAll('source[media], meta[media]').forEach(match); }
+  function apply(theme) {
+    if (theme) root.dataset.theme = theme; else delete root.dataset.theme;
+    matchAll(document);
+    var button = document.querySelector('[data-theme-toggle]');
+    if (button) button.setAttribute('aria-pressed', String(isDark()));
+    dispatchEvent(new Event('site-theme'));
+  }
+  function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : system.matches; }
+  root.dataset.js = '';
+  var saved = read();
+  if (saved) {
+    root.dataset.theme = saved;
+    var watch = new MutationObserver(function (records) {
+      records.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches('source[media], meta[media]')) match(n); matchAll(n); } }); });
+    });
+    watch.observe(root, { childList: true, subtree: true });
+    addEventListener('DOMContentLoaded', function () { watch.disconnect(); });
+  }
+  addEventListener('DOMContentLoaded', function () { apply(root.dataset.theme || ''); });
+  system.addEventListener('change', function () { apply(root.dataset.theme || ''); });
+  addEventListener('storage', function (e) { if (e.key === key || e.key === null) apply(read()); });
+  document.addEventListener('click', function (e) {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-theme-toggle]')) return;
+    var next = isDark() ? 'light' : 'dark', keep = (next === 'dark') !== system.matches;
+    try { if (keep) localStorage.setItem(key, next); else localStorage.removeItem(key); } catch (err) { /* private mode: lasts for this page */ }
+    apply(keep ? next : '');
+  });
+})();
+</script>

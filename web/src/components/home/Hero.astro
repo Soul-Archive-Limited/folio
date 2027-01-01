@@ -48,12 +48,10 @@ const words = ['Your', 'days,'];
 
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(24px, 4vw, 48px); }
   h1 { font-size: clamp(72px, 9.6vw, 140px); line-height: 0.9; letter-spacing: -0.035em; margin: 0 0 28px; }
-  h1 em { font-style: italic; color: var(--accent-text); padding-right: 0.06em; position: relative; }
+  h1 em { font-style: italic; color: var(--kept); padding-right: 0.06em; position: relative; }
   .w { display: inline-block; }
-  /* Deeper green, to stand out against the blue. */
-  @media (prefers-color-scheme: light) { h1 em { color: #14532d; } .stroke path { stroke: #1c6b3c; opacity: 1; } }
   .stroke { position: absolute; left: -2%; right: -4%; bottom: -0.16em; width: 106%; height: 0.32em; overflow: visible; }
-  .stroke path { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.85; }
+  .stroke path { fill: none; stroke: var(--kept-ink); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: var(--kept-ink-opacity); }
   .lede { font-size: clamp(18px, 1.8vw, 21px); line-height: 1.5; color: color-mix(in srgb, var(--ink) 84%, transparent); max-width: 36ch; margin-bottom: 30px; }
   .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-left: -2px; }
   .fine { margin: 18px 0 0; font-size: 14px; color: color-mix(in srgb, var(--ink) 78%, transparent); letter-spacing: 0.01em; }
@@ -87,8 +85,7 @@ const words = ['Your', 'days,'];
   @keyframes window-in { from { opacity: 0; translate: 0 24px; } }
   @keyframes phone-in { from { transform: translateY(40px) rotateY(-24deg) rotateX(10deg) rotateZ(4deg); } }
 
-  /* On a phone or tablet the words stand on the blue part of the sky: lift it a little. */
-  @media (max-width: 960px) and (prefers-color-scheme: light) { .hero :global(.sky img) { opacity: 0.76; } }
+  @media (max-width: 960px) { .hero :global(.sky img) { opacity: var(--sky-narrow-opacity); } }
   @media (max-width: 960px) {
     .hero-grid { grid-template-columns: 1fr; }
     .hero-stage { height: clamp(500px, 96vw, 600px); margin-top: 8px; }
