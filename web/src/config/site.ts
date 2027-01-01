@@ -8,7 +8,9 @@ export const site = {
   /** Public TestFlight link, e.g. https://testflight.apple.com/join/XXXXXXXX. Empty = hidden. */
   testflightUrl: 'https://testflight.apple.com/join/88BuzSRc',
   /** App Store listing. Empty = hidden. */
-  appStoreUrl: '',
+  appStoreUrl: 'https://apps.apple.com/app/folio-diary/id6827748735',
+  /** Release day while the app can only be pre-ordered. Empty it on that day: the buttons then say "Download". */
+  appStorePreOrder: '12 January 2027',
   /** True once the web app at /app is live (Phase 12). */
   webAppLive: true,
   githubUrl: 'https://github.com/Soul-Archive-Limited/folio',
@@ -39,7 +41,7 @@ export const account = site.webAppLive
 
 /** The store button, when there is one: App Store first, then TestFlight. */
 export function storeCta(): Cta | null {
-  if (site.appStoreUrl) return { label: 'Download on the App Store', href: site.appStoreUrl, external: true };
+  if (site.appStoreUrl) return { label: site.appStorePreOrder ? 'Pre-order on the App Store' : 'Download on the App Store', href: site.appStoreUrl, external: true };
   if (site.testflightUrl) return { label: 'Join the TestFlight', href: site.testflightUrl, external: true };
   return null;
 }

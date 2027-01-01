@@ -44,6 +44,7 @@ check(() => {
     const html = read(`${page}.html`);
     if (empty('testflightUrl')) assert.ok(!/Join the TestFlight|testflight\.apple\.com/.test(html), `no TestFlight button without a URL (${page})`);
     if (empty('appStoreUrl')) assert.ok(!/apps\.apple\.com/.test(html), `no App Store link without a URL (${page})`);
+    else assert.ok(html.includes(empty('appStorePreOrder') ? 'Download on the App Store' : 'Pre-order on the App Store'), `the store button says what the store offers (${page})`);
     if (/webAppLive: false/.test(config)) assert.ok(!/href="\/app"/.test(html), 'no web app link before it is live');
   }
   const home = read('index.html');

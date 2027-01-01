@@ -16,6 +16,9 @@ const store = storeCta();
         {store
           ? <a class="btn btn-primary" href={store.href} rel="noopener">{store.label} <span class="arrow" aria-hidden="true">→</span></a>
           : <p class="soon">The iPhone app is in a private beta.</p>}
+        {site.appStoreUrl && (
+          <p class="where">{site.appStorePreOrder && `Out on ${site.appStorePreOrder}. Pre-order it and it downloads by itself that day. `}Not yet on the App Store in the EU, Norway, Iceland or mainland China.</p>
+        )}
       </div>
     </section>
     <section class="card" aria-labelledby="web-h">
@@ -47,6 +50,7 @@ const store = storeCta();
   .card h2 { font: 400 40px/1 var(--serif); margin: 0 0 10px; letter-spacing: -0.02em; }
   .card p { color: var(--text-2); }
   .soon { font-weight: 600; color: var(--ink) !important; }
+  .card .where { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
   .card :global(.phone) { justify-self: center; }
   .mini-browser { margin: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--hairline); align-self: center; }
   .install { margin-top: 48px; max-width: 760px; }
